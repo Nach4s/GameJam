@@ -261,6 +261,38 @@ static func _glow(c: CanvasItem, p: Vector2, r: float, col: Color) -> void:
 		c.draw_circle(p, r * (1.0 - k * 0.3), Color(col.r, col.g, col.b, col.a * (0.5 + k * 0.25)))
 
 
+## a looping pixelfx sheet from res://art/fx (its JSON gives frame rects, fps and pivot), drawn with its pivot
+## on the given point, on the art grid; t picks the frame, so several copies can run out of step
+static var _sheets := {}
+
+
+static func _sheet(name: String) -> Dictionary:
+	if _sheets.has(name):
+		return _sheets[name]
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/fx/%s.json" % name))
+	var px: Dictionary = meta["meta"]["pixelfx"]
+	var rects: Array[Rect2] = []
+	for fr in meta["frames"]:
+		var r: Dictionary = fr["frame"]
+		rects.append(Rect2(r["x"], r["y"], r["w"], r["h"]))
+	var d := {"tex": load("res://art/fx/%s.png" % name), "rects": rects, "fps": float(px["fps"]),
+		"pivot": Vector2(px["pivot"][0], px["pivot"][1])}
+	_sheets[name] = d
+	return d
+
+
+static func _prop(c: CanvasItem, name: String, at: Vector2, t: float, flip := false) -> void:
+	var d := _sheet(name)
+	var rects: Array[Rect2] = d["rects"]
+	var r: Rect2 = rects[int(floorf(t * float(d["fps"]))) % rects.size()]
+	if not flip:
+		c.draw_texture_rect_region(d["tex"], Rect2((at - Vector2(d["pivot"])).round(), r.size), r)
+		return
+	c.draw_set_transform(at.round(), 0.0, Vector2(-1, 1))
+	c.draw_texture_rect_region(d["tex"], Rect2(-Vector2(d["pivot"]), r.size), r)
+	c.draw_set_transform(Vector2.ZERO)
+
+
 ## the launch shaft: the cargo rocket venting from its arms, the exhaust breathing under the deck, beacon beams
 ## sweeping the wall, a lift with cargo climbing to the mouth, two workers on the arms, a countdown, welding sparks
 func _launchshaft(c: CanvasItem, t: float) -> void:
@@ -273,29 +305,11 @@ func _launchshaft(c: CanvasItem, t: float) -> void:
 		var x := floorf(200.0 + _h(i) * 240.0)
 		if fposmod(t * 1.3 + _h(i + 50), 1.0) < 0.35:
 			c.draw_rect(Rect2(x, 314 + (i % 5) * 9, 3, 1), Color("ffd090"))
-	# beacon beams: two wide cones sweeping the far wall
-	for b in [[73.0, 82.0, 0.0], [566.0, 82.0, 0.5]]:
-		var a := sin(t / 4.0 * TAU + float(b[2]) * PI) * 0.9 + (0.0 if float(b[0]) < 300.0 else PI)
-		var o := Vector2(b[0], b[1])
-		var d1 := Vector2(cos(a - 0.12), sin(a - 0.12)) * 300.0
-		var d2 := Vector2(cos(a + 0.12), sin(a + 0.12)) * 300.0
-		c.draw_colored_polygon(PackedVector2Array([o, o + d1, o + d2]), Color(1.0, 0.25, 0.25, 0.07))
-	for b in [[73.0, 82.0, 0.0], [566.0, 82.0, 0.5], [73.0, 183.0, 0.25], [566.0, 183.0, 0.75]]:
-		var p := fposmod(t / 1.4 + float(b[2]), 1.0)
-		var k := maxf(0.0, cos(p * TAU))
-		_glow(c, Vector2(b[0], b[1]), 8.0 + 8.0 * k, Color(1.0, 0.25, 0.3, 0.12 * k))
-		c.draw_rect(Rect2(float(b[0]) - 5, float(b[1]) - 3, 10, 7), Color("ff8a92") if k > 0.6 else Color("e63946"))
-	# vapour venting from the umbilicals at the rocket: big soft puffs rising and spreading
-	for v in [[286.0, 112.0, 0.0], [354.0, 155.0, 1.3], [286.0, 213.0, 2.1]]:
-		for j in 5:
-			var a := fposmod(t / 3.0 + float(v[2]) / 3.0 + j * 0.2, 1.0)
-			var side := -1.0 if float(v[0]) < 320.0 else 1.0
-			_glow(c, Vector2(float(v[0]) + side * (4.0 + a * 26.0), float(v[1]) - a * 30.0), 3.0 + a * 12.0, Color(0.9, 0.85, 0.82, 0.16 * (1.0 - a)))
-	# frost flakes falling off the cold tank
-	for i in 10:
-		var p := fposmod(t / 2.2 + _h(i + 70), 1.0)
-		var x := floorf(284.0 + _h(i + 90) * 72.0 + sin(t + i) * 2.0)
-		c.draw_rect(Rect2(x, floorf(130.0 + p * 170.0), 1, 2), Color(0.9, 0.95, 1.0, 0.7 * (1.0 - p)))
+	# the beacons on the towers: pixelfx sprites (art/fx_src/warning-beacon.js), each a little out of step
+	for b in [[73.0, 86.0, 0.0], [566.0, 86.0, 0.6], [73.0, 187.0, 0.3], [566.0, 187.0, 0.9]]:
+		_prop(c, "warning-beacon", Vector2(b[0], b[1]), t + float(b[2]))
+	# the cargo rocket on its mount: a pixelfx sprite (art/fx_src/cargo-rocket.js): its hull, lights, vapour, frost
+	_prop(c, "cargo-rocket", Vector2(320, 308), t)
 	# the lift on the left tower, a crate in it, climbing to the mouth and dropping back
 	var u := fposmod(t / 14.0, 1.0)
 	var cy := floorf(290.0 - (u / 0.8) * 270.0) if u < 0.8 else floorf(20.0 + (u - 0.8) / 0.2 * 270.0)
@@ -312,18 +326,8 @@ func _launchshaft(c: CanvasItem, t: float) -> void:
 	_worker(c, wx2, 150.0, t, absf(cos(t / 7.0 * TAU)) > 0.3, Color("1a1416"), Color("ffd8b0"))
 	if fposmod(t, 2.0) < 1.6:
 		c.draw_colored_polygon(PackedVector2Array([Vector2(wx2 + 3, 143), Vector2(wx2 + 30, 136), Vector2(wx2 + 30, 152)]), Color(1.0, 0.95, 0.7, 0.12))
-	# welding on the lower arm at the rocket: flash and a fan of falling sparks
-	var k2 := int(t / 3.0)
-	var ph := fposmod(t, 3.0)
-	if _h(k2 + 3) > 0.3 and ph < 1.0:
-		if fposmod(ph * 15.0, 1.0) < 0.5:
-			_glow(c, Vector2(280, 214), 10.0, Color(0.6, 0.85, 1.0, 0.15))
-			c.draw_rect(Rect2(279, 213, 3, 3), Color("e8f8ff"))
-		for s in 8:
-			var age := fposmod(ph * 1.5 + _h(s + k2 * 9), 1.0) * 0.8
-			var sx := 280.0 + (_h(s + 30 + k2) - 0.6) * 60.0 * age
-			var sy := 214.0 - 10.0 * age + 150.0 * age * age
-			c.draw_rect(Rect2(floorf(sx), floorf(sy), 2, 1), Color("ffd890") if age < 0.4 else Color("c86a2a"))
+	# a welder at the lower left arm by the rocket: pixelfx sprite (art/fx_src/weld-sparks.js)
+	_prop(c, "weld-sparks", Vector2(276, 208), t)
 	# the countdown by the fins, holding at T-00:10 then starting over (a launch that is always about to happen)
 	c.draw_rect(Rect2(392, 226, 38, 11), Color("1a0e10"))
 	var left := maxi(10, 59 - int(fposmod(t, 60.0)))
@@ -336,30 +340,19 @@ func _launchshaft(c: CanvasItem, t: float) -> void:
 ## cable, the gravity fields as violet columns with rings falling through them, the ring's lights chasing, a shuttle
 ## rising to the ring, the solar wing glinting, the dish blinking, the valley's lights going out one by one
 func _tether(c: CanvasItem, t: float) -> void:
-	# gravity fields: a violet column under each emitter, rings falling through it
-	for e in [154.0, 499.0]:
-		c.draw_rect(Rect2(e, 43, 26, 265), Color(0.55, 0.35, 1.0, 0.05))
-		c.draw_rect(Rect2(e + 6, 43, 14, 265), Color(0.55, 0.35, 1.0, 0.04))
-		for k in 6:
-			var y := floorf(43.0 + fposmod(t * 40.0 + k * 44.0, 264.0))
-			var a := 0.3 * (1.0 - (y - 43.0) / 265.0) + 0.1
-			c.draw_rect(Rect2(e - 1, y, 28, 1), Color(0.75, 0.6, 1.0, a))
-			c.draw_rect(Rect2(e + 2, y + 1, 22, 1), Color(0.75, 0.6, 1.0, a * 0.5))
+	# gravity fields: pixelfx columns (art/fx_src/gravity-field.js) under each emitter, out of step
+	_prop(c, "gravity-field", Vector2(167, 43), t)
+	_prop(c, "gravity-field", Vector2(512, 43), t + 0.9)
 	# energy pulses climbing the tether's core
 	for k in 5:
 		var y := floorf(308.0 - fposmod(t * 90.0 + k * 66.0, 330.0))
 		c.draw_rect(Rect2(400, y, 3, 6), Color("8ae8f8"))
 		_glow(c, Vector2(401.5, y + 3), 5.0, Color(0.5, 0.9, 1.0, 0.1))
-	# the climbers: a train of three, riding up
+	# the climbers: a train of three pixelfx cars (art/fx_src/climber-pod.js) riding up the ribbon
 	for k in 3:
-		var y := floorf(330.0 - fposmod(t * 22.0 + k * 120.0, 380.0))
-		c.draw_rect(Rect2(393, y, 17, 14), Color("5a6478"))
-		c.draw_rect(Rect2(393, y, 17, 1), Color("9aa4b8"))
-		c.draw_rect(Rect2(395, y + 3, 13, 4), Color("ffe8a0"))
-		c.draw_rect(Rect2(393, y + 14, 17, 2), Color("2a3040"))
-		_glow(c, Vector2(401, y - 2), 9.0, Color(1.0, 0.95, 0.7, 0.1))
-		if fposmod(t * 2.0 + k, 1.0) < 0.5:
-			c.draw_rect(Rect2(409, y + 10, 1, 1), Color("ff5050"))
+		var y := floorf(340.0 - fposmod(t * 22.0 + k * 120.0, 400.0))
+		_glow(c, Vector2(401, y - 2), 11.0, Color(1.0, 0.95, 0.7, 0.08))
+		_prop(c, "climber-pod", Vector2(401, y), t + k * 0.33)
 	# far pods on the second cable
 	for k in 3:
 		var y := floorf(225.0 - fposmod(t * 12.0 + k * 75.0, 225.0))
@@ -370,14 +363,12 @@ func _tether(c: CanvasItem, t: float) -> void:
 		var a := t * 0.5 + k * TAU / 10.0
 		var p := Vector2(500.0 + cos(a) * 96.0, 92.0 + sin(a) * 16.0)
 		c.draw_rect(Rect2(floorf(p.x), floorf(p.y), 2, 2), Color("fff0b0") if sin(a) > 0.0 else Color("a08850"))
-	# a shuttle rising from the planet to the ring, its engine glowing
+	# a shuttle (art/fx_src/shuttle.js) coming in from the right to dock at the ring
 	var s := fposmod(t / 12.0, 1.0)
 	if s < 0.85:
 		var q := s / 0.85
-		var sp := Vector2(lerpf(600.0, 520.0, q), lerpf(270.0, 100.0, q * q * (3.0 - 2.0 * q)))
-		c.draw_rect(Rect2(floorf(sp.x) - 4, floorf(sp.y), 9, 4), Color("c8ccd8"))
-		c.draw_rect(Rect2(floorf(sp.x) - 4, floorf(sp.y), 9, 1), Color("ffffff"))
-		_glow(c, sp + Vector2(0, 7), 5.0, Color(0.6, 0.8, 1.0, 0.25))
+		var e := q * q * (3.0 - 2.0 * q)
+		_prop(c, "shuttle", Vector2(lerpf(700.0, 590.0, e), lerpf(170.0, 104.0, e)), t, true)
 	# the solar wing: a glint sweeping across the cells
 	var g := fposmod(t / 6.0, 1.0)
 	if g < 0.4:
@@ -426,14 +417,8 @@ func _station(c: CanvasItem, t: float) -> void:
 		for x in range(int(x0), int(x0 + len), 1):
 			if in_disc.call(float(x), y) and not (x >= 209 and x <= 219):
 				c.draw_rect(Rect2(x, y + floorf(sin(x / 10.0 + i) * 1.5), 1, 1), Color(1, 1, 1, 0.35))
-	# the energy beam: from the valley on the planet up into the ring, pulses climbing it
-	c.draw_rect(Rect2(170, 40, 2, 150), Color(0.4, 0.9, 1.0, 0.18))
-	c.draw_rect(Rect2(168, 40, 6, 150), Color(0.4, 0.9, 1.0, 0.05))
-	for k in 4:
-		var y := floorf(190.0 - fposmod(t * 70.0 + k * 38.0, 150.0))
-		c.draw_rect(Rect2(169, y, 4, 7), Color("8ae8f8"))
-		_glow(c, Vector2(171, y + 3), 6.0, Color(0.5, 0.9, 1.0, 0.12))
-	_glow(c, Vector2(171, 190), 7.0 + sin(t * 3.0) * 2.0, Color(0.5, 0.9, 1.0, 0.2))
+	# the energy beam (art/fx_src/energy-beam.js): from the valley on the planet up into the ring
+	_prop(c, "energy-beam", Vector2(171, 190), t)
 	# running lights chasing along the ring overhead
 	for k in 8:
 		var a := deg_to_rad(186.0 + fposmod(t * 18.0 + k * 21.0, 168.0))
@@ -441,30 +426,21 @@ func _station(c: CanvasItem, t: float) -> void:
 		if p.y > 24.0:
 			c.draw_rect(Rect2(floorf(p.x), floorf(p.y), 2, 2), Color("fff0b0"))
 			_glow(c, p, 4.0, Color(1.0, 0.9, 0.6, 0.15))
-	# shuttles passing outside: one leaving left, one coming in to dock
+	# shuttles passing outside (art/fx_src/shuttle.js): one leaving left, one coming in to dock
 	for sh in [[16.0, 140.0, 0.0, -1.0], [22.0, 200.0, 7.0, 1.0]]:
 		var q := fposmod((t + float(sh[2])) / float(sh[0]), 1.0)
 		var dir: float = sh[3]
 		var x := lerpf(680.0, -40.0, q) if dir < 0.0 else lerpf(-40.0, 680.0, q)
 		var y := float(sh[1]) - q * 30.0
-		c.draw_rect(Rect2(floorf(x), floorf(y), 16, 5), Color("b8bcc8"))
-		c.draw_rect(Rect2(floorf(x), floorf(y), 16, 1), Color("f0f0f8"))
-		c.draw_rect(Rect2(floorf(x) + 3, floorf(y) + 2, 8, 1), Color("ffe8a0"))
-		var tail := floorf(x) + (16.0 if dir < 0.0 else -3.0)
-		_glow(c, Vector2(tail + 1, floorf(y) + 2), 5.0, Color(0.6, 0.8, 1.0, 0.3))
-		if fposmod(t, 0.8) < 0.3:
-			c.draw_rect(Rect2(floorf(x) + (0.0 if dir < 0.0 else 15.0), floorf(y) - 1, 1, 1), Color("ff5050"))
+		_prop(c, "shuttle", Vector2(x, y), t + float(sh[2]), dir < 0.0)
 	# the mullions stay in front of what passes outside
 	for mx in [211.0, 429.0]:
 		c.draw_rect(Rect2(mx, 24, 6, 257), Color("1e1b24"))
 		c.draw_rect(Rect2(mx, 24, 1, 257), Color("3a3442"))
-	# a cleaning drone drifting under the ceiling, its light sweeping the glass
+	# a cleaning drone (art/fx_src/cleaning-drone.js) drifting under the ceiling, its fan sweeping the glass
 	var dx := 320.0 + sin(t / 9.0 * TAU) * 220.0
 	var dy := 140.0 + sin(t / 3.0 * TAU) * 4.0
-	c.draw_rect(Rect2(floorf(dx) - 5, floorf(dy), 11, 4), Color("8a7a5a"))
-	c.draw_rect(Rect2(floorf(dx) - 5, floorf(dy), 11, 1), Color("f4d35e"))
-	c.draw_rect(Rect2(floorf(dx) - 1, floorf(dy) + 4, 3, 1), Color("3ac8e0") if fposmod(t, 1.0) < 0.5 else Color("1a6070"))
-	c.draw_colored_polygon(PackedVector2Array([Vector2(dx, dy + 5), Vector2(dx - 14, dy + 40), Vector2(dx + 14, dy + 40)]), Color(0.5, 0.9, 1.0, 0.06))
+	_prop(c, "cleaning-drone", Vector2(dx, dy), t)
 	# the holo-ad: a scan line running down it, a rare glitch
 	var sl := fposmod(t / 2.5, 1.0)
 	c.draw_rect(Rect2(456, floorf(75.0 + sl * 37.0), 152, 1), Color(0.6, 1.0, 1.0, 0.35))

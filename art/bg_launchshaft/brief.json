@@ -129,109 +129,6 @@
    "pattern": "none"
   },
   {
-   "id": "rocket",
-   "plane": "far",
-   "box": [
-    0.445,
-    0.16,
-    0.11,
-    0.66
-   ],
-   "tone": "#8c8890",
-   "form": {
-    "kind": "round",
-    "of": "cylinder"
-   },
-   "pattern": {
-    "kind": "panels",
-    "cell": 0.045
-   }
-  },
-  {
-   "id": "nose",
-   "plane": "far",
-   "outline": [
-    [
-     0.445,
-     0.161
-    ],
-    [
-     0.555,
-     0.161
-    ],
-    [
-     0.535,
-     0.1
-    ],
-    [
-     0.5,
-     0.05
-    ],
-    [
-     0.465,
-     0.1
-    ]
-   ],
-   "tone": "#8c8890",
-   "form": {
-    "kind": "round",
-    "of": "cylinder"
-   },
-   "pattern": "none"
-  },
-  {
-   "id": "finL",
-   "plane": "far",
-   "outline": [
-    [
-     0.447,
-     0.66
-    ],
-    [
-     0.447,
-     0.82
-    ],
-    [
-     0.4,
-     0.845
-    ],
-    [
-     0.4,
-     0.76
-    ]
-   ],
-   "tone": "#6a6670",
-   "form": "flat",
-   "pattern": "none",
-   "group": "fin"
-  },
-  {
-   "id": "finR",
-   "plane": "far",
-   "outline": [
-    [
-     0.553,
-     0.66
-    ],
-    [
-     0.553,
-     0.82
-    ],
-    [
-     0.6,
-     0.845
-    ],
-    [
-     0.6,
-     0.76
-    ]
-   ],
-   "tone": "#6a6670",
-   "form": "flat",
-   "pattern": "none",
-   "group": "fin"
-  },
-  {
    "id": "armL1",
    "plane": "mid",
    "box": [
@@ -281,70 +178,6 @@
    },
    "pattern": "none",
    "group": "arm"
-  },
-  {
-   "id": "beacon1",
-   "plane": "mid",
-   "box": [
-    0.10700000000000001,
-    0.22,
-    0.016,
-    0.02
-   ],
-   "tone": "#e63946",
-   "role": "light",
-   "emis": 115,
-   "form": "flat",
-   "pattern": "none",
-   "group": "beacon"
-  },
-  {
-   "id": "beacon2",
-   "plane": "mid",
-   "box": [
-    0.877,
-    0.22,
-    0.016,
-    0.02
-   ],
-   "tone": "#e63946",
-   "role": "light",
-   "emis": 115,
-   "form": "flat",
-   "pattern": "none",
-   "group": "beacon"
-  },
-  {
-   "id": "beacon3",
-   "plane": "mid",
-   "box": [
-    0.10700000000000001,
-    0.5,
-    0.016,
-    0.02
-   ],
-   "tone": "#e63946",
-   "role": "light",
-   "emis": 115,
-   "form": "flat",
-   "pattern": "none",
-   "group": "beacon"
-  },
-  {
-   "id": "beacon4",
-   "plane": "mid",
-   "box": [
-    0.877,
-    0.5,
-    0.016,
-    0.02
-   ],
-   "tone": "#e63946",
-   "role": "light",
-   "emis": 115,
-   "form": "flat",
-   "pattern": "none",
-   "group": "beacon"
   },
   {
    "id": "face",
@@ -500,16 +333,6 @@
     0.05
    ],
    "shape": "face"
-  },
-  {
-   "name": "rocket",
-   "box": [
-    0.445,
-    0.16,
-    0.11,
-    0.66
-   ],
-   "shape": "rocket"
   },
   {
    "name": "deck",

@@ -91,17 +91,7 @@ export function detailStage(B, W, H) {
       // cable bundles sagging across the shaft between the towers
       val.brush({ z: zOf('valley') - 0.03, occ: 0, emis: 0, nx: 0, ny: 0 });
       for (let i = 0; i < 3; i++) { sag(val, 70, 40 + i * 3, 571, 44 + i * 3, 30 + i * 6, STEEL[0]); }
-      // the rocket: hazard band, portholes, its name down the body, the umbilical hoses
-      const zr = zf - 0.045;
-      far.brush({ z: zr, occ: 0, emis: 0, nx: 0, ny: 0 });
-      for (let x = 285; x < 355; x += 8) far.rect(x, 150, 4, 6, HOT[1]);
-      far.hline(285, 354, 149, STEEL[1]); far.hline(285, 354, 156, STEEL[1]);
-      for (const y of [92, 116]) { far.rect(296, y, 5, 5, STEEL[0]); far.rect(297, y + 1, 3, 3, RED[0]); }
-      far.brush({ z: zr, emis: 60 });
-      let ty = 170;
-      for (const ch of 'APOGEE') { text(far, 322, ty, ch, 2, RED[1]); ty += 13; }
-      far.brush({ z: zr, emis: 0 });
-      far.hline(285, 354, 255, STEEL[2]); far.rect(285, 256, 70, 3, STEEL[1]);
+      // (the rocket itself is a pixelfx sprite the game draws over this)
       const zm2 = zOf('mid') - 0.03;
       mid.brush({ z: zm2, occ: 0, emis: 0, nx: 0, ny: 0 });
       sag(mid, 70, 113, 284, 120, 14, STEEL[0]); sag(mid, 70, 115, 284, 123, 18, STEEL[1]);

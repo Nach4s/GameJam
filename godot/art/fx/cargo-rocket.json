@@ -1,0 +1,567 @@
+{
+ "frames": [
+  {
+   "filename": "cargo-rocket 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 1",
+   "frame": {
+    "x": 200,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 2",
+   "frame": {
+    "x": 400,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 3",
+   "frame": {
+    "x": 600,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 4",
+   "frame": {
+    "x": 800,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 5",
+   "frame": {
+    "x": 1000,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 6",
+   "frame": {
+    "x": 0,
+    "y": 300,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 7",
+   "frame": {
+    "x": 200,
+    "y": 300,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 8",
+   "frame": {
+    "x": 400,
+    "y": 300,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 9",
+   "frame": {
+    "x": 600,
+    "y": 300,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 10",
+   "frame": {
+    "x": 800,
+    "y": 300,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 11",
+   "frame": {
+    "x": 1000,
+    "y": 300,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 12",
+   "frame": {
+    "x": 0,
+    "y": 600,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 13",
+   "frame": {
+    "x": 200,
+    "y": 600,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 14",
+   "frame": {
+    "x": 400,
+    "y": 600,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 15",
+   "frame": {
+    "x": 600,
+    "y": 600,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 16",
+   "frame": {
+    "x": 800,
+    "y": 600,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 17",
+   "frame": {
+    "x": 1000,
+    "y": 600,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 18",
+   "frame": {
+    "x": 0,
+    "y": 900,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 19",
+   "frame": {
+    "x": 200,
+    "y": 900,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 20",
+   "frame": {
+    "x": 400,
+    "y": 900,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 21",
+   "frame": {
+    "x": 600,
+    "y": 900,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 22",
+   "frame": {
+    "x": 800,
+    "y": 900,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cargo-rocket 23",
+   "frame": {
+    "x": 1000,
+    "y": 900,
+    "w": 200,
+    "h": 300
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 300
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 300
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "cargo-rocket.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1200,
+   "h": 1200
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "cargo-rocket",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "shaft/cargo-rocket",
+   "name": "Cargo rocket",
+   "fps": 12,
+   "loop": true,
+   "frames": 24,
+   "frameSize": [
+    200,
+    300
+   ],
+   "pivot": [
+    100,
+    292
+   ],
+   "columns": 6
+  }
+ }
+}

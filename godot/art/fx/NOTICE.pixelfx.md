@@ -15,3 +15,15 @@ https://github.com/rehan-remade/hollow-crown, Copyright (c) 2026 rehan-remade, M
 `step-splash`, `terminal-pulse` and `soft-landing` were written for this game (Leo is 42 px tall, the stock pixelfx
 character 24 px, so the stock ones did not fit him) and rendered with pixelfx's core and tools. Their sources are in
 `art/fx_src/*.js`; drop them into a pixelfx checkout as `src/fx/leo/` and run `node tools/render.mjs leo --sheet`.
+
+## The launch shaft (level 5)
+
+`cargo-rocket`, `weld-sparks` and `warning-beacon` are our own, written for THE CONSTANT with the pixelfx method and
+toolkit (sources in `art/fx_src/`, rendered from `pixelfx/src/fx/shaft/`). They loop behind the level:
+`scripts/ambience.gd` plays them on the backdrop (`_prop`).
+
+## The tether and the station (levels 6 and 7)
+
+`gravity-field`, `climber-pod`, `shuttle`, `energy-beam` and `cleaning-drone` are our own as well, written with the
+same method (sources in `art/fx_src/`, rendered from `pixelfx/src/fx/space/`) and played by `_prop` in
+`scripts/ambience.gd`.

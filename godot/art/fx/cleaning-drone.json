@@ -1,0 +1,347 @@
+{
+ "frames": [
+  {
+   "filename": "cleaning-drone 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 1",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 2",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 3",
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 4",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 5",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 6",
+   "frame": {
+    "x": 40,
+    "y": 52,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 7",
+   "frame": {
+    "x": 80,
+    "y": 52,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 8",
+   "frame": {
+    "x": 120,
+    "y": 52,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 9",
+   "frame": {
+    "x": 160,
+    "y": 52,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 10",
+   "frame": {
+    "x": 0,
+    "y": 104,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 11",
+   "frame": {
+    "x": 40,
+    "y": 104,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 12",
+   "frame": {
+    "x": 80,
+    "y": 104,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  },
+  {
+   "filename": "cleaning-drone 13",
+   "frame": {
+    "x": 120,
+    "y": 104,
+    "w": 40,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 52
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "cleaning-drone.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 200,
+   "h": 156
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "cleaning-drone",
+    "from": 0,
+    "to": 13,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "space/cleaning-drone",
+   "name": "Cleaning drone",
+   "fps": 12,
+   "loop": true,
+   "frames": 14,
+   "frameSize": [
+    40,
+    52
+   ],
+   "pivot": [
+    20,
+    8
+   ],
+   "columns": 5
+  }
+ }
+}

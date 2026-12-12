@@ -45,26 +45,11 @@
    2365980,
    3155496,
    4010805,
-   4012608,
-   6512743,
-   9210000,
-   12039099,
-   14999783,
-   2959921,
-   4867919,
-   6973040,
-   9144209,
-   11446964,
    2628119,
    4206637,
    5916740,
    7561822,
    9338233,
-   8126465,
-   11534372,
-   15087942,
-   16740723,
-   16753569,
    1704196,
    2754572,
    3806232,
@@ -125,48 +110,27 @@
     4010805
    ],
    "r7": [
-    4012608,
-    6512743,
-    9210000,
-    12039099,
-    14999783
-   ],
-   "r8": [
-    2959921,
-    4867919,
-    6973040,
-    9144209,
-    11446964
-   ],
-   "r9": [
     2628119,
     4206637,
     5916740,
     7561822,
     9338233
    ],
-   "r10": [
-    8126465,
-    11534372,
-    15087942,
-    16740723,
-    16753569
-   ],
-   "r11": [
+   "r8": [
     1704196,
     2754572,
     3806232,
     4727590,
     5648949
    ],
-   "r12": [
+   "r9": [
     1510666,
     2628632,
     3812392,
     4931130,
     6115404
    ],
-   "r13": [
+   "r10": [
     4464640,
     6700056,
     9067060,
@@ -189,7 +153,7 @@
    "depth": 0.33,
    "value": [
     17,
-    69
+    50
    ]
   },
   {
@@ -197,7 +161,7 @@
    "depth": 0.67,
    "value": [
     15,
-    71
+    44
    ]
   },
   {
@@ -399,142 +363,6 @@
    "tone": 2365980
   },
   {
-   "id": "rocket",
-   "plane": "far",
-   "role": "mass",
-   "shape": {
-    "box": [
-     0.445,
-     0.16,
-     0.11,
-     0.66
-    ]
-   },
-   "form": {
-    "kind": "round",
-    "of": "cylinder"
-   },
-   "material": {
-    "ramp": "r7",
-    "body": 2,
-    "pattern": {
-     "cell": 0.045,
-     "kind": "panels"
-    },
-    "cast": "none"
-   },
-   "tone": 9210000
-  },
-  {
-   "id": "nose",
-   "plane": "far",
-   "role": "mass",
-   "shape": {
-    "outline": [
-     [
-      0.445,
-      0.161
-     ],
-     [
-      0.555,
-      0.161
-     ],
-     [
-      0.535,
-      0.1
-     ],
-     [
-      0.5,
-      0.05
-     ],
-     [
-      0.465,
-      0.1
-     ]
-    ]
-   },
-   "form": {
-    "kind": "round",
-    "of": "cylinder"
-   },
-   "material": {
-    "ramp": "r7",
-    "body": 2,
-    "cast": "none"
-   },
-   "tone": 9210000
-  },
-  {
-   "id": "finL",
-   "plane": "far",
-   "role": "mass",
-   "shape": {
-    "outline": [
-     [
-      0.447,
-      0.66
-     ],
-     [
-      0.447,
-      0.82
-     ],
-     [
-      0.4,
-      0.845
-     ],
-     [
-      0.4,
-      0.76
-     ]
-    ]
-   },
-   "form": {
-    "kind": "flat"
-   },
-   "material": {
-    "ramp": "r8",
-    "body": 2,
-    "cast": "none"
-   },
-   "tone": 6973040,
-   "group": "fin"
-  },
-  {
-   "id": "finR",
-   "plane": "far",
-   "role": "mass",
-   "shape": {
-    "outline": [
-     [
-      0.553,
-      0.66
-     ],
-     [
-      0.553,
-      0.82
-     ],
-     [
-      0.6,
-      0.845
-     ],
-     [
-      0.6,
-      0.76
-     ]
-    ]
-   },
-   "form": {
-    "kind": "flat"
-   },
-   "material": {
-    "ramp": "r8",
-    "body": 2,
-    "cast": "none"
-   },
-   "tone": 6973040,
-   "group": "fin"
-  },
-  {
    "id": "armL1",
    "plane": "mid",
    "role": "mass",
@@ -551,7 +379,7 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r9",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
@@ -575,7 +403,7 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r9",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
@@ -599,108 +427,12 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r9",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
    "tone": 5916740,
    "group": "arm"
-  },
-  {
-   "id": "beacon1",
-   "plane": "mid",
-   "role": "light",
-   "shape": {
-    "box": [
-     0.10700000000000001,
-     0.22,
-     0.016,
-     0.02
-    ]
-   },
-   "form": {
-    "kind": "flat"
-   },
-   "material": {
-    "ramp": "r10",
-    "body": 2,
-    "emis": 115,
-    "cast": "none"
-   },
-   "tone": 15087942,
-   "group": "beacon"
-  },
-  {
-   "id": "beacon2",
-   "plane": "mid",
-   "role": "light",
-   "shape": {
-    "box": [
-     0.877,
-     0.22,
-     0.016,
-     0.02
-    ]
-   },
-   "form": {
-    "kind": "flat"
-   },
-   "material": {
-    "ramp": "r10",
-    "body": 2,
-    "emis": 115,
-    "cast": "none"
-   },
-   "tone": 15087942,
-   "group": "beacon"
-  },
-  {
-   "id": "beacon3",
-   "plane": "mid",
-   "role": "light",
-   "shape": {
-    "box": [
-     0.10700000000000001,
-     0.5,
-     0.016,
-     0.02
-    ]
-   },
-   "form": {
-    "kind": "flat"
-   },
-   "material": {
-    "ramp": "r10",
-    "body": 2,
-    "emis": 115,
-    "cast": "none"
-   },
-   "tone": 15087942,
-   "group": "beacon"
-  },
-  {
-   "id": "beacon4",
-   "plane": "mid",
-   "role": "light",
-   "shape": {
-    "box": [
-     0.877,
-     0.5,
-     0.016,
-     0.02
-    ]
-   },
-   "form": {
-    "kind": "flat"
-   },
-   "material": {
-    "ramp": "r10",
-    "body": 2,
-    "emis": 115,
-    "cast": "none"
-   },
-   "tone": 15087942,
-   "group": "beacon"
   },
   {
    "id": "face",
@@ -718,7 +450,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r8",
     "body": 2,
     "emis": 40,
     "cast": "none"
@@ -741,7 +473,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r9",
     "body": 2,
     "pattern": {
      "cell": 0.012,
@@ -767,7 +499,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r10",
     "body": 2,
     "cast": "form"
    },
@@ -882,16 +614,6 @@
     0.05
    ],
    "shape": "face"
-  },
-  {
-   "name": "rocket",
-   "box": [
-    0.445,
-    0.16,
-    0.11,
-    0.66
-   ],
-   "shape": "rocket"
   },
   {
    "name": "deck",
