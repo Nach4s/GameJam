@@ -173,5 +173,41 @@ func _init() -> void:
 		_step({ x = 1.0 })
 	_step({ x = 1.0, jump = true, jump_held = true })
 	_check(H.mode == "air" and absf(H.vx - top) < 0.001, "a running jump keeps his pace (vx %.2f)" % H.vx)
+	# Animation cancels: input ends the landing squash and the mantle's top pause early, never the physics.
+	_fresh()
+	H.y_m = 1.0
+	H.mode = "air"
+	var n := 0
+	while H.mode == "air" and n < 200:
+		_step({})
+		n += 1
+	var squash := 0
+	while H._land > 0.0 and squash < 60:
+		_step({ x = 1.0 })
+		squash += 1
+	_check(squash <= 3, "a step ends the landing squash in %d ticks (it shows %d without input)" % [squash, int(ceil(H._land_full * 60.0))])
+	for cancel in [false, true]:
+		_fresh([{ id = "stack", x0 = 0.5, x1 = 1.2, top = 0.8, climb = true }])
+		H.x_m = 0.5 - H.HALF_W
+		_step({ x = 1.0, up = true })
+		var ticks := 1
+		while H.mode == "mantle" and ticks < 300:
+			_step({ x = 1.0 } if cancel else {})
+			ticks += 1
+		if not cancel:
+			n = ticks
+		else:
+			_check(H.on == "stack" and ticks < n, "a step cuts the mantle's top pause: %d ticks, %d without input" % [ticks, n])
+	_fresh([{ id = "stack", x0 = 0.5, x1 = 1.2, top = 0.8, climb = true }])
+	H.x_m = 0.5 - H.HALF_W
+	_step({ x = 1.0, up = true })
+	var jumped := false
+	for i in 120:
+		var top_pause: bool = H.mode == "mantle" and H._mantle_d == 0.0
+		_step({ jump = top_pause, jump_held = true })
+		if H.mode == "air" and H.vy > 0.0:
+			jumped = true
+			break
+	_check(jumped and H.x_m > 0.5, "a jump pressed on the top pause jumps off the stack at once")
 	print("JUMP TEST: " + ("OK" if fails == 0 else "%d FAIL" % fails))
 	quit(0 if fails == 0 else 1)

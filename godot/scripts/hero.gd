@@ -41,6 +41,9 @@ const MANTLE_SPEED := 1.8            # m/s: how fast his feet rise to the top wh
 const MANTLE_BANDS := [0.675, 0.425, 0.2]   # m of the ledge still above his feet: frames 0 | 1 | 2 | 3 (art/leo MANTLE_AT: 0.8, 0.55, 0.3, 0.1)
 const MANTLE_OVER := 0.3             # m: over the edge while the last 0.3 m of the rise goes (frame 3), to 0.3 m past it
 const MANTLE_TOP_T := [0.1, 0.08]    # s crouched on the top (frame 4), then rising (frame 5)
+## animation cancels (Dead Cells-style: the wind-up and the recovery show, but input never waits for them)
+const LAND_CANCEL := 2.0 / 60.0       # s: the landing squash shows at least this long; then a step or a jump ends it
+const MANTLE_CANCEL := 3.0 / 60.0     # s on the top: then a step, a jump or up stands him up and acts at once
 const TOUCH := 0.03                   # m: how near a face counts as touching it
 const COYOTE_TICKS := 6               # 0.1 s at 60 Hz: a jump still fires this long after he walked off an edge
 const BUFFER_TICKS := 7               # 0.12 s: a press this long before landing jumps on the landing tick
@@ -71,6 +74,7 @@ var facing := 1
 var _grip: Dictionary = {}            # while climbing: { s = the solid, side = -1 its left face | +1 its right face }
 var _t := 0.0
 var _land := 0.0
+var _land_full := 0.0                  # the squash this landing started with (for LAND_CANCEL)
 var _climb_y0 := 0.0
 var _mantle_d := 0.0                  # m of the ledge still above his feet while he mantles; 0 once he is on the top
 var _tick := 0
@@ -191,7 +195,7 @@ func tick(delta: float, ctl: Dictionary) -> void:
 		"climb":
 			_climb(delta, ctl)
 		"mantle":
-			_mantle(delta)
+			_mantle(delta, ctl)
 
 
 # ---------------------------------------------------------------- modes
@@ -220,6 +224,8 @@ func _ground(delta: float, ctl: Dictionary) -> void:
 		return
 	on = _support_id(x_m, y_m)
 	_land = maxf(0.0, _land - delta)
+	if _land > 0.0 and ix != 0.0 and _land_full - _land >= LAND_CANCEL:
+		_land = 0.0                         # he steps out of the squash: the walk shows on this tick
 	if _land > 0.0:
 		_hold("jump", 4)
 	elif absf(vx) > 0.05:
@@ -258,6 +264,7 @@ func _air(delta: float, ctl: Dictionary) -> void:
 			mode = "ground"
 			on = _support_id(x_m, f)
 			_land = LAND_T * clampf(impact / sqrt(2.0 * GRAVITY * JUMP_H), 0.6, 1.3)   # a high drop squats a bit longer, never for long
+			_land_full = _land
 			landed.emit(impact)
 			_last_ground = _tick
 			_hold("jump", 4)
@@ -353,7 +360,7 @@ func _begin_mantle(d: float) -> void:
 
 
 ## feet rise steadily to the top and, over the last MANTLE_OVER of it, move over the edge; then a crouch and up
-func _mantle(delta: float) -> void:
+func _mantle(delta: float, ctl: Dictionary = {}) -> void:
 	var s: Dictionary = _find(String(_grip.s.id))
 	if s.is_empty():
 		mode = "air"
@@ -363,7 +370,10 @@ func _mantle(delta: float) -> void:
 		_mantle_d = maxf(0.0, _mantle_d - MANTLE_SPEED * delta)
 	else:
 		_t += delta
-		if _t >= MANTLE_TOP_T[0] + MANTLE_TOP_T[1]:
+		var acts := float(ctl.get("x", 0.0)) != 0.0 or bool(ctl.get("jump", false)) or bool(ctl.get("up_pressed", false)) \
+			or _tick - _last_press <= BUFFER_TICKS
+		if _t >= MANTLE_TOP_T[0] + MANTLE_TOP_T[1] or (acts and _t >= MANTLE_CANCEL):
+			# done, or cancelled: he stands on the top; a buffered jump fires on his first ground tick
 			y_m = float(s.top)
 			on = String(s.id)
 			_grip = {}
