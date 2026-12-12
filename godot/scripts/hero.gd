@@ -1,7 +1,7 @@
 extends AnimatedSprite2D
 ## The hero, played by the player: walks, jumps, climbs the things that let him, throws from the stack of books.
 ## Side-view frames baked in pixelcore (art/hero in the repo root) and cut out by tools/cutout.gd into
-## res://art/hero/<clip>.png, one strip of 64 px cells per clip, facing right. His feet are at FEET in every cell,
+## res://art/leo/<clip>.png (Leo; the old kid is in art/hero), one strip of 64 px cells per clip, facing right. His feet are at FEET in every cell,
 ## so `position` is the point between his feet (art px of the WorldView).
 ##
 ## main.gd gives him each frame the solid things of the level (`solids`: boxes standing on the desk, in metres) and
@@ -68,7 +68,7 @@ func _init() -> void:
 	var sf := SpriteFrames.new()
 	for nm in CLIPS:
 		var c: Array = CLIPS[nm]
-		var tex: Texture2D = load("res://art/hero/%s.png" % nm)
+		var tex: Texture2D = load("res://art/leo/%s.png" % nm)
 		sf.add_animation(nm)
 		sf.set_animation_speed(nm, c[1])
 		sf.set_animation_loop(nm, c[2])

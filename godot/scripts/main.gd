@@ -18,6 +18,7 @@ const WorldView := preload("res://scripts/world_view.gd")
 const SimBase := preload("res://scripts/sims/sim_base.gd")
 const Hero := preload("res://scripts/hero.gd")
 
+const DEFAULT_BG := "floodplain"       # a level without "background" in its JSON gets this one (art/bg/<name>)
 const SAVE_PATH := "user://progress.json"   # players; a test run passes  -- --save=<path>  to keep it elsewhere
 const PLAY_SPEED := 1.0              # sim seconds per real second while a run plays
 const HINT_AFTER := 3                # failed tries before the level's hint shows
@@ -125,6 +126,7 @@ func _open_level(i: int) -> void:
 func _preview() -> void:
 	sim = LevelData.make_sim(levels[index])
 	sim.setup(levels[index], params)
+	view.set_background(String(levels[index].get("background", DEFAULT_BG)))
 	view.show_sim(sim, false)
 	hero.visible = sim.has_method("feet")
 	view.hide_body = hero.visible          # the body is still in his hand

@@ -1,0 +1,1159 @@
+{
+  "round": 1,
+  "at": 1797079883,
+  "elapsedMin": 7.74,
+  "budgetMin": 90,
+  "pct": 9,
+  "phase": "build",
+  "verdict": "NOT DONE at 9 %: 11 open, first: FLAT PLANE — play: 4 % of its px carry a normal (under 25 %), its light spans 0.9 stops: t; 64 min of look rounds left, capture from min 72",
+  "nextRoundAt": 16,
+  "clock": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\bg_floodplain\\.t0",
+  "kind": "loop",
+  "kindFrom": "DECISIONS.md",
+  "open": [
+    {
+      "id": "flat-plane",
+      "text": "FLAT PLANE — play: 4 % of its px carry a normal (under 25 %), its light spans 0.9 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+      "ref": "ref.mjs light 12",
+      "short": "FLAT PLANE — play: 4 % of its px carry a normal (under 25 %), i…"
+    },
+    {
+      "id": "flat-plane",
+      "text": "FLAT PLANE — valley: 17 % of its px carry a normal (under 50 %), its light spans 0.3 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+      "ref": "ref.mjs light 12",
+      "short": "FLAT PLANE — valley: 17 % of its px carry a normal (under 50 %)…"
+    },
+    {
+      "id": "flat-plane",
+      "text": "FLAT PLANE — far: 44 % of its px carry a normal (under 50 %), its light spans 0.7 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+      "ref": "ref.mjs light 12",
+      "short": "FLAT PLANE — far: 44 % of its px carry a normal (under 50 %), i…"
+    },
+    {
+      "id": "two-values",
+      "text": "two-values — the valley plane (all of it, 16 % of the frame): its light spans 0.29 stops (a flat face: 17 % of its px carry a normal); region ridge: 0.36 stops (a flat face: 15 % of its px carry a normal) (a lit and a shade side: 0.5 or more); one area of the play plane, 11.7 % of the frame at 0,313 (640x47), has one light value on px that carry no normal (a flat face), whatever crosses the rest (one such area: under 10 % of the frame): a mass over 2.5 % of the frame shows a lit and a shade side in the light view; a lone face gets relief, ridges or a second surface (ref.mjs surfaces 10)",
+      "ref": "ref.mjs surfaces 10",
+      "short": "two-values the valley plane, all of it, 16 % of the frame: its light spans 0.29 stops, a flat face: 17 % of its px carry a normal; region ridge: 0.36 stops, a flat face: 15 % of its px carry a normal, a lit and a shade side: 0.5 or more; one area of the play plane, 11.7 % of the frame at 0,313, 640x47, has one light value on px that carry no normal, a flat face, whatever crosses the rest, one such area: under 10 % of the frame"
+    },
+    {
+      "id": "plane-shares",
+      "text": "plane-shares — far 7.2 % of the frame (a plane behind the play plane: 8 % or more); the near plane holds 3.8 % (10 to 20 %); a near shape is one tone: 1.4 % of the frame at 579,122 (53x186), #040610 (each near shape, and each block of one, by itself: 2 to 3 tones); 74 % of the near plane's edge is ruled (straight runs of 45 px or more; 60 % at most): each plane behind the play plane shows 8 %+ of the frame; sky plus play plane 85 % at most; a near plane of 10–20 % in 2–3 tones, edge broken (ref.mjs primitives 4)",
+      "ref": "ref.mjs primitives 4",
+      "short": "plane-shares far 7.2 % of the frame, a plane behind the play plane: 8 % or more; the near plane holds 3.8 %, 10 to 20 %; a near shape is one tone: 1.4 % of the frame at 579,122, 53x186, #040610, each near shape, and each block of one, by itself: 2 to 3 tones; 74 % of the near plane's edge is ruled, straight runs of 45 px or more; 60 % at most"
+    },
+    {
+      "id": "lamp-ramps",
+      "text": "lamp-ramps — an area of 39 px at 113,308 (29x3), outside every lamp's radius, changes hue at the palette snap: it snaps to #333a4c of ramp r6 (2 such areas); a lamp body's emissive is 70 (90 to 130); a glow over a formed plane behind was not read for rings (18105 px with a normal inside a lamp's radius: a band there can be the form's own): the palette holds each material in a lamp's radius mixed to its full strength, and key plus lamp where both land; lamp bodies emissive 90–130; lights.dither .02 at most (ref.mjs light 14)",
+      "ref": "ref.mjs light 14",
+      "short": "lamp-ramps an area of 39 px at 113,308, 29x3, outside every lamp's radius, changes hue at the palette snap: it snaps to #333a4c of ramp r6, 2 such areas; a lamp body's emissive is 70, 90 to 130; a glow over a formed plane behind was not read for rings, 18105 px with a normal inside a lamp's radius: a band there can be the form's own"
+    },
+    {
+      "id": "sky-built",
+      "text": "look sky-built: not ticked",
+      "ref": "ref.mjs scenes 8.9",
+      "short": "sky-built not ticked"
+    },
+    {
+      "id": "own-shadow",
+      "text": "look own-shadow: not ticked",
+      "ref": "ref.mjs light 22",
+      "short": "own-shadow not ticked"
+    },
+    {
+      "id": "reads-at-1x",
+      "text": "look reads-at-1x: not ticked",
+      "ref": "ref.mjs translate 4",
+      "short": "reads-at-1x not ticked"
+    },
+    {
+      "id": "ground-face",
+      "text": "look ground-face: not ticked",
+      "ref": "ref.mjs surfaces 8",
+      "short": "ground-face not ticked"
+    },
+    {
+      "id": "cadence",
+      "text": "look cadence: not ticked",
+      "ref": "ref.mjs motion 3",
+      "short": "cadence not ticked"
+    }
+  ],
+  "shares": {
+    "flat-plane": 15.51,
+    "two-values": 16
+  },
+  "look": {
+    "rows": [
+      {
+        "id": "two-values",
+        "ok": false,
+        "measure": "the valley plane (all of it, 16 % of the frame): its light spans 0.29 stops (a flat face: 17 % of its px carry a normal); region ridge: 0.36 stops (a flat face: 15 % of its px carry a normal) (a lit and a shade side: 0.5 or more); one area of the play plane, 11.7 % of the frame at 0,313 (640x47), has one light value on px that carry no normal (a flat face), whatever crosses the rest (one such area: under 10 % of the frame)"
+      },
+      {
+        "id": "headroom",
+        "ok": true,
+        "measure": "0.0 % of the lit px at litClamp 0.7; 0.0 % of the lit px at light 2 or more (one colour: under 30 % of them, or under 2.5 % of the frame); per surface, none reaches the clamp (one colour at the clamp: under 60 % of a surface's lit side, or under 1 % of the frame)"
+      },
+      {
+        "id": "plane-shares",
+        "ok": false,
+        "measure": "far 7.2 % of the frame (a plane behind the play plane: 8 % or more); the near plane holds 3.8 % (10 to 20 %); a near shape is one tone: 1.4 % of the frame at 579,122 (53x186), #040610 (each near shape, and each block of one, by itself: 2 to 3 tones); 74 % of the near plane's edge is ruled (straight runs of 45 px or more; 60 % at most)"
+      },
+      {
+        "id": "lamp-ramps",
+        "ok": false,
+        "measure": "an area of 39 px at 113,308 (29x3), outside every lamp's radius, changes hue at the palette snap: it snaps to #333a4c of ramp r6 (2 such areas); a lamp body's emissive is 70 (90 to 130); a glow over a formed plane behind was not read for rings (18105 px with a normal inside a lamp's radius: a band there can be the form's own)"
+      },
+      {
+        "id": "lone-px",
+        "ok": true,
+        "measure": "0.2 % (limit 1 %)"
+      }
+    ],
+    "items": [
+      {
+        "id": "two-values",
+        "state": "fail",
+        "measure": "the valley plane (all of it, 16 % of the frame): its light spans 0.29 stops (a flat face: 17 % of its px carry a normal); region ridge: 0.36 stops (a flat face: 15 % of its px carry a normal) (a lit and a shade side: 0.5 or more); one area of the play plane, 11.7 % of the frame at 0,313 (640x47), has one light value on px that carry no normal (a flat face), whatever crosses the rest (one such area: under 10 % of the frame)"
+      },
+      {
+        "id": "headroom",
+        "state": "ok",
+        "measure": "0.0 % of the lit px at litClamp 0.7; 0.0 % of the lit px at light 2 or more (one colour: under 30 % of them, or under 2.5 % of the frame); per surface, none reaches the clamp (one colour at the clamp: under 60 % of a surface's lit side, or under 1 % of the frame)"
+      },
+      {
+        "id": "plane-shares",
+        "state": "fail",
+        "measure": "far 7.2 % of the frame (a plane behind the play plane: 8 % or more); the near plane holds 3.8 % (10 to 20 %); a near shape is one tone: 1.4 % of the frame at 579,122 (53x186), #040610 (each near shape, and each block of one, by itself: 2 to 3 tones); 74 % of the near plane's edge is ruled (straight runs of 45 px or more; 60 % at most)"
+      },
+      {
+        "id": "sky-built",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "lamp-ramps",
+        "state": "fail",
+        "measure": "an area of 39 px at 113,308 (29x3), outside every lamp's radius, changes hue at the palette snap: it snaps to #333a4c of ramp r6 (2 such areas); a lamp body's emissive is 70 (90 to 130); a glow over a formed plane behind was not read for rings (18105 px with a normal inside a lamp's radius: a band there can be the form's own)"
+      },
+      {
+        "id": "own-shadow",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "reads-at-1x",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "ground-face",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "lone-px",
+        "state": "ok",
+        "measure": "0.2 % (limit 1 %)"
+      },
+      {
+        "id": "cadence",
+        "state": "open",
+        "measure": ""
+      }
+    ]
+  },
+  "complete": null,
+  "converged": null,
+  "change": null,
+  "lever": null,
+  "levers": {
+    "open": [
+      "figures",
+      "timing",
+      "focal",
+      "light",
+      "motion",
+      "plain",
+      "framing",
+      "sound"
+    ],
+    "spent": [],
+    "worked": {},
+    "kept": false,
+    "reopened": null
+  },
+  "gaps": {
+    "plain": {
+      "gap": 1.81,
+      "text": "the mid plane (middle-right): 32 % of its 28 shapes are one silhouette repeated 4 times or more, 89 % of them in rows on a shared baseline",
+      "region": "the mid plane (middle-right)"
+    },
+    "framing": {
+      "gap": 1,
+      "text": "plane-shares — far 7.2 % of the frame (a plane behind the play plane: 8 % or more); the near plane holds 3.8 % (10 to 20 %); a near shape is one tone: 1.4 % of the frame at 579,122 (53x186), #040610 (each near shape, and each block of one, by itself: 2 to 3 tones); 74 % of the near plane's edge is ruled (straight runs of 45 px or more; 60 % at most): each plane behind the play plane shows 8 %+ of the frame; sky plus play plane 85 % at most; a near plane of 10–20 % in 2–3 tones, edge broken (ref.mjs primitives 4)"
+    },
+    "light": {
+      "gap": 1,
+      "text": "two-values — the valley plane (all of it, 16 % of the frame): its light spans 0.29 stops (a flat face: 17 % of its px carry a normal); region ridge: 0.36 stops (a flat face: 15 % of its px carry a normal) (a lit and a shade side: 0.5 or more); one area of the play plane, 11.7 % of the frame at 0,313 (640x47), has one light value on px that carry no normal (a flat face), whatever crosses the rest (one such area: under 10 % of the frame): a mass over 2.5 % of the frame shows a lit and a shade side in the light view; a lone face gets relief, ridges or a second surface (ref.mjs surfaces 10)"
+    },
+    "focal": {
+      "gap": 0.5,
+      "text": "region heaps: the plan gives it a pattern of 14.8 units and none shows: the joints fell under the level of detail, or the light flattens them",
+      "region": "the region heaps"
+    },
+    "motion": {
+      "gap": 1,
+      "text": "4 live kit(s) on screen, under 6"
+    }
+  },
+  "value": {
+    "now": {
+      "dark": 27.75,
+      "p5": 12.6,
+      "p50": 22.4,
+      "p95": 28.7,
+      "edge": 8.09
+    },
+    "ref": null,
+    "against": "no reference",
+    "gated": false,
+    "advice": false,
+    "off": false,
+    "washed": false,
+    "items": []
+  },
+  "planes": [
+    {
+      "name": "fore",
+      "px": 8798,
+      "share": 3.818576388888889,
+      "sky": false,
+      "normals": 98.28370084110026,
+      "light": 0.2314358590891786,
+      "albedo": 1.1123536418009028,
+      "shadow": 0,
+      "shadowFrom": "shadow",
+      "unlit": 0,
+      "judged": 3.818576388888889
+    },
+    {
+      "name": "play",
+      "px": 34354,
+      "share": 14.910590277777779,
+      "sky": false,
+      "normals": 3.7259125574896665,
+      "light": 0.9268477996360989,
+      "albedo": 1.9554533633290483,
+      "shadow": 91.28485765849683,
+      "shadowFrom": "shadow",
+      "unlit": 0,
+      "judged": 14.910590277777779
+    },
+    {
+      "name": "mid",
+      "px": 27461,
+      "share": 11.918836805555555,
+      "sky": false,
+      "normals": 71.67983685954627,
+      "light": 0.6745403516616516,
+      "albedo": 2.4447666312531493,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 0,
+      "judged": 11.918836805555555
+    },
+    {
+      "name": "far",
+      "px": 16563,
+      "share": 7.188802083333333,
+      "sky": false,
+      "normals": 44.01980317575318,
+      "light": 0.7276934018464185,
+      "albedo": 1.9313510501662245,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 0,
+      "judged": 7.188802083333333
+    },
+    {
+      "name": "valley",
+      "px": 35741,
+      "share": 15.512586805555555,
+      "sky": false,
+      "normals": 16.986094401387763,
+      "light": 0.29115685868371216,
+      "albedo": 1.1962885314154745,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 0,
+      "judged": 15.512586805555555
+    },
+    {
+      "name": "sky",
+      "px": 107483,
+      "share": 46.650607638888886,
+      "sky": true,
+      "normals": 9.275885488868006,
+      "light": 0,
+      "albedo": 1.42564335470175,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 0,
+      "judged": 46.650607638888886
+    }
+  ],
+  "planeHints": [
+    {
+      "id": "normals",
+      "plane": "play",
+      "gap": 0.8509634977004132,
+      "text": "play: 4 % of its px carry a normal (under 25 %), its light spans 0.9 stops: the flat parts take one light value"
+    },
+    {
+      "id": "normals",
+      "plane": "valley",
+      "gap": 0.6602781119722448,
+      "text": "valley: 17 % of its px carry a normal (under 50 %), its light spans 0.3 stops: the flat parts take one light value"
+    },
+    {
+      "id": "normals",
+      "plane": "far",
+      "gap": 0.11960393648493635,
+      "text": "far: 44 % of its px carry a normal (under 50 %), its light spans 0.7 stops: the flat parts take one light value"
+    }
+  ],
+  "cover": {
+    "share": 62.5,
+    "pxShare": 0.94,
+    "cols": 16,
+    "rows": 9,
+    "bands": [
+      {
+        "name": "fore",
+        "tiles": 5,
+        "alive": 2,
+        "share": 40
+      },
+      {
+        "name": "play",
+        "tiles": 17,
+        "alive": 7,
+        "share": 41.2
+      },
+      {
+        "name": "mid",
+        "tiles": 18,
+        "alive": 8,
+        "share": 44.4
+      },
+      {
+        "name": "far",
+        "tiles": 7,
+        "alive": 3,
+        "share": 42.9
+      },
+      {
+        "name": "valley",
+        "tiles": 26,
+        "alive": 15,
+        "share": 57.7
+      },
+      {
+        "name": "sky",
+        "tiles": 71,
+        "alive": 55,
+        "share": 77.5
+      }
+    ],
+    "regions": [
+      {
+        "name": "upper-left",
+        "tiles": 15,
+        "alive": 12,
+        "share": 80,
+        "band": "sky"
+      },
+      {
+        "name": "upper-centre",
+        "tiles": 18,
+        "alive": 14,
+        "share": 77.8,
+        "band": "sky"
+      },
+      {
+        "name": "upper-right",
+        "tiles": 15,
+        "alive": 11,
+        "share": 73.3,
+        "band": "sky"
+      },
+      {
+        "name": "middle-left",
+        "tiles": 15,
+        "alive": 8,
+        "share": 53.3,
+        "band": "valley, sky"
+      },
+      {
+        "name": "centre",
+        "tiles": 18,
+        "alive": 11,
+        "share": 61.1,
+        "band": "valley, sky"
+      },
+      {
+        "name": "middle-right",
+        "tiles": 15,
+        "alive": 8,
+        "share": 53.3,
+        "band": "valley, mid"
+      },
+      {
+        "name": "lower-left",
+        "tiles": 15,
+        "alive": 9,
+        "share": 60,
+        "band": "mid, play"
+      },
+      {
+        "name": "lower-centre",
+        "tiles": 18,
+        "alive": 11,
+        "share": 61.1,
+        "band": "play, sky"
+      },
+      {
+        "name": "lower-right",
+        "tiles": 15,
+        "alive": 6,
+        "share": 40,
+        "band": "play, sky"
+      }
+    ],
+    "dead": [],
+    "alive": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "frames": 5,
+    "seconds": 2,
+    "moved": false,
+    "meanChangedPx": 806,
+    "pairs": 4,
+    "skipped": 0,
+    "unknownPct": 0,
+    "maxMove": 0
+  },
+  "palettes": [
+    {
+      "name": "plan",
+      "count": 165
+    }
+  ],
+  "rows": {
+    "repetition": {
+      "on": "albedo",
+      "cells": 47,
+      "share": 5.9,
+      "shapes": 186,
+      "rows": 73,
+      "ref": null,
+      "limit": 14,
+      "gap": 1.81,
+      "planes": [
+        {
+          "name": "fore",
+          "frame": 3.8,
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "play",
+          "frame": 14.9,
+          "shapes": 3,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "mid",
+          "frame": 11.9,
+          "shapes": 28,
+          "repeated": 9,
+          "share": 32.1,
+          "rows": 89,
+          "region": "middle-right"
+        },
+        {
+          "name": "far",
+          "frame": 7.2,
+          "shapes": 52,
+          "repeated": 2,
+          "share": 3.8,
+          "rows": 0,
+          "region": "lower-left"
+        },
+        {
+          "name": "valley",
+          "frame": 15.5,
+          "shapes": 62,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "sky",
+          "frame": 46.7,
+          "shapes": 40,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        }
+      ],
+      "byRegion": [
+        {
+          "name": "upper-left",
+          "shapes": 5,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-centre",
+          "shapes": 5,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-right",
+          "shapes": 10,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-left",
+          "shapes": 31,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "centre",
+          "shapes": 24,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-right",
+          "shapes": 42,
+          "repeated": 5,
+          "share": 11.9
+        },
+        {
+          "name": "lower-left",
+          "shapes": 27,
+          "repeated": 3,
+          "share": 11.1
+        },
+        {
+          "name": "lower-centre",
+          "shapes": 21,
+          "repeated": 1,
+          "share": 4.8
+        },
+        {
+          "name": "lower-right",
+          "shapes": 21,
+          "repeated": 2,
+          "share": 9.5
+        }
+      ],
+      "items": [
+        {
+          "where": "the mid plane (middle-right)",
+          "share": 32.1,
+          "shapes": 28,
+          "rows": 89,
+          "gap": 1.81,
+          "text": "the mid plane (middle-right): 32 % of its 28 shapes are one silhouette repeated 4 times or more, 89 % of them in rows on a shared baseline"
+        },
+        {
+          "where": "the frame",
+          "share": 5.9,
+          "shapes": 186,
+          "rows": 73,
+          "gap": -0.81,
+          "text": "the frame: 6 % of its 186 shapes are one silhouette repeated 4 times or more, 73 % of them in rows on a shared baseline"
+        }
+      ],
+      "ruled": []
+    },
+    "objects": {
+      "share": 0.8,
+      "ref": null,
+      "offsets": 1,
+      "copies": 2,
+      "flagged": false,
+      "gap": -1,
+      "text": "",
+      "where": "",
+      "groups": [
+        {
+          "group": "window",
+          "n": 26,
+          "twins": 6,
+          "share": 0.23,
+          "ids": [
+            "win8",
+            "win9",
+            "win12",
+            "win15",
+            "win16",
+            "win22"
+          ],
+          "flagged": false
+        },
+        {
+          "group": "deck",
+          "n": 2,
+          "twins": 0,
+          "share": 0,
+          "ids": [],
+          "flagged": false
+        },
+        {
+          "group": "pier",
+          "n": 6,
+          "twins": 0,
+          "share": 0,
+          "ids": [],
+          "flagged": false
+        }
+      ]
+    },
+    "regions": {
+      "plan": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\bg_floodplain\\plan.json",
+      "against": "the plan plan.json (no reference picture: tone and pattern size only)",
+      "view": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "viewWhy": "the scene is one frame",
+      "n": 5,
+      "off": 1,
+      "sheet": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\bg_floodplain\\shots\\rounds\\r01\\regions.png",
+      "skipped": [],
+      "rows": [
+        {
+          "name": "heaps",
+          "shape": "heaps",
+          "ok": false,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 1.5,
+          "now": 10.6,
+          "ref": 14.8,
+          "hint": "the plan gives it a pattern of 14.8 units and none shows: the joints fell under the level of detail, or the light flattens them",
+          "box": [
+            0.2,
+            0.64,
+            0.6,
+            0.1
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "barrier",
+          "shape": "barrier",
+          "ok": true,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 0.73,
+          "now": 8.5,
+          "ref": 16.1,
+          "hint": "marks read 8.5 units, the plan's cell makes 16.1 here: (1) the cell you built differs from the plan's: write the cell you built into plan.json's pattern.cell; (2) the form's du, dv scale the pattern",
+          "box": [
+            0,
+            0.73,
+            0.17,
+            0.12
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "billboard",
+          "shape": "billboard",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0.63,
+          "now": 41.5,
+          "ref": 49.1,
+          "hint": "it reads 41.5 L, darker than its material in full shade under the plan's fill (49.1; its body tone is 49.1): baked occlusion or a darkness map sits on it, its body step is darker than the plan's, or the page's fill is under plan.json's light.fill. If it is meant to be this dark, give the region its own band (L: [lo, hi])",
+          "box": [
+            0.64,
+            0.3,
+            0.22,
+            0.11
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "ridge",
+          "shape": "ridge",
+          "ok": true,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 0.5,
+          "now": 17.3,
+          "ref": 26.9,
+          "hint": "marks read 17.3 units, the plan's cell makes 26.9 here: (1) the cell you built differs from the plan's: write the cell you built into plan.json's pattern.cell; (2) the form's du, dv scale the pattern",
+          "box": [
+            0.2,
+            0.45,
+            0.5,
+            0.15
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "clouds",
+          "shape": "clouds",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0.49,
+          "now": 23.9,
+          "ref": 16,
+          "hint": "it reads 23.9 L, brighter than its material turned to the plan's key (18; its body tone is 26.3): a lamp or a glow that plan.json's light.lamps does not hold lands on it, its body step is lighter than the plan's, or the page's key is stronger than plan.json's light.key. Keep the plan true to what you build",
+          "box": [
+            0.2,
+            0.16,
+            0.6,
+            0.12
+          ],
+          "shadow": 0
+        }
+      ]
+    },
+    "layout": null,
+    "farBand": {
+      "px": 79765,
+      "share": 34.6,
+      "now": {
+        "p10": 20.4,
+        "p50": 27.5,
+        "p90": 28.7,
+        "spread": 18
+      },
+      "ref": null,
+      "gap": -1,
+      "text": "far band: L spread 18, darks at L 20"
+    },
+    "mid": null,
+    "keyMotion": {
+      "samples": 3,
+      "staticPx": 229723,
+      "staticShare": 99.7,
+      "changed": 0,
+      "mean": 0,
+      "region": "",
+      "byRegion": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "verdict": "still",
+      "gap": -0.01,
+      "claimed": false,
+      "view": "sun",
+      "text": "the key is still: 0.0 % of the static px change in the sun view over 2 s"
+    },
+    "mass": {
+      "pxShare": 0.94,
+      "masses": [
+        {
+          "name": "play",
+          "frame": 14.9,
+          "moved": 1.05,
+          "soft": 0,
+          "travel": 0,
+          "away": 0.1,
+          "verdict": "barely",
+          "stillest": "lower-centre",
+          "stillestMoved": 0.62
+        },
+        {
+          "name": "mid",
+          "frame": 11.9,
+          "moved": 0.2,
+          "soft": 0.8,
+          "travel": 0,
+          "away": 0,
+          "verdict": "static",
+          "stillest": "middle-right",
+          "stillestMoved": 0.1
+        },
+        {
+          "name": "valley",
+          "frame": 15.5,
+          "moved": 0.65,
+          "soft": 0,
+          "travel": 0,
+          "away": 0.1,
+          "verdict": "static",
+          "stillest": "middle-right",
+          "stillestMoved": 0.56
+        },
+        {
+          "name": "sky",
+          "frame": 46.7,
+          "moved": 1.18,
+          "soft": 1.2,
+          "travel": 0,
+          "away": 0.2,
+          "verdict": "barely",
+          "stillest": "upper-left",
+          "stillestMoved": 1.41
+        }
+      ],
+      "gap": 0.967,
+      "text": "mid (12 % of the frame) does not move: 0.2 % of its px ever change; valley (16 % of the frame) does not move: 0.7 % of its px ever change; play (15 % of the frame) barely moves: 1.1 % of its px ever change, 0.6 % in the lower-centre; sky (47 % of the frame) barely moves: 1.2 % of its px ever change, 1.4 % in the upper-left"
+    },
+    "figureClip": null
+  },
+  "repeat": null,
+  "captureAt": 72,
+  "capture": {
+    "sec": null,
+    "estimate": false,
+    "fresh": null,
+    "file": null
+  },
+  "hud": false,
+  "anchor": {
+    "file": null,
+    "name": "none",
+    "why": "the Anchor line of DECISIONS.md says none",
+    "auto": false,
+    "scale": null,
+    "width": null,
+    "height": null
+  },
+  "photo": null,
+  "key": null,
+  "frame": {
+    "width": 640,
+    "height": 360
+  },
+  "zoom": {
+    "sheet": 1,
+    "crops": 4
+  },
+  "crops": [
+    {
+      "label": "now busy 1 @480,110",
+      "x": 480,
+      "y": 110,
+      "w": 80,
+      "h": 45,
+      "edges": 0.4761111111111111,
+      "lum": 0.23787969603306716,
+      "dark": 0.5080555555555556,
+      "black": 0
+    },
+    {
+      "label": "now busy 2 @400,110",
+      "x": 400,
+      "y": 110,
+      "w": 80,
+      "h": 45,
+      "edges": 0.4211111111111111,
+      "lum": 0.2658551908677651,
+      "dark": 0.4197222222222222,
+      "black": 0
+    },
+    {
+      "label": "now calm @240,198",
+      "x": 240,
+      "y": 198,
+      "w": 80,
+      "h": 45,
+      "edges": 0.058055555555555555,
+      "lum": 0.15723197183261314,
+      "dark": 0.11,
+      "black": 0
+    },
+    {
+      "label": "now dark @200,0",
+      "x": 200,
+      "y": 0,
+      "w": 80,
+      "h": 45,
+      "edges": 0,
+      "lum": 0.07485568523406982,
+      "dark": 1,
+      "black": 0
+    },
+    {
+      "label": "now flat @184,81 382x31",
+      "x": 255,
+      "y": 74,
+      "w": 240,
+      "h": 45
+    }
+  ],
+  "anchorCrops": [],
+  "boxes": [],
+  "figures": [],
+  "lightStats": {
+    "dropped": 0,
+    "candidates": 2,
+    "budget": 12,
+    "inSolid": 0,
+    "ceiling": 0,
+    "cookie": 0,
+    "drift": 0
+  },
+  "lightRange": {
+    "range": 0.9268477996360989,
+    "share": 0.5260063789029973,
+    "p10": 0.0881606787443161,
+    "p90": 0.16760382056236267,
+    "n": 34354,
+    "clipped": 0
+  },
+  "life": {
+    "kits": 4,
+    "active": 4,
+    "reactive": 1,
+    "lights": 0,
+    "particles": 0,
+    "moved": 45,
+    "reacted": 0
+  },
+  "piloted": false,
+  "pageWarnings": [],
+  "planNotes": [
+    "ground seen in section (cast 'slab') holds 14.8 % of the first view (12 % at most as one face): a slab's face is in its own shade, so raise the ground line, or paint its face as strata (ref.mjs surfaces 8)"
+  ],
+  "numbers": {
+    "flat": {
+      "now": 34.35024240274329,
+      "anchor": null
+    },
+    "contrast": {
+      "now": 0.05463451147079468,
+      "anchor": null
+    },
+    "palette": {
+      "now": 70,
+      "anchor": null
+    },
+    "planeDark": {
+      "now": 70.43532986111111,
+      "anchor": null
+    },
+    "planeMid": {
+      "now": 28.71440972222222,
+      "anchor": null
+    },
+    "planeLight": {
+      "now": 0.8502604166666666,
+      "anchor": null
+    },
+    "lumP50": {
+      "now": 0.10541019588708878,
+      "anchor": null
+    },
+    "satP50": {
+      "now": 0.5116279125213623,
+      "anchor": null
+    }
+  },
+  "sheet": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\bg_floodplain\\shots\\rounds\\r01\\sheet.png",
+  "warnings": [
+    "FLAT REGION — one colour holds 2.7 % of the frame (2.50 % at most): box 184,81 382x31 #1e2436, the upper-centre; the \"now flat\" crop on the sheet shows it. Give it 2–4 large value steps: a form for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it (surfaces.md, primitives.md; the plain lever).",
+    "FLAT PLANE — play: 4 % of its px carry a normal (under 25 %), its light spans 0.9 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+    "FLAT PLANE — valley: 17 % of its px carry a normal (under 50 %), its light spans 0.3 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+    "FLAT PLANE — far: 44 % of its px carry a normal (under 50 %), its light spans 0.7 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+    "STILL MASS — mid (12 % of the frame) does not move: 0.2 % of its px ever change; valley (16 % of the frame) does not move: 0.7 % of its px ever change; play (15 % of the frame) barely moves: 1.1 % of its px ever change, 0.6 % in the lower-centre; sky (47 % of the frame) barely moves: 1.2 % of its px ever change, 1.4 % in the upper-left. Tile cover counts a tile when a few px in it change; a mass moves when its own surface does: slow drift between its rows or bands, marks that travel over it, light that crosses it, all in its own layer px (life.md §1).",
+    "REPETITION — the mid plane (middle-right): 32 % of its 28 shapes are one silhouette repeated 4 times or more, 89 % of them in rows on a shared baseline. A field stamped from one shape reads as mechanical: vary the size widely (1 : 4 and more), break and overlap the outlines, merge neighbours, and take the shapes off shared baselines; draw what recurs from one recipe with a seed per instance (stampSet, fieldOn), silhouette first (surfaces.md).",
+    "PLAN — plan.json has 1 problem(s), the first: contradiction: plane \"valley\" is farther than \"far\" but spans more value (21–65 against 21–37) under a haze of 0.65: either it is nearer, or the haze is thinner. All of them: refkit.mjs plan-check plan.json.",
+    "REGIONS — 1 of 5 named region(s) do not read as planned: heaps (the plan gives it a pattern of 14.8 units and none shows: the joints fell under the level of detail, or the light flattens them). A region can pass every whole-frame number and still be the wrong material: open shots\\rounds\\r01\\regions.png (each at 4x), say what each is made of, fix the worst first.",
+    "PLAN — ground seen in section (cast 'slab') holds 14.8 % of the first view (12 % at most as one face): a slab's face is in its own shade, so raise the ground line, or paint its face as strata (ref.mjs surfaces 8). The plan says this (plan.json); the frame is not measured for it: look at the cut face, then round.mjs --tick ground-face \"what shows it\" ends this line.",
+    "two-values — the valley plane (all of it, 16 % of the frame): its light spans 0.29 stops (a flat face: 17 % of its px carry a normal); region ridge: 0.36 stops (a flat face: 15 % of its px carry a normal) (a lit and a shade side: 0.5 or more); one area of the play plane, 11.7 % of the frame at 0,313 (640x47), has one light value on px that carry no normal (a flat face), whatever crosses the rest (one such area: under 10 % of the frame): a mass over 2.5 % of the frame shows a lit and a shade side in the light view; a lone face gets relief, ridges or a second surface (ref.mjs surfaces 10)",
+    "plane-shares — far 7.2 % of the frame (a plane behind the play plane: 8 % or more); the near plane holds 3.8 % (10 to 20 %); a near shape is one tone: 1.4 % of the frame at 579,122 (53x186), #040610 (each near shape, and each block of one, by itself: 2 to 3 tones); 74 % of the near plane's edge is ruled (straight runs of 45 px or more; 60 % at most): each plane behind the play plane shows 8 %+ of the frame; sky plus play plane 85 % at most; a near plane of 10–20 % in 2–3 tones, edge broken (ref.mjs primitives 4)",
+    "lamp-ramps — an area of 39 px at 113,308 (29x3), outside every lamp's radius, changes hue at the palette snap: it snaps to #333a4c of ramp r6 (2 such areas); a lamp body's emissive is 70 (90 to 130); a glow over a formed plane behind was not read for rings (18105 px with a normal inside a lamp's radius: a band there can be the form's own): the palette holds each material in a lamp's radius mixed to its full strength, and key plus lamp where both land; lamp bodies emissive 90–130; lights.dither .02 at most (ref.mjs light 14)"
+  ],
+  "advice": [
+    "FLAT REGION — one colour holds 2.7 % of the frame (2.50 % at most): box 184,81 382x31 #1e2436, the upper-centre; the \"now flat\" crop on the sheet shows it. Give it 2–4 large value steps: a form for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it (surfaces.md, primitives.md; the plain lever).",
+    "STILL MASS — mid (12 % of the frame) does not move: 0.2 % of its px ever change; valley (16 % of the frame) does not move: 0.7 % of its px ever change; play (15 % of the frame) barely moves: 1.1 % of its px ever change, 0.6 % in the lower-centre; sky (47 % of the frame) barely moves: 1.2 % of its px ever change, 1.4 % in the upper-left. Tile cover counts a tile when a few px in it change; a mass moves when its own surface does: slow drift between its rows or bands, marks that travel over it, light that crosses it, all in its own layer px (life.md §1).",
+    "REPETITION — the mid plane (middle-right): 32 % of its 28 shapes are one silhouette repeated 4 times or more, 89 % of them in rows on a shared baseline. A field stamped from one shape reads as mechanical: vary the size widely (1 : 4 and more), break and overlap the outlines, merge neighbours, and take the shapes off shared baselines; draw what recurs from one recipe with a seed per instance (stampSet, fieldOn), silhouette first (surfaces.md).",
+    "PLAN — plan.json has 1 problem(s), the first: contradiction: plane \"valley\" is farther than \"far\" but spans more value (21–65 against 21–37) under a haze of 0.65: either it is nearer, or the haze is thinner. All of them: refkit.mjs plan-check plan.json.",
+    "REGIONS — 1 of 5 named region(s) do not read as planned: heaps (the plan gives it a pattern of 14.8 units and none shows: the joints fell under the level of detail, or the light flattens them). A region can pass every whole-frame number and still be the wrong material: open shots\\rounds\\r01\\regions.png (each at 4x), say what each is made of, fix the worst first.",
+    "PLAN — ground seen in section (cast 'slab') holds 14.8 % of the first view (12 % at most as one face): a slab's face is in its own shade, so raise the ground line, or paint its face as strata (ref.mjs surfaces 8). The plan says this (plan.json); the frame is not measured for it: look at the cut face, then round.mjs --tick ground-face \"what shows it\" ends this line."
+  ],
+  "notes": [],
+  "next": [
+    "LOOK at shots\\rounds\\r01\\sheet.png and shots\\rounds\\r01\\regions.png (the plan's regions at 4x, 1 off), then: round.mjs --note \"…\" \"…\" \"…\" (the 3 biggest differences from the spec and the plan, biggest first, each with where and its lever; they go under round 1 in shots\\LOG.md)",
+    "READ as you reach each: ref.mjs --route loop --step forms (14.5 KB) · ref.mjs --route loop --step light (13.5 KB) · ref.mjs --route loop --step motion (14.1 KB) · ref.mjs --route loop --step figure (6.5 KB, when the plan has a person or an animal)",
+    "DO: big shapes and light first (process.md §4–5). First working version by min 31–41; then round.mjs --complete.",
+    "TIME: next round ~min 16; final capture from min 72 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 17:40, read from C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\bg_floodplain\\.t0. Hand over only through round.mjs --handover."
+  ]
+}

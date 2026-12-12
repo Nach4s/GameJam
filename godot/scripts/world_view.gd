@@ -25,6 +25,11 @@ const BOOKS := 8                       # art/props book0..book7
 const BOOK_JITTER := [0, -2, 1, -3, 0, -1, 2, -2, 1, -1]   # px: the books' right ends do not line up
 static var _TEX := {}
 var backdrop: Texture2D = null        # a page for the whole field, ART_SIZE px; null = plain fill and grid
+const BACKDROP_FPS := 12.0            # a living backdrop: a loop of ART_SIZE frames, res://art/bg/<name>/f_000.png …
+var _loop: Array[Texture2D] = []
+var _loop_t := 0.0
+var _loop_i := -1
+var _loop_name := ""
 
 var _scale := float(PPM)              # art px per metre
 var _origin := Vector2.ZERO           # art px of the world point (0, 0)
@@ -58,6 +63,39 @@ func _fit() -> void:
 		push_warning("world %s m does not fit at %d px/m" % [b.size, PPM])
 	var left := roundf((area.size.x - b.size.x * _scale) * 0.5)
 	_origin = Vector2(left - b.position.x * _scale, area.end.y - GROUND_PX + b.position.y * _scale)
+
+
+## a living backdrop from res://art/bg/<name>/ (its frames f_000.png, f_001.png, … at BACKDROP_FPS); "" or a name
+## with no frames = the plain fill and the metre grid
+func set_background(bg_name: String) -> void:
+	if bg_name == _loop_name:
+		return
+	_loop_name = bg_name
+	_loop.clear()
+	_loop_i = -1
+	backdrop = null
+	var i := 0
+	while bg_name != "":
+		var path := "res://art/bg/%s/f_%03d.png" % [bg_name, i]
+		if not ResourceLoader.exists(path):
+			break
+		_loop.append(load(path))
+		i += 1
+	if _loop.size() > 0:
+		backdrop = _loop[0]
+		_loop_i = 0
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if _loop.size() < 2:
+		return
+	_loop_t = fmod(_loop_t + delta, _loop.size() / BACKDROP_FPS)
+	var i := int(_loop_t * BACKDROP_FPS) % _loop.size()
+	if i != _loop_i:
+		_loop_i = i
+		backdrop = _loop[i]
+		queue_redraw()
 
 
 func show_sim(s, is_running: bool) -> void:

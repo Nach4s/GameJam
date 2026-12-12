@@ -1,0 +1,188 @@
+{
+  "url": "index.html?paused=1&nohud=1&mute=1",
+  "mode": "time",
+  "fps": 12,
+  "frames": 48,
+  "seconds": 4,
+  "from": 0,
+  "internal": [
+    640,
+    360
+  ],
+  "view": "final",
+  "captureMs": 620732,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "outputs": {},
+  "hud": false,
+  "motion": {
+    "file": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\bg_floodplain\\shots\\chk.mp4.motion.png",
+    "meanChangedPx": 558.1914893617021,
+    "maxChangedPx": 1148,
+    "seamChangedPx": 642,
+    "frames": 48,
+    "px": 230400,
+    "seam": {
+      "verdict": "OK",
+      "mean": 558.1914893617021,
+      "p95": 713,
+      "max": 1148,
+      "ratio": 1.1501429388221842,
+      "why": "t = T is byte-identical to t = 0, so the seam is one more step of the motion"
+    },
+    "game": false,
+    "camera": "still",
+    "cameraMovedFrames": 0,
+    "cover": {
+      "tiles": 144,
+      "share": 91,
+      "pxShare": 2.4,
+      "dead": []
+    },
+    "masses": [
+      {
+        "name": "play",
+        "frame": 14.9,
+        "moved": 1.82,
+        "soft": null,
+        "travel": 0,
+        "away": null,
+        "verdict": "barely",
+        "stillest": "lower-right",
+        "stillestMoved": 1.53
+      },
+      {
+        "name": "mid",
+        "frame": 11.9,
+        "moved": 0.77,
+        "soft": null,
+        "travel": 0,
+        "away": null,
+        "verdict": "static",
+        "stillest": "middle-right",
+        "stillestMoved": 0.48
+      },
+      {
+        "name": "far",
+        "frame": 11.1,
+        "moved": 2.12,
+        "soft": null,
+        "travel": 0,
+        "away": null,
+        "verdict": "barely",
+        "stillest": "lower-right",
+        "stillestMoved": 1.43
+      },
+      {
+        "name": "valley",
+        "frame": 15.5,
+        "moved": 2.17,
+        "soft": null,
+        "travel": 0,
+        "away": null,
+        "verdict": "barely",
+        "stillest": "middle-right",
+        "stillestMoved": 1.53
+      },
+      {
+        "name": "sky",
+        "frame": 42.7,
+        "moved": 3.24,
+        "soft": null,
+        "travel": 0,
+        "away": null,
+        "verdict": "barely",
+        "stillest": "upper-right",
+        "stillestMoved": 3.22
+      }
+    ],
+    "massBy": "planes",
+    "cadence": {
+      "tile": 16,
+      "regions": []
+    },
+    "movers": [
+      {
+        "name": "plan mover clouds",
+        "px": 1946,
+        "across": 2,
+        "moved": 0,
+        "travel": null,
+        "verdict": "travels"
+      },
+      {
+        "name": "plan mover sign",
+        "px": 35,
+        "across": 2,
+        "moved": 0,
+        "travel": null,
+        "verdict": "travels"
+      }
+    ]
+  },
+  "unverified": [
+    {
+      "id": "reads-at-1x",
+      "why": "boxes() returns no row, so no person, animal or prop was measured as a mover (does each move 2 px or more?). A scene that has one returns a row for it from the scene's boxes() ({ name, x, y, w, h } in view px); a scene without any needs nothing"
+    }
+  ],
+  "look": [
+    {
+      "id": "cadence",
+      "ok": true,
+      "measure": "nothing moves in held steps at a steady rate"
+    }
+  ],
+  "check": {
+    "endFrameEqualsFirst": true
+  },
+  "sha1": [
+    "2a3f876427b37200be68304eaf991a11e8601ef0",
+    "54dc5ed8983b10490c767740628279faa61f82c6",
+    "2d63863b3dc8419f90df1dd9a5ed25a1edc28e1f",
+    "2022a69bf97d121d8578e0122309620ed8576ecc",
+    "cd24576c2bd36440b1a1e49b95b4e9d7bdc8fc42",
+    "4fe130b64778fc6850c89e23ea39dee729f12c6e",
+    "57d3f5fb557a319afb333f56e94c9bbb41e0088d",
+    "08f456076270417192f92da77683d3325ff6e6aa",
+    "d3a0acf3d1c8f9f9f22e1782c843ee77b3eb4cbc",
+    "dc4ca5aad1bfc78ec392b7474704b0a37159f48b",
+    "faf28e9e3b33ce414f3f254bcf431fe52b7fe04c",
+    "1e667b55a71690bc0a95a673e94992a7fc06b2ad",
+    "3b539d13d3a06045f4d6875eb90584d91c3f5d10",
+    "b1346468d1562459d151a29cf0f4c58a1052c5fb",
+    "2c603ce8d7f7c2e98850203467c333806040900d",
+    "ae09d80bca56f20bf37ab822de450d98e4250e5d",
+    "ea08eec77373fe320bc2a64ce96e73dee3e219bd",
+    "c3fb0fef887e0a43dc226e6449e0586abdc8c2c9",
+    "03704bfbf7d50a4469bf7ddb86fe9944d959fd36",
+    "950a13fc776ccb9d45a925f91dba471f0c3c6072",
+    "326edce87cc59fafdc2b60d97633ad2f495a5f9b",
+    "40435c327ace33079c76be760b7c07401e4397b6",
+    "ba851c7557155580042786ecd087533850860536",
+    "3179cbe25d4f4ded60125179b0604d5eb17b2bfc",
+    "5677d832047af94e80b26e83d3508464bcbaa96a",
+    "f4799dbd09d69a1142f60a88ee7a6bae55c584bc",
+    "df43bda3d9842592932053e903710342f8aba3de",
+    "2326434bf1ca23b663006dea3e6e3705ec80eab4",
+    "0f860e303ad5146322fc8e1e1f902de6aba2da81",
+    "bd43ec145eaac924a426bc62a7f4edb1bcadf11f",
+    "feee7103ddc57b30d0664f52aca62cf7c4f3468b",
+    "b09f1c5f9971380b0afc726e1386027b9fa17c55",
+    "3f656d2ee8a04bb19b39d8df2884caa26adc71eb",
+    "1e2dcbb4ed8d848f5bd49709bf04815c6e043cba",
+    "15f16378d61be8acf225d62218c0c01d89135dc1",
+    "53698343b8eefaad2d99aeafaba898e39c3852ee",
+    "9aa44af7a7525053fdbe70688d1a421ddaf51a6f",
+    "f81af2ed06651b7d0361a61f29264847c5f8ae11",
+    "0c0770d3bf51f0da81fb6f25f7ed1ab7f2e0631c",
+    "3cbb05d476fa96a229f781437b4706a416150243",
+    "577e6c7695034376c268c9b3aa78a5a972b27741",
+    "42d1fc391d8fb0cfb548dab69e2884b0632bf5fe",
+    "c3a25c79a8f680b7d05d11c8478c4ba564a3ee8d",
+    "0ee07aa7d10580d356b9876e51602bc9cb2f3656",
+    "f1781426f75da58ed9278ea43b1845f866725367",
+    "88589ae48cf9c62cc358ae95364906fcb2c77459",
+    "70cf5d1ad3e2a01c2987378b369dd72d5a8bc980",
+    "f811ada2d4d58835f4ac9f21545050d3ff38fbaa"
+  ]
+}

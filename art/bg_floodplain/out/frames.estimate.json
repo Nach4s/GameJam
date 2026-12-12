@@ -1,0 +1,11 @@
+{
+ "estimateMs": 564174,
+ "frames": 48,
+ "twice": false,
+ "mode": "time",
+ "perFrameMs": [
+  11597,
+  11239,
+  11922
+ ]
+}
