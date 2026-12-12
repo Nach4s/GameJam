@@ -1,0 +1,81 @@
+{
+  "_questions": [
+    "size: the frame in px, and scene: how many frames wide and tall the scene is (\"2.5 frames wide\" is a scene size, not a format); a scene larger than the frame: start, the point the first view is centred on (a game: where the hero stands), and which named subjects that view holds",
+    "planes: how many layers of depth, nearest to farthest; which one holds what the eye (or the actor) is on; is there an open backdrop behind them all",
+    "value: for each plane, how dark its darks and how light its lights are (0–100); where the lightest and the darkest thing in the frame sit",
+    "shapes: the 6 to 20 largest masses, each as a box or an outline in fractions of the scene, on which plane, in what tone; each person or animal as a box of its own height (figure: true)",
+    "form: which way each mass faces — face-on (flat), a turned or receding surface (plane: pitch, yaw, horizon), a round body (round), an irregular mass (relief)",
+    "material: what covers each mass — the size of its marks against the frame, and whether they run in rows, in boards, in clumps or not at all",
+    "light: where the key comes from (azimuth, elevation, in front of or behind the scene), its colour; how light the shade looks near and far (fill: a tone 0..1, not an ambient level); the haze colour and how much of it the farthest plane takes",
+    "sources: every local light — where, what colour, how far it reaches; which shapes glow",
+    "mirrors: which surfaces reflect, about which line",
+    "motion: what moves, and how — carried by wind, flowing, turning, cycling, flickering — and how far",
+    "regions: the 3 to 8 masses that must read right; they are compared one by one with the reference or with the plan"
+  ],
+  "_fields": {
+    "colours": "a number or \"#rrggbb\" text, anywhere a colour is asked for",
+    "planes": "a count, or names nearest to farthest (the play plane and the sky are added): [\"mid\", \"far\"]; a shape may also sit on \"fore\" (in front) or \"sky\"",
+    "scene": "[frames wide, frames tall] · start: [x, y], the point the first view is centred on, as shares of the scene (only when the scene is larger than the frame; default: the left end, at the foot)",
+    "shape": "{ id, plane, box: [x, y, w, h] (kind: \"ellipse\" for a round one) or outline: [[x, y], …], tone, form, pattern, role, edge, emis, reflect, gloss, transl, unlit, cast, group, moves, figure }",
+    "figure": "true on the box of a person or an animal: its height is the figure's height; it is a stand-in for a figure from the figure kit and casts nothing",
+    "form": "\"flat\" | \"relief\" | { kind: \"plane\", pitch, yaw, horizon } | { kind: \"round\", of: \"sphere\" | \"dome\" | \"cylinder\" | \"cylinderX\" | \"cone\" }, + ridged: { along: \"u\" | \"v\", period, profile }",
+    "pattern": "\"courses\" | \"boards\" | \"panels\" | \"tiles\" | \"scales\" | \"weave\" | \"clumps\" | \"streaks\" | \"cells\" | \"grain\" | \"marks\" | \"none\", or { kind, cell } (cell: a share of the shorter side)",
+    "role": "\"mass\" | \"opening\" | \"accent\" | \"light\" (a light glows at emis 110 unless it says: 90 to 130 keeps a small lamp a lamp, more blooms it into a disc) · edge: { kind: \"wobble\" | \"chip\" | \"scallop\" | \"step\", amp, cell } (shares of the shorter side) · moves: \"move\" | \"turn\" | \"warp\" | \"flow\" | \"cycle\" | \"flicker\" (see moves)",
+    "moves": "an op name, or { op, field, amp, period }: shorthand for ONE motion row of this shape. For an amp or a period write them here or in a motion row for the shape (the row then wins and moves fills what it leaves out); never the same motion twice",
+    "cast": "\"none\" | \"form\" | \"slab\" (slab: ground or a ledge seen in section; in a game the slabs of the play plane are the collision grid). Left out: a mass on the play plane is \"form\", and \"none\" when a lamp stands on it (a caster shuts in a lamp that stands on it)",
+    "emis": "a byte, 0 to 255 (not a share): how much the shape glows. A light's body is 90 to 130",
+    "fill": "{ near, far }: TONES 0..1, how light the shade looks near and far, not env.ambient. ambient = linear(fill) tinted toward the haze colour: 0.2 gives 0.03 (near black), 0.4 gives 0.13, 0.5 gives 0.21; an ambient.near of .10 to .20 is a fill.near of 0.35 to 0.48",
+    "lamp": "{ x, y, radius, color, plane } (x, y: shares of the scene; radius: a share of the shorter side)",
+    "mirror": "{ axis: \"y\" (a level line) | \"x\" (an upright line), line, plane } (a shape with reflect and no mirror gets its own top edge)",
+    "motion": "{ shape: id, op, field: \"wind\" | \"wave\" | \"ripple\" | \"noise\" | \"pulse\" | \"disturb\", amp, period } (amp: a share of the shorter side; period: seconds)",
+    "region": "{ name, box: [x, y, w, h], shape: id }"
+  },
+  "size": [
+    410,
+    340
+  ],
+  "scene": [
+    1,
+    1
+  ],
+  "planes": 3,
+  "backdrop": true,
+  "shapes": [
+    {
+      "id": "a",
+      "plane": "play",
+      "box": [
+        0,
+        0.7,
+        1,
+        0.3
+      ],
+      "tone": "#808080",
+      "form": "flat",
+      "pattern": "none",
+      "role": "mass"
+    }
+  ],
+  "light": {
+    "key": {
+      "azimuth": 120,
+      "elevation": 45,
+      "behind": false,
+      "color": "#ffffff",
+      "intensity": 1
+    },
+    "fill": {
+      "near": 0.4,
+      "far": 0.5
+    },
+    "haze": {
+      "color": "#808890",
+      "from": 0.2,
+      "to": 0.6
+    },
+    "lamps": [],
+    "mirrors": []
+  },
+  "motion": [],
+  "regions": []
+}

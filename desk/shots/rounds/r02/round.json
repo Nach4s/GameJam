@@ -1,0 +1,803 @@
+{
+  "round": 2,
+  "at": 1797012555,
+  "elapsedMin": 6.56,
+  "budgetMin": 45,
+  "pct": 15,
+  "phase": "build",
+  "verdict": "NOT DONE at 15 %: 9 open, first: FLAT PLANE — room: 22 % of its px carry a normal (under 50 %), its light spans 0.2 stops: ; 29 min of look rounds left, capture from min 36",
+  "nextRoundAt": 12,
+  "clock": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\desk\\.t0",
+  "kind": "still",
+  "kindFrom": "DECISIONS.md",
+  "open": [
+    {
+      "id": "flat-plane",
+      "text": "FLAT PLANE — room: 22 % of its px carry a normal (under 50 %), its light spans 0.2 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+      "ref": "ref.mjs light 12",
+      "short": "FLAT PLANE — room: 22 % of its px carry a normal (under 50 %), …"
+    },
+    {
+      "id": "flat-plane",
+      "text": "FLAT PLANE — city: 30 % of its px carry a normal (under 50 %), its light spans 0.7 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+      "ref": "ref.mjs light 12",
+      "short": "FLAT PLANE — city: 30 % of its px carry a normal (under 50 %), …"
+    },
+    {
+      "id": "two-values",
+      "text": "two-values — region board: its light spans 0.00 stops (a flat face: 0 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.15 stops (a flat face: 20 % of its px carry a normal); the room plane (upper-centre, 47 % of the frame): 0.27 stops (a flat face: 24 % of its px carry a normal); and 1 more mass under 0.5 (the city plane (middle-right)) (a lit and a shade side: 0.5 or more); region desk: 72 % of it sits at one light value (a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.73 stops) (one light value on a face: under 50 % of it): a mass over 2.5 % of the frame shows a lit and a shade side in the light view; a lone face gets relief, ridges or a second surface (ref.mjs surfaces 10)",
+      "ref": "ref.mjs surfaces 10",
+      "short": "two-values region board: its light spans 0.00 stops, a flat face: 0 % of its px carry a normal; the city plane, middle-right, 3 % of the frame: 0.15 stops, a flat face: 20 % of its px carry a normal; the room plane, upper-centre, 47 % of the frame: 0.27 stops, a flat face: 24 % of its px carry a normal; and 1 more mass under 0.5, the city plane (middle-right), a lit and a shade side: 0.5 or more; region desk: 72 % of it sits at one light value, a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.73 stops, one light value on a face: under 50 % of it"
+    },
+    {
+      "id": "plane-shares",
+      "text": "plane-shares — the near plane holds 4.5 % (10 to 20 %); 70 % of the near plane's edge is ruled (straight runs of 34 px or more; 60 % at most): each plane behind the play plane shows 8 %+ of the frame; sky plus play plane 85 % at most; a near plane of 10–20 % in 2–3 tones, edge broken (ref.mjs primitives 4)",
+      "ref": "ref.mjs primitives 4",
+      "short": "plane-shares the near plane holds 4.5 %, 10 to 20 %; 70 % of the near plane's edge is ruled, straight runs of 34 px or more; 60 % at most"
+    },
+    {
+      "id": "lamp-ramps",
+      "text": "lamp-ramps — an area of 197 px at 135,91 (27x14), inside lamp 1's radius, changes hue at the palette snap: it snaps to #bfb07c of ramp r24; an area of 146 px at 353,161 (60x5), inside lamp 2's radius, loses the pool's hue at the palette snap: prelut is about #140510 there, the frame #0e0807 (2 such areas); a glow ends in a hard edge the snap made: 24 px at 148,95 (13x8), inside lamp 1's radius, take #b9c6b4 beside #bfb07c on one surface, over the lit cap, where prelut is smooth: a disc or a ring round the emitter; a glow over a formed plane behind was not read for rings (18543 px with a normal inside a lamp's radius: a band there can be the form's own): the palette holds each material in a lamp's radius mixed to its full strength, and key plus lamp where both land; lamp bodies emissive 90–130; lights.dither .02 at most (ref.mjs light 14)",
+      "ref": "ref.mjs light 14",
+      "short": "lamp-ramps an area of 197 px at 135,91, 27x14, inside lamp 1's radius, changes hue at the palette snap: it snaps to #bfb07c of ramp r24; an area of 146 px at 353,161, 60x5, inside lamp 2's radius, loses the pool's hue at the palette snap: prelut is about #140510 there, the frame #0e0807, 2 such areas; a glow ends in a hard edge the snap made: 24 px at 148,95, 13x8, inside lamp 1's radius, take #b9c6b4 beside #bfb07c on one surface, over the lit cap, where prelut is smooth: a disc or a ring round the emitter; a glow over a formed plane behind was not read for rings, 18543 px with a normal inside a lamp's radius: a band there can be the form's own"
+    },
+    {
+      "id": "sky-built",
+      "text": "look sky-built: not ticked",
+      "ref": "ref.mjs scenes 8.9",
+      "short": "sky-built not ticked"
+    },
+    {
+      "id": "own-shadow",
+      "text": "look own-shadow: not ticked",
+      "ref": "ref.mjs light 22",
+      "short": "own-shadow not ticked"
+    },
+    {
+      "id": "reads-at-1x",
+      "text": "look reads-at-1x: not ticked",
+      "ref": "ref.mjs translate 4",
+      "short": "reads-at-1x not ticked"
+    },
+    {
+      "id": "ground-face",
+      "text": "look ground-face: not ticked",
+      "ref": "ref.mjs surfaces 8",
+      "short": "ground-face not ticked"
+    }
+  ],
+  "shares": {
+    "flat-plane": 52.4,
+    "two-values": 47
+  },
+  "look": {
+    "rows": [
+      {
+        "id": "two-values",
+        "ok": false,
+        "measure": "region board: its light spans 0.00 stops (a flat face: 0 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.15 stops (a flat face: 20 % of its px carry a normal); the room plane (upper-centre, 47 % of the frame): 0.27 stops (a flat face: 24 % of its px carry a normal); and 1 more mass under 0.5 (the city plane (middle-right)) (a lit and a shade side: 0.5 or more); region desk: 72 % of it sits at one light value (a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.73 stops) (one light value on a face: under 50 % of it)"
+      },
+      {
+        "id": "headroom",
+        "ok": true,
+        "measure": "0.5 % of the lit px at litClamp 0.7, their commonest colour #d8b290 50 % of them and 0.3 % of the frame; 0.7 % of the lit px at light 2 or more, their commonest colour #bfb07c 17 % of them and 0.1 % of the frame (one colour: under 30 % of them, or under 2.5 % of the frame); per surface, the most one colour at the clamp holds of a lit side: 35 %, #d8a25c, 0.2 % of the frame (one colour at the clamp: under 60 % of a surface's lit side, or under 1 % of the frame)"
+      },
+      {
+        "id": "plane-shares",
+        "ok": false,
+        "measure": "the near plane holds 4.5 % (10 to 20 %); 70 % of the near plane's edge is ruled (straight runs of 34 px or more; 60 % at most)"
+      },
+      {
+        "id": "lamp-ramps",
+        "ok": false,
+        "measure": "an area of 197 px at 135,91 (27x14), inside lamp 1's radius, changes hue at the palette snap: it snaps to #bfb07c of ramp r24; an area of 146 px at 353,161 (60x5), inside lamp 2's radius, loses the pool's hue at the palette snap: prelut is about #140510 there, the frame #0e0807 (2 such areas); a glow ends in a hard edge the snap made: 24 px at 148,95 (13x8), inside lamp 1's radius, take #b9c6b4 beside #bfb07c on one surface, over the lit cap, where prelut is smooth: a disc or a ring round the emitter; a glow over a formed plane behind was not read for rings (18543 px with a normal inside a lamp's radius: a band there can be the form's own)"
+      },
+      {
+        "id": "lone-px",
+        "ok": true,
+        "measure": "0.4 % (limit 1 %)"
+      }
+    ],
+    "items": [
+      {
+        "id": "two-values",
+        "state": "fail",
+        "measure": "region board: its light spans 0.00 stops (a flat face: 0 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.15 stops (a flat face: 20 % of its px carry a normal); the room plane (upper-centre, 47 % of the frame): 0.27 stops (a flat face: 24 % of its px carry a normal); and 1 more mass under 0.5 (the city plane (middle-right)) (a lit and a shade side: 0.5 or more); region desk: 72 % of it sits at one light value (a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.73 stops) (one light value on a face: under 50 % of it)"
+      },
+      {
+        "id": "headroom",
+        "state": "ok",
+        "measure": "0.5 % of the lit px at litClamp 0.7, their commonest colour #d8b290 50 % of them and 0.3 % of the frame; 0.7 % of the lit px at light 2 or more, their commonest colour #bfb07c 17 % of them and 0.1 % of the frame (one colour: under 30 % of them, or under 2.5 % of the frame); per surface, the most one colour at the clamp holds of a lit side: 35 %, #d8a25c, 0.2 % of the frame (one colour at the clamp: under 60 % of a surface's lit side, or under 1 % of the frame)"
+      },
+      {
+        "id": "plane-shares",
+        "state": "fail",
+        "measure": "the near plane holds 4.5 % (10 to 20 %); 70 % of the near plane's edge is ruled (straight runs of 34 px or more; 60 % at most)"
+      },
+      {
+        "id": "sky-built",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "lamp-ramps",
+        "state": "fail",
+        "measure": "an area of 197 px at 135,91 (27x14), inside lamp 1's radius, changes hue at the palette snap: it snaps to #bfb07c of ramp r24; an area of 146 px at 353,161 (60x5), inside lamp 2's radius, loses the pool's hue at the palette snap: prelut is about #140510 there, the frame #0e0807 (2 such areas); a glow ends in a hard edge the snap made: 24 px at 148,95 (13x8), inside lamp 1's radius, take #b9c6b4 beside #bfb07c on one surface, over the lit cap, where prelut is smooth: a disc or a ring round the emitter; a glow over a formed plane behind was not read for rings (18543 px with a normal inside a lamp's radius: a band there can be the form's own)"
+      },
+      {
+        "id": "own-shadow",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "reads-at-1x",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "ground-face",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "lone-px",
+        "state": "ok",
+        "measure": "0.4 % (limit 1 %)"
+      }
+    ]
+  },
+  "complete": null,
+  "converged": null,
+  "change": 65.928,
+  "lever": null,
+  "levers": {
+    "open": [
+      "figures",
+      "focal",
+      "plain",
+      "light",
+      "framing",
+      "second"
+    ],
+    "spent": [],
+    "worked": {},
+    "kept": false,
+    "reopened": null
+  },
+  "gaps": {
+    "plain": {
+      "gap": -0.471,
+      "text": "one flat region of 3.5 % of the frame (anchor 5.5 %)",
+      "region": "box 42,34 196x38 #2c362c, the upper-left"
+    },
+    "framing": {
+      "gap": 1,
+      "text": "plane-shares — the near plane holds 4.5 % (10 to 20 %); 70 % of the near plane's edge is ruled (straight runs of 34 px or more; 60 % at most): each plane behind the play plane shows 8 %+ of the frame; sky plus play plane 85 % at most; a near plane of 10–20 % in 2–3 tones, edge broken (ref.mjs primitives 4)"
+    },
+    "focal": {
+      "gap": -0.905,
+      "text": "local contrast 0.08 vs 0.08"
+    },
+    "light": {
+      "gap": 1,
+      "text": "two-values — region board: its light spans 0.00 stops (a flat face: 0 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.15 stops (a flat face: 20 % of its px carry a normal); the room plane (upper-centre, 47 % of the frame): 0.27 stops (a flat face: 24 % of its px carry a normal); and 1 more mass under 0.5 (the city plane (middle-right)) (a lit and a shade side: 0.5 or more); region desk: 72 % of it sits at one light value (a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.73 stops) (one light value on a face: under 50 % of it): a mass over 2.5 % of the frame shows a lit and a shade side in the light view; a lone face gets relief, ridges or a second surface (ref.mjs surfaces 10)"
+    }
+  },
+  "value": {
+    "now": {
+      "dark": 16.34,
+      "p5": 14.3,
+      "p50": 26.2,
+      "p95": 49.5,
+      "edge": 11.21
+    },
+    "ref": {
+      "dark": 1.93,
+      "p5": 22.4,
+      "p50": 26,
+      "p95": 61,
+      "edge": 11.24
+    },
+    "against": "the anchor source\\warm-interior-lamplight",
+    "gated": false,
+    "advice": false,
+    "off": false,
+    "washed": false,
+    "items": []
+  },
+  "planes": [
+    {
+      "name": "fore",
+      "px": 5770,
+      "share": 4.452160493827161,
+      "sky": false,
+      "normals": 89.53206239168111,
+      "light": 1.1449137181034101,
+      "albedo": 1.9742373246907023,
+      "shadow": 0,
+      "shadowFrom": "shadow",
+      "unlit": 0,
+      "judged": 4.452160493827161
+    },
+    {
+      "name": "play",
+      "px": 40089,
+      "share": 30.93287037037037,
+      "sky": false,
+      "normals": 94.97617800394123,
+      "light": 1.7233649212397573,
+      "albedo": 5.23228236647467,
+      "shadow": 9.214497742522887,
+      "shadowFrom": "shadow",
+      "unlit": 0,
+      "judged": 30.93287037037037
+    },
+    {
+      "name": "room",
+      "px": 67915,
+      "share": 52.40354938271605,
+      "sky": false,
+      "normals": 22.143856290951923,
+      "light": 0.1592819729319306,
+      "albedo": 2.0064536633242023,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 0,
+      "judged": 52.40354938271605
+    },
+    {
+      "name": "city",
+      "px": 11946,
+      "share": 9.217592592592593,
+      "sky": false,
+      "normals": 29.5663820525699,
+      "light": 0.7445443763221885,
+      "albedo": 1.9575416628252367,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 0,
+      "judged": 9.217592592592593
+    },
+    {
+      "name": "sky",
+      "px": 3880,
+      "share": 2.993827160493827,
+      "sky": true,
+      "normals": 0,
+      "light": 0,
+      "albedo": 0.21862300645910743,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 0,
+      "judged": 2.993827160493827
+    }
+  ],
+  "planeHints": [
+    {
+      "id": "painted",
+      "plane": "room",
+      "gap": 0.8376357755494681,
+      "text": "room: its light spans 0.2 stops but its albedo 2.0: the shade looks painted in (darkened albedo, not light)"
+    },
+    {
+      "id": "normals",
+      "plane": "room",
+      "gap": 0.5571228741809615,
+      "text": "room: 22 % of its px carry a normal (under 50 %), its light spans 0.2 stops: the flat parts take one light value"
+    },
+    {
+      "id": "normals",
+      "plane": "city",
+      "gap": 0.408672358948602,
+      "text": "city: 30 % of its px carry a normal (under 50 %), its light spans 0.7 stops: the flat parts take one light value"
+    }
+  ],
+  "cover": null,
+  "palettes": [
+    {
+      "name": "plan",
+      "count": 237
+    }
+  ],
+  "rows": {
+    "repetition": {
+      "on": "albedo",
+      "cells": 15,
+      "share": 0,
+      "shapes": 97,
+      "rows": 0,
+      "ref": 3.8,
+      "limit": 17.5,
+      "gap": -1.75,
+      "planes": [
+        {
+          "name": "fore",
+          "frame": 4.5,
+          "shapes": 12,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "play",
+          "frame": 30.9,
+          "shapes": 35,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "room",
+          "frame": 52.4,
+          "shapes": 40,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "city",
+          "frame": 9.2,
+          "shapes": 6,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "sky",
+          "frame": 3,
+          "shapes": 4,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        }
+      ],
+      "byRegion": [
+        {
+          "name": "upper-left",
+          "shapes": 5,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-centre",
+          "shapes": 9,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-right",
+          "shapes": 7,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-left",
+          "shapes": 24,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "centre",
+          "shapes": 14,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-right",
+          "shapes": 8,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-left",
+          "shapes": 16,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-centre",
+          "shapes": 7,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-right",
+          "shapes": 7,
+          "repeated": 0,
+          "share": 0
+        }
+      ],
+      "items": [
+        {
+          "where": "the frame",
+          "share": 0,
+          "shapes": 97,
+          "rows": 0,
+          "gap": -1.75,
+          "text": "the frame: 0 % of its 97 shapes are one silhouette repeated 4 times or more (reference 4 %)"
+        }
+      ],
+      "ruled": []
+    },
+    "objects": {
+      "share": 0,
+      "ref": null,
+      "offsets": 0,
+      "copies": 0,
+      "flagged": false,
+      "gap": -1,
+      "text": "",
+      "where": "",
+      "groups": [
+        {
+          "group": "text",
+          "n": 11,
+          "twins": 4,
+          "share": 0.36,
+          "ids": [
+            "txtL4",
+            "txtL5",
+            "txtL6",
+            "txtR0"
+          ],
+          "flagged": false
+        },
+        {
+          "group": "rain",
+          "n": 56,
+          "twins": 17,
+          "share": 0.3,
+          "ids": [
+            "drop9",
+            "drop10",
+            "drop11",
+            "drop12",
+            "drop13",
+            "drop23",
+            "drop24",
+            "drop25",
+            "drop26",
+            "drop27",
+            "drop37",
+            "drop38",
+            "drop40",
+            "drop52",
+            "drop53",
+            "drop54",
+            "drop55"
+          ],
+          "flagged": false
+        }
+      ]
+    },
+    "regions": {
+      "plan": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\desk\\plan.json",
+      "against": "the plan plan.json (no reference picture: tone and pattern size only)",
+      "view": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "viewWhy": "the scene is one frame",
+      "n": 5,
+      "off": 0,
+      "sheet": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\desk\\shots\\rounds\\r02\\regions.png",
+      "skipped": [],
+      "rows": [
+        {
+          "name": "lamp",
+          "shape": "shade",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0.73,
+          "now": 61.1,
+          "ref": 26.4,
+          "hint": "it reads 61.1 L, brighter than its material under the plan's key and lamp (52.3; its body tone is 47.6): its body step is lighter than the plan's, or the page's key is stronger than plan.json's light.key. Keep the plan true to what you build",
+          "box": [
+            0.18,
+            0.29,
+            0.17,
+            0.35
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "window",
+          "shape": "bldB",
+          "ok": true,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 0.09,
+          "now": 12.2,
+          "ref": 13.2,
+          "hint": "marks read 12.2 units, the plan's cell makes 13.2 here: (1) the cell you built differs from the plan's: write the cell you built into plan.json's pattern.cell; (2) the form's du, dv scale the pattern",
+          "box": [
+            0.6,
+            0.1,
+            0.3,
+            0.48
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "book",
+          "shape": "pageL",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0,
+          "now": 61.7,
+          "ref": 46.4,
+          "hint": "it reads 61.7 L, inside what the plan's light gives its material (31.7 in full shade to 86.9 turned to the key)",
+          "box": [
+            0.34,
+            0.585,
+            0.37,
+            0.155
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "board",
+          "shape": "board",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0,
+          "now": 31.3,
+          "ref": 25.2,
+          "hint": "it reads 31.3 L, inside what the plan's light gives its material (19.9 in full shade to 46.4 turned to the key)",
+          "box": [
+            0.075,
+            0.11,
+            0.43,
+            0.39
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "desk",
+          "shape": "desk",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0,
+          "now": 34.8,
+          "ref": 27.3,
+          "hint": "it reads 34.8 L, inside what the plan's light gives its material (19.1 in full shade to 61.2 turned to the key)",
+          "box": [
+            0.16,
+            0.6,
+            0.73,
+            0.22
+          ],
+          "shadow": 1
+        }
+      ]
+    },
+    "layout": null,
+    "farBand": {
+      "px": 79861,
+      "share": 61.6,
+      "now": {
+        "p10": 21.8,
+        "p50": 28.1,
+        "p90": 35.5,
+        "spread": 18.9
+      },
+      "ref": null,
+      "gap": -1,
+      "text": "far band: L spread 19, darks at L 22"
+    },
+    "mid": null,
+    "keyMotion": null,
+    "mass": null,
+    "figureClip": null
+  },
+  "repeat": null,
+  "captureAt": 36,
+  "capture": {
+    "sec": null,
+    "estimate": false,
+    "fresh": null,
+    "file": null
+  },
+  "hud": false,
+  "anchor": {
+    "file": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\.claude\\skills\\pixelcore\\assets\\gallery\\source\\warm-interior-lamplight.png",
+    "name": "source\\warm-interior-lamplight",
+    "why": "from the Anchor line of DECISIONS.md",
+    "auto": false,
+    "scale": "native px",
+    "width": 640,
+    "height": 360
+  },
+  "photo": null,
+  "key": null,
+  "frame": {
+    "width": 480,
+    "height": 270
+  },
+  "zoom": {
+    "sheet": 1,
+    "crops": 4
+  },
+  "crops": [
+    {
+      "label": "now busy 1 @150,153",
+      "x": 150,
+      "y": 153,
+      "w": 60,
+      "h": 34,
+      "edges": 0.47941176470588237,
+      "lum": 0.3948708976637207,
+      "dark": 0.041666666666666664,
+      "black": 0
+    },
+    {
+      "label": "now busy 2 @360,119",
+      "x": 360,
+      "y": 119,
+      "w": 60,
+      "h": 34,
+      "edges": 0.4764705882352941,
+      "lum": 0.1617737495103011,
+      "dark": 0.3911764705882353,
+      "black": 0
+    },
+    {
+      "label": "now calm @30,85",
+      "x": 30,
+      "y": 85,
+      "w": 60,
+      "h": 34,
+      "edges": 0.039705882352941174,
+      "lum": 0.19746579482567075,
+      "dark": 0.00392156862745098,
+      "black": 0
+    },
+    {
+      "label": "now dark @0,187",
+      "x": 0,
+      "y": 187,
+      "w": 60,
+      "h": 34,
+      "edges": 0.04215686274509804,
+      "lum": 0.08956057854138279,
+      "dark": 1,
+      "black": 0.05
+    }
+  ],
+  "anchorCrops": [
+    {
+      "label": "anchor busy 1",
+      "x": 120,
+      "y": 255,
+      "w": 60,
+      "h": 34,
+      "edges": 0.5490196078431373,
+      "lum": 0.33592197796074197,
+      "dark": 0.021568627450980392,
+      "black": 0
+    },
+    {
+      "label": "anchor busy 2",
+      "x": 0,
+      "y": 204,
+      "w": 60,
+      "h": 34,
+      "edges": 0.546078431372549,
+      "lum": 0.3375288494296518,
+      "dark": 0.012254901960784314,
+      "black": 0
+    },
+    {
+      "label": "anchor calm",
+      "x": 300,
+      "y": 34,
+      "w": 60,
+      "h": 34,
+      "edges": 0,
+      "lum": 0.13801055283596117,
+      "dark": 0.175,
+      "black": 0
+    },
+    {
+      "label": "anchor dark",
+      "x": 450,
+      "y": 0,
+      "w": 60,
+      "h": 34,
+      "edges": 0,
+      "lum": 0.13105341959014244,
+      "dark": 0.9882352941176471,
+      "black": 0
+    }
+  ],
+  "boxes": [],
+  "figures": [],
+  "lightStats": {
+    "dropped": 0,
+    "candidates": 3,
+    "budget": 12,
+    "inSolid": 0,
+    "ceiling": 0,
+    "cookie": 0,
+    "drift": 0
+  },
+  "lightRange": {
+    "range": 1.7233649212397573,
+    "share": 0.30284155342593766,
+    "p10": 0.1483498364686966,
+    "p90": 0.48985958099365234,
+    "n": 40089,
+    "clipped": 2.117787921873831
+  },
+  "life": null,
+  "piloted": false,
+  "pageWarnings": [],
+  "planNotes": [],
+  "numbers": {
+    "flat": {
+      "now": 24.730405446111213,
+      "anchor": 34.17745724744577
+    },
+    "contrast": {
+      "now": 0.08134037256240845,
+      "anchor": 0.08291293680667877
+    },
+    "palette": {
+      "now": 158,
+      "anchor": 59
+    },
+    "planeDark": {
+      "now": 46.79475308641975,
+      "anchor": 34.690104166666664
+    },
+    "planeMid": {
+      "now": 46.63348765432099,
+      "anchor": 54.725260416666664
+    },
+    "planeLight": {
+      "now": 6.5717592592592595,
+      "anchor": 10.584635416666666
+    },
+    "lumP50": {
+      "now": 0.14070431888103485,
+      "anchor": 0.14114509522914886
+    },
+    "satP50": {
+      "now": 0.42307692766189575,
+      "anchor": 0.21052631735801697
+    }
+  },
+  "sheet": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\desk\\shots\\rounds\\r02\\sheet.png",
+  "warnings": [
+    "PAINTED SHADE? — room: its light spans 0.2 stops but its albedo 2.0: the shade looks painted in (darkened albedo, not light). Keep the local colour in the albedo and let the form's normals, the key and cast shade make the dark side (light.md).",
+    "FLAT PLANE — room: 22 % of its px carry a normal (under 50 %), its light spans 0.2 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+    "FLAT PLANE — city: 30 % of its px carry a normal (under 50 %), its light spans 0.7 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+    "two-values — region board: its light spans 0.00 stops (a flat face: 0 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.15 stops (a flat face: 20 % of its px carry a normal); the room plane (upper-centre, 47 % of the frame): 0.27 stops (a flat face: 24 % of its px carry a normal); and 1 more mass under 0.5 (the city plane (middle-right)) (a lit and a shade side: 0.5 or more); region desk: 72 % of it sits at one light value (a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.73 stops) (one light value on a face: under 50 % of it): a mass over 2.5 % of the frame shows a lit and a shade side in the light view; a lone face gets relief, ridges or a second surface (ref.mjs surfaces 10)",
+    "plane-shares — the near plane holds 4.5 % (10 to 20 %); 70 % of the near plane's edge is ruled (straight runs of 34 px or more; 60 % at most): each plane behind the play plane shows 8 %+ of the frame; sky plus play plane 85 % at most; a near plane of 10–20 % in 2–3 tones, edge broken (ref.mjs primitives 4)",
+    "lamp-ramps — an area of 197 px at 135,91 (27x14), inside lamp 1's radius, changes hue at the palette snap: it snaps to #bfb07c of ramp r24; an area of 146 px at 353,161 (60x5), inside lamp 2's radius, loses the pool's hue at the palette snap: prelut is about #140510 there, the frame #0e0807 (2 such areas); a glow ends in a hard edge the snap made: 24 px at 148,95 (13x8), inside lamp 1's radius, take #b9c6b4 beside #bfb07c on one surface, over the lit cap, where prelut is smooth: a disc or a ring round the emitter; a glow over a formed plane behind was not read for rings (18543 px with a normal inside a lamp's radius: a band there can be the form's own): the palette holds each material in a lamp's radius mixed to its full strength, and key plus lamp where both land; lamp bodies emissive 90–130; lights.dither .02 at most (ref.mjs light 14)"
+  ],
+  "advice": [
+    "PAINTED SHADE? — room: its light spans 0.2 stops but its albedo 2.0: the shade looks painted in (darkened albedo, not light). Keep the local colour in the albedo and let the form's normals, the key and cast shade make the dark side (light.md)."
+  ],
+  "notes": [
+    "palette \"plan\": 237 of 256 colours, 19 left (read from the page). Past 256 the page fails when it loads.",
+    "the frame's key differs from the anchor's (luma 0.14 vs 0.14, sat 0.42 vs 0.21). When the brief sets that mood, judge structure, density, modelling and light handling against the anchor, not key or saturation; for key numbers add a mood anchor: --key <name> (round.mjs --anchors)."
+  ],
+  "next": [
+    "LOOK at shots\\rounds\\r02\\sheet.png and shots\\rounds\\r02\\regions.png (the plan's regions at 4x), then: round.mjs --note \"…\" \"…\" \"…\" (the 3 biggest differences from the anchor, biggest first, each with where and its lever; they go under round 2 in shots\\LOG.md)",
+    "READ as you reach each: ref.mjs --route still --step forms (14.5 KB) · ref.mjs --route still --step light (13.5 KB) · ref.mjs --route still --step format (1.9 KB) · ref.mjs --route still --step figure (6.5 KB, when the plan has a person or an animal)",
+    "DO: big shapes and light first (process.md §4–5). First working version by min 16–20; then round.mjs --complete.",
+    "TIME: next round ~min 12; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 23:02, read from C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\desk\\.t0. Hand over only through round.mjs --handover."
+  ]
+}

@@ -1,0 +1,803 @@
+{
+  "round": 1,
+  "at": 1797012299,
+  "elapsedMin": 2.29,
+  "budgetMin": 45,
+  "pct": 5,
+  "phase": "build",
+  "verdict": "NOT DONE at 5 %: 9 open, first: FLAT PLANE — city: 0 % of its px carry a normal (under 50 %), its light spans 0.0 stops: t; 34 min of look rounds left, capture from min 36",
+  "nextRoundAt": 7,
+  "clock": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\desk\\.t0",
+  "kind": "still",
+  "kindFrom": "DECISIONS.md",
+  "open": [
+    {
+      "id": "flat-plane",
+      "text": "FLAT PLANE — city: 0 % of its px carry a normal (under 50 %), its light spans 0.0 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+      "ref": "ref.mjs light 12",
+      "short": "FLAT PLANE — city: 0 % of its px carry a normal (under 50 %), i…"
+    },
+    {
+      "id": "flat-plane",
+      "text": "FLAT PLANE — room: 1 % of its px carry a normal (under 50 %), its light spans 0.0 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+      "ref": "ref.mjs light 12",
+      "short": "FLAT PLANE — room: 1 % of its px carry a normal (under 50 %), i…"
+    },
+    {
+      "id": "two-values",
+      "text": "two-values — the room plane (upper-centre, 47 % of the frame): its light spans 0.00 stops (a flat face: 1 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.00 stops (a flat face: 0 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.00 stops (a flat face: 0 % of its px carry a normal); and 3 more masses under 0.5 (the room plane (lower-centre), region board and 1 more) (a lit and a shade side: 0.5 or more); region desk: 74 % of it sits at one light value (a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.81 stops) (one light value on a face: under 50 % of it): a mass over 2.5 % of the frame shows a lit and a shade side in the light view; a lone face gets relief, ridges or a second surface (ref.mjs surfaces 10)",
+      "ref": "ref.mjs surfaces 10",
+      "short": "two-values the room plane, upper-centre, 47 % of the frame: its light spans 0.00 stops, a flat face: 1 % of its px carry a normal; the city plane, middle-right, 3 % of the frame: 0.00 stops, a flat face: 0 % of its px carry a normal; the city plane, middle-right, 3 % of the frame: 0.00 stops, a flat face: 0 % of its px carry a normal; and 3 more masses under 0.5, the room plane (lower-centre, region board and 1 more), a lit and a shade side: 0.5 or more; region desk: 74 % of it sits at one light value, a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.81 stops, one light value on a face: under 50 % of it"
+    },
+    {
+      "id": "plane-shares",
+      "text": "plane-shares — the near plane holds 4.4 % (10 to 20 %); 90 % of the near plane's edge is ruled (straight runs of 34 px or more; 60 % at most): each plane behind the play plane shows 8 %+ of the frame; sky plus play plane 85 % at most; a near plane of 10–20 % in 2–3 tones, edge broken (ref.mjs primitives 4)",
+      "ref": "ref.mjs primitives 4",
+      "short": "plane-shares the near plane holds 4.4 %, 10 to 20 %; 90 % of the near plane's edge is ruled, straight runs of 34 px or more; 60 % at most"
+    },
+    {
+      "id": "lone-px",
+      "text": "lone-px — 1.0 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)",
+      "ref": "ref.mjs style 16",
+      "short": "lone-px 1.0 %, limit 1 %"
+    },
+    {
+      "id": "sky-built",
+      "text": "look sky-built: not ticked",
+      "ref": "ref.mjs scenes 8.9",
+      "short": "sky-built not ticked"
+    },
+    {
+      "id": "own-shadow",
+      "text": "look own-shadow: not ticked",
+      "ref": "ref.mjs light 22",
+      "short": "own-shadow not ticked"
+    },
+    {
+      "id": "reads-at-1x",
+      "text": "look reads-at-1x: not ticked",
+      "ref": "ref.mjs translate 4",
+      "short": "reads-at-1x not ticked"
+    },
+    {
+      "id": "ground-face",
+      "text": "look ground-face: not ticked",
+      "ref": "ref.mjs surfaces 8",
+      "short": "ground-face not ticked"
+    }
+  ],
+  "shares": {
+    "flat-plane": 52,
+    "two-values": 47
+  },
+  "look": {
+    "rows": [
+      {
+        "id": "two-values",
+        "ok": false,
+        "measure": "the room plane (upper-centre, 47 % of the frame): its light spans 0.00 stops (a flat face: 1 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.00 stops (a flat face: 0 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.00 stops (a flat face: 0 % of its px carry a normal); and 3 more masses under 0.5 (the room plane (lower-centre), region board and 1 more) (a lit and a shade side: 0.5 or more); region desk: 74 % of it sits at one light value (a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.81 stops) (one light value on a face: under 50 % of it)"
+      },
+      {
+        "id": "headroom",
+        "ok": true,
+        "measure": "1.0 % of the lit px at litClamp 0.7, their commonest colour #d8a25c 56 % of them and 0.5 % of the frame; 1.2 % of the lit px at light 2 or more, their commonest colour #98b17d 20 % of them and 0.2 % of the frame (one colour: under 30 % of them, or under 2.5 % of the frame); per surface, the most one colour at the clamp holds of a lit side: 59 %, #d8a25c, 0.5 % of the frame (one colour at the clamp: under 60 % of a surface's lit side, or under 1 % of the frame)"
+      },
+      {
+        "id": "plane-shares",
+        "ok": false,
+        "measure": "the near plane holds 4.4 % (10 to 20 %); 90 % of the near plane's edge is ruled (straight runs of 34 px or more; 60 % at most)"
+      },
+      {
+        "id": "lamp-ramps",
+        "ok": true,
+        "measure": "prelut and final keep their hues (the largest area that moves: 0 px, limit 17), lamp emissive 120, lights.dither 0.02, no pale pool loses its hue (the largest such area: 2 px, limit 68), no glow ends in a hard edge over the lit cap (0 px together, limit 17), no glow is cut into rings over the sky or a flat plane behind (0 px together, limit 17), no light is ringed (1 thin band the snap made on 4 of a light's 32 rays, 3 at most); a glow over a formed plane behind was not read for rings (472 px with a normal inside a lamp's radius: a band there can be the form's own)"
+      },
+      {
+        "id": "lone-px",
+        "ok": false,
+        "measure": "1.0 % (limit 1 %)"
+      }
+    ],
+    "items": [
+      {
+        "id": "two-values",
+        "state": "fail",
+        "measure": "the room plane (upper-centre, 47 % of the frame): its light spans 0.00 stops (a flat face: 1 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.00 stops (a flat face: 0 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.00 stops (a flat face: 0 % of its px carry a normal); and 3 more masses under 0.5 (the room plane (lower-centre), region board and 1 more) (a lit and a shade side: 0.5 or more); region desk: 74 % of it sits at one light value (a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.81 stops) (one light value on a face: under 50 % of it)"
+      },
+      {
+        "id": "headroom",
+        "state": "ok",
+        "measure": "1.0 % of the lit px at litClamp 0.7, their commonest colour #d8a25c 56 % of them and 0.5 % of the frame; 1.2 % of the lit px at light 2 or more, their commonest colour #98b17d 20 % of them and 0.2 % of the frame (one colour: under 30 % of them, or under 2.5 % of the frame); per surface, the most one colour at the clamp holds of a lit side: 59 %, #d8a25c, 0.5 % of the frame (one colour at the clamp: under 60 % of a surface's lit side, or under 1 % of the frame)"
+      },
+      {
+        "id": "plane-shares",
+        "state": "fail",
+        "measure": "the near plane holds 4.4 % (10 to 20 %); 90 % of the near plane's edge is ruled (straight runs of 34 px or more; 60 % at most)"
+      },
+      {
+        "id": "sky-built",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "lamp-ramps",
+        "state": "ok",
+        "measure": "prelut and final keep their hues (the largest area that moves: 0 px, limit 17), lamp emissive 120, lights.dither 0.02, no pale pool loses its hue (the largest such area: 2 px, limit 68), no glow ends in a hard edge over the lit cap (0 px together, limit 17), no glow is cut into rings over the sky or a flat plane behind (0 px together, limit 17), no light is ringed (1 thin band the snap made on 4 of a light's 32 rays, 3 at most); a glow over a formed plane behind was not read for rings (472 px with a normal inside a lamp's radius: a band there can be the form's own)"
+      },
+      {
+        "id": "own-shadow",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "reads-at-1x",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "ground-face",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "lone-px",
+        "state": "fail",
+        "measure": "1.0 % (limit 1 %)"
+      }
+    ]
+  },
+  "complete": null,
+  "converged": null,
+  "change": null,
+  "lever": null,
+  "levers": {
+    "open": [
+      "figures",
+      "focal",
+      "plain",
+      "light",
+      "framing",
+      "second"
+    ],
+    "spent": [],
+    "worked": {},
+    "kept": false,
+    "reopened": null
+  },
+  "gaps": {
+    "plain": {
+      "gap": 2.766,
+      "text": "flat 64 % vs 34 %",
+      "region": "the calm crop, upper-centre"
+    },
+    "framing": {
+      "gap": 1,
+      "text": "plane-shares — the near plane holds 4.4 % (10 to 20 %); 90 % of the near plane's edge is ruled (straight runs of 34 px or more; 60 % at most): each plane behind the play plane shows 8 %+ of the frame; sky plus play plane 85 % at most; a near plane of 10–20 % in 2–3 tones, edge broken (ref.mjs primitives 4)"
+    },
+    "focal": {
+      "gap": 4,
+      "text": "local contrast 0.00 vs 0.08"
+    },
+    "light": {
+      "gap": 1.874,
+      "text": "dark share 10.6 % vs 1.9 %; L p5 14 vs 22"
+    }
+  },
+  "value": {
+    "now": {
+      "dark": 10.55,
+      "p5": 13.9,
+      "p50": 26.2,
+      "p95": 49.2,
+      "edge": 4.82
+    },
+    "ref": {
+      "dark": 1.93,
+      "p5": 22.4,
+      "p50": 26,
+      "p95": 61,
+      "edge": 11.24
+    },
+    "against": "the anchor source\\warm-interior-lamplight",
+    "gated": true,
+    "advice": false,
+    "off": true,
+    "washed": false,
+    "items": [
+      {
+        "id": "dark",
+        "now": 10.552469135802468,
+        "ref": 1.9309895833333333,
+        "gap": 1.8738265174897113,
+        "text": "dark share 10.6 % vs 1.9 %"
+      },
+      {
+        "id": "p5",
+        "now": 13.9,
+        "ref": 22.4,
+        "gap": 0.4166666666666663,
+        "text": "L p5 14 vs 22"
+      },
+      {
+        "id": "edge",
+        "now": 4.819584662278456,
+        "ref": 11.242087143572864,
+        "gap": 2.8086062367082625,
+        "text": "edge density 4.8 vs 11.2"
+      }
+    ]
+  },
+  "planes": [
+    {
+      "name": "fore",
+      "px": 5752,
+      "share": 4.438271604938271,
+      "sky": false,
+      "normals": 50.38247566063978,
+      "light": 1.09498359858819,
+      "albedo": 0,
+      "shadow": 0,
+      "shadowFrom": "shadow",
+      "unlit": 0,
+      "judged": 4.438271604938271
+    },
+    {
+      "name": "play",
+      "px": 39909,
+      "share": 30.79398148148148,
+      "sky": false,
+      "normals": 86.59450249317197,
+      "light": 1.9118487512270028,
+      "albedo": 4.16719505288063,
+      "shadow": 8.446716279535945,
+      "shadowFrom": "shadow",
+      "unlit": 0,
+      "judged": 30.79398148148148
+    },
+    {
+      "name": "room",
+      "px": 67392,
+      "share": 52,
+      "sky": false,
+      "normals": 0.7003798670465338,
+      "light": 0,
+      "albedo": 1.1349430286774338,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 0,
+      "judged": 52
+    },
+    {
+      "name": "city",
+      "px": 12567,
+      "share": 9.69675925925926,
+      "sky": false,
+      "normals": 0,
+      "light": 0,
+      "albedo": 0,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 0,
+      "judged": 9.69675925925926
+    },
+    {
+      "name": "sky",
+      "px": 3980,
+      "share": 3.0709876543209877,
+      "sky": true,
+      "normals": 0,
+      "light": 0,
+      "albedo": 0.21862300645910743,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 0,
+      "judged": 3.0709876543209877
+    }
+  ],
+  "planeHints": [
+    {
+      "id": "normals",
+      "plane": "city",
+      "gap": 1,
+      "text": "city: 0 % of its px carry a normal (under 50 %), its light spans 0.0 stops: the flat parts take one light value"
+    },
+    {
+      "id": "normals",
+      "plane": "room",
+      "gap": 0.9859924026590693,
+      "text": "room: 1 % of its px carry a normal (under 50 %), its light spans 0.0 stops: the flat parts take one light value"
+    }
+  ],
+  "cover": null,
+  "palettes": [
+    {
+      "name": "plan",
+      "count": 216
+    }
+  ],
+  "rows": {
+    "repetition": {
+      "on": "albedo",
+      "cells": 0,
+      "share": 3.8,
+      "shapes": 26,
+      "rows": 0,
+      "ref": 3.8,
+      "limit": 17.5,
+      "gap": -1.37,
+      "planes": [
+        {
+          "name": "fore",
+          "frame": 4.4,
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "play",
+          "frame": 30.8,
+          "shapes": 11,
+          "repeated": 1,
+          "share": 9.1,
+          "rows": 0,
+          "region": "lower-right"
+        },
+        {
+          "name": "room",
+          "frame": 52,
+          "shapes": 7,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "city",
+          "frame": 9.7,
+          "shapes": 3,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "sky",
+          "frame": 3.1,
+          "shapes": 4,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        }
+      ],
+      "byRegion": [
+        {
+          "name": "upper-left",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-centre",
+          "shapes": 2,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-right",
+          "shapes": 5,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-left",
+          "shapes": 5,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "centre",
+          "shapes": 5,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-right",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-left",
+          "shapes": 3,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-centre",
+          "shapes": 2,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-right",
+          "shapes": 2,
+          "repeated": 1,
+          "share": 50
+        }
+      ],
+      "items": [
+        {
+          "where": "the frame",
+          "share": 3.8,
+          "shapes": 26,
+          "rows": 0,
+          "gap": -1.37,
+          "text": "the frame: 4 % of its 26 shapes are one silhouette repeated 4 times or more (reference 4 %)"
+        }
+      ],
+      "ruled": [
+        {
+          "plane": "room",
+          "rows": 6,
+          "longest": 206,
+          "y": 29,
+          "text": "the room plane: 6 straight level edges each run 25 % of the frame's width or more (the longest 206 px, at row 29): ruled runs read as a rail or a road. Step the edge, let shapes cross it, or end it short"
+        }
+      ]
+    },
+    "objects": {
+      "share": 2.3,
+      "ref": null,
+      "offsets": 7,
+      "copies": 2,
+      "flagged": false,
+      "gap": -1,
+      "text": "",
+      "where": "",
+      "groups": []
+    },
+    "regions": {
+      "plan": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\desk\\plan.json",
+      "against": "the plan plan.json (no reference picture: tone and pattern size only)",
+      "view": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "viewWhy": "the scene is one frame",
+      "n": 5,
+      "off": 3,
+      "sheet": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\desk\\shots\\rounds\\r01\\regions.png",
+      "skipped": [],
+      "rows": [
+        {
+          "name": "lamp",
+          "shape": "shade",
+          "ok": false,
+          "accepted": false,
+          "worst": "L",
+          "gap": 1.23,
+          "now": 67.4,
+          "ref": 27.6,
+          "hint": "it reads 67.4 L, brighter than its material under the plan's key and lamp (52.6; its body tone is 47.6): its body step is lighter than the plan's, or the page's key is stronger than plan.json's light.key. Keep the plan true to what you build",
+          "box": [
+            0.18,
+            0.29,
+            0.17,
+            0.35
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "board",
+          "shape": "board",
+          "ok": false,
+          "accepted": false,
+          "worst": "shadeShare",
+          "gap": 1.1,
+          "now": 0,
+          "ref": null,
+          "hint": "it is one flat tone: give it a form (round, ridged, a pitched plane) or a pattern so the light has something to model",
+          "box": [
+            0.075,
+            0.11,
+            0.43,
+            0.39
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "window",
+          "shape": "bldB",
+          "ok": false,
+          "accepted": false,
+          "worst": "shadeShare",
+          "gap": 1.1,
+          "now": 0,
+          "ref": null,
+          "hint": "it is one flat tone: give it a form (round, ridged, a pitched plane) or a pattern so the light has something to model",
+          "box": [
+            0.6,
+            0.1,
+            0.3,
+            0.48
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "book",
+          "shape": "pageL",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0,
+          "now": 64.5,
+          "ref": 48.6,
+          "hint": "it reads 64.5 L, inside what the plan's light gives its material (36 in full shade to 87.1 turned to the key)",
+          "box": [
+            0.34,
+            0.585,
+            0.37,
+            0.155
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "desk",
+          "shape": "desk",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0,
+          "now": 35.6,
+          "ref": 28.6,
+          "hint": "it reads 35.6 L, inside what the plan's light gives its material (21.6 in full shade to 61.5 turned to the key)",
+          "box": [
+            0.16,
+            0.6,
+            0.73,
+            0.22
+          ],
+          "shadow": 1
+        }
+      ]
+    },
+    "layout": null,
+    "farBand": {
+      "px": 79959,
+      "share": 61.7,
+      "now": {
+        "p10": 21.2,
+        "p50": 26.2,
+        "p90": 28.1,
+        "spread": 8.3
+      },
+      "ref": null,
+      "gap": -1,
+      "text": "far band: L spread 8, darks at L 21"
+    },
+    "mid": {
+      "now": 48.52391975308642,
+      "ref": 54.725260416666664,
+      "gap": -0.676,
+      "text": "mid values 49 % of the frame vs 55 %",
+      "advice": false
+    },
+    "keyMotion": null,
+    "mass": null,
+    "figureClip": null
+  },
+  "repeat": null,
+  "captureAt": 36,
+  "capture": {
+    "sec": null,
+    "estimate": false,
+    "fresh": null,
+    "file": null
+  },
+  "hud": false,
+  "anchor": {
+    "file": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\.claude\\skills\\pixelcore\\assets\\gallery\\source\\warm-interior-lamplight.png",
+    "name": "source\\warm-interior-lamplight",
+    "why": "from the Anchor line of DECISIONS.md",
+    "auto": false,
+    "scale": "native px",
+    "width": 640,
+    "height": 360
+  },
+  "photo": null,
+  "key": null,
+  "frame": {
+    "width": 480,
+    "height": 270
+  },
+  "zoom": {
+    "sheet": 1,
+    "crops": 4
+  },
+  "crops": [
+    {
+      "label": "now busy 1 @90,153",
+      "x": 90,
+      "y": 153,
+      "w": 60,
+      "h": 34,
+      "edges": 0.29705882352941176,
+      "lum": 0.3045892647960607,
+      "dark": 0.13431372549019607,
+      "black": 0
+    },
+    {
+      "label": "now busy 2 @270,153",
+      "x": 270,
+      "y": 153,
+      "w": 60,
+      "h": 34,
+      "edges": 0.2946078431372549,
+      "lum": 0.35131539555595204,
+      "dark": 0.2235294117647059,
+      "black": 0
+    },
+    {
+      "label": "now calm @150,34",
+      "x": 150,
+      "y": 34,
+      "w": 60,
+      "h": 34,
+      "edges": 0,
+      "lum": 0.14070431888103485,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now dark @420,221",
+      "x": 420,
+      "y": 221,
+      "w": 60,
+      "h": 34,
+      "edges": 0,
+      "lum": 0.09627616050123584,
+      "dark": 1,
+      "black": 0
+    },
+    {
+      "label": "now flat @0,0 480x162",
+      "x": 150,
+      "y": 47,
+      "w": 180,
+      "h": 68
+    }
+  ],
+  "anchorCrops": [
+    {
+      "label": "anchor busy 1",
+      "x": 120,
+      "y": 255,
+      "w": 60,
+      "h": 34,
+      "edges": 0.5490196078431373,
+      "lum": 0.33592197796074197,
+      "dark": 0.021568627450980392,
+      "black": 0
+    },
+    {
+      "label": "anchor busy 2",
+      "x": 0,
+      "y": 204,
+      "w": 60,
+      "h": 34,
+      "edges": 0.546078431372549,
+      "lum": 0.3375288494296518,
+      "dark": 0.012254901960784314,
+      "black": 0
+    },
+    {
+      "label": "anchor calm",
+      "x": 300,
+      "y": 34,
+      "w": 60,
+      "h": 34,
+      "edges": 0,
+      "lum": 0.13801055283596117,
+      "dark": 0.175,
+      "black": 0
+    },
+    {
+      "label": "anchor dark",
+      "x": 450,
+      "y": 0,
+      "w": 60,
+      "h": 34,
+      "edges": 0,
+      "lum": 0.13105341959014244,
+      "dark": 0.9882352941176471,
+      "black": 0
+    }
+  ],
+  "boxes": [],
+  "figures": [],
+  "lightStats": {
+    "dropped": 0,
+    "candidates": 2,
+    "budget": 12,
+    "inSolid": 0,
+    "ceiling": 0,
+    "cookie": 0,
+    "drift": 0
+  },
+  "lightRange": {
+    "range": 1.9315932187498064,
+    "share": 0.2621395211297961,
+    "p10": 0.17283354699611664,
+    "p90": 0.6593189239501953,
+    "n": 39909,
+    "clipped": 3.8963642286201106
+  },
+  "life": null,
+  "piloted": false,
+  "pageWarnings": [],
+  "planNotes": [],
+  "numbers": {
+    "flat": {
+      "now": 64.30646978592183,
+      "anchor": 34.17745724744577
+    },
+    "contrast": {
+      "now": 0,
+      "anchor": 0.08291293680667877
+    },
+    "palette": {
+      "now": 121,
+      "anchor": 59
+    },
+    "planeDark": {
+      "now": 45.875,
+      "anchor": 34.690104166666664
+    },
+    "planeMid": {
+      "now": 48.52391975308642,
+      "anchor": 54.725260416666664
+    },
+    "planeLight": {
+      "now": 5.60108024691358,
+      "anchor": 10.584635416666666
+    },
+    "lumP50": {
+      "now": 0.14070431888103485,
+      "anchor": 0.14114509522914886
+    },
+    "satP50": {
+      "now": 0.35593220591545105,
+      "anchor": 0.21052631735801697
+    }
+  },
+  "sheet": "C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\desk\\shots\\rounds\\r01\\sheet.png",
+  "warnings": [
+    "FLAT REGION — one colour holds 24.5 % of the frame (6.56 % at most): box 0,0 480x162 #28263b, the upper-centre; the \"now flat\" crop on the sheet shows it. Give it 2–4 large value steps: a form for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it (surfaces.md, primitives.md; the plain lever).",
+    "VALUE STRUCTURE off the anchor source\\warm-interior-lamplight: dark share 10.6 % vs 1.9 %; L p5 14 vs 22; edge density 4.8 vs 11.2. It is the top lever until it closes.",
+    "FLAT PLANE — city: 0 % of its px carry a normal (under 50 %), its light spans 0.0 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+    "FLAT PLANE — room: 1 % of its px carry a normal (under 50 %), its light spans 0.0 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+    "RULED EDGE — the room plane: 6 straight level edges each run 25 % of the frame's width or more (the longest 206 px, at row 29): ruled runs read as a rail or a road. Step the edge, let shapes cross it, or end it short (ref.mjs surfaces 8).",
+    "REGIONS — 3 of 5 named region(s) do not read as planned: lamp (it reads 67.4 L, brighter than its material under the plan's key and lamp (52.6; its body tone is 47.6): its body step is lighter than the plan's, or the page's key is stronger than plan.json's light.key. Keep the plan true to what you build); board (it is one flat tone: give it a form (round, ridged, a pitched plane) or a pattern so the light has something to model); window (it is one flat tone: give it a form (round, ridged, a pitched plane) or a pattern so the light has something to model). A region can pass every whole-frame number and still be the wrong material: open shots\\rounds\\r01\\regions.png (each at 4x), say what each is made of, fix the worst first.",
+    "two-values — the room plane (upper-centre, 47 % of the frame): its light spans 0.00 stops (a flat face: 1 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.00 stops (a flat face: 0 % of its px carry a normal); the city plane (middle-right, 3 % of the frame): 0.00 stops (a flat face: 0 % of its px carry a normal); and 3 more masses under 0.5 (the room plane (lower-centre), region board and 1 more) (a lit and a shade side: 0.5 or more); region desk: 74 % of it sits at one light value (a lone face: 98 % of its normals point one way; a pool or a shadow that crosses it gives its 1.81 stops) (one light value on a face: under 50 % of it): a mass over 2.5 % of the frame shows a lit and a shade side in the light view; a lone face gets relief, ridges or a second surface (ref.mjs surfaces 10)",
+    "plane-shares — the near plane holds 4.4 % (10 to 20 %); 90 % of the near plane's edge is ruled (straight runs of 34 px or more; 60 % at most): each plane behind the play plane shows 8 %+ of the frame; sky plus play plane 85 % at most; a near plane of 10–20 % in 2–3 tones, edge broken (ref.mjs primitives 4)",
+    "lone-px — 1.0 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)"
+  ],
+  "advice": [
+    "FLAT REGION — one colour holds 24.5 % of the frame (6.56 % at most): box 0,0 480x162 #28263b, the upper-centre; the \"now flat\" crop on the sheet shows it. Give it 2–4 large value steps: a form for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it (surfaces.md, primitives.md; the plain lever).",
+    "VALUE STRUCTURE off the anchor source\\warm-interior-lamplight: dark share 10.6 % vs 1.9 %; L p5 14 vs 22; edge density 4.8 vs 11.2. It is the top lever until it closes.",
+    "RULED EDGE — the room plane: 6 straight level edges each run 25 % of the frame's width or more (the longest 206 px, at row 29): ruled runs read as a rail or a road. Step the edge, let shapes cross it, or end it short (ref.mjs surfaces 8).",
+    "REGIONS — 3 of 5 named region(s) do not read as planned: lamp (it reads 67.4 L, brighter than its material under the plan's key and lamp (52.6; its body tone is 47.6): its body step is lighter than the plan's, or the page's key is stronger than plan.json's light.key. Keep the plan true to what you build); board (it is one flat tone: give it a form (round, ridged, a pitched plane) or a pattern so the light has something to model); window (it is one flat tone: give it a form (round, ridged, a pitched plane) or a pattern so the light has something to model). A region can pass every whole-frame number and still be the wrong material: open shots\\rounds\\r01\\regions.png (each at 4x), say what each is made of, fix the worst first."
+  ],
+  "notes": [],
+  "next": [
+    "LOOK at shots\\rounds\\r01\\sheet.png and shots\\rounds\\r01\\regions.png (the plan's regions at 4x, 3 off), then: round.mjs --note \"…\" \"…\" \"…\" (the 3 biggest differences from the anchor, biggest first, each with where and its lever; they go under round 1 in shots\\LOG.md)",
+    "READ as you reach each: ref.mjs --route still --step forms (14.5 KB) · ref.mjs --route still --step light (13.5 KB) · ref.mjs --route still --step format (1.9 KB) · ref.mjs --route still --step figure (6.5 KB, when the plan has a person or an animal)",
+    "DO: big shapes and light first (process.md §4–5). First working version by min 16–20; then round.mjs --complete.",
+    "TIME: next round ~min 7; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 23:02, read from C:\\Users\\Nach4s\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\a2b702a4-6fa6-4022-a016-80d572a01292\\5882ef63-961c-476b-aa92-d3f49df6ab94\\scratch-2026-12-11-78ad2d\\art\\desk\\.t0. Hand over only through round.mjs --handover."
+  ]
+}
