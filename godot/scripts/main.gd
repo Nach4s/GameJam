@@ -60,6 +60,8 @@ var _ui := {}                       # named controls
 var _rows: Array = []               # [{ id, slider, value_label }]
 var save_path := SAVE_PATH
 var _layer: CanvasLayer             # the interface
+var _loc_label: Label
+var _loc_tween: Tween
 var bg_override := ""                # --bg=<location>: every level shows that location (to look at backdrops)
 var _fill_sky: ColorRect            # the window round the 16:9 frame (aspect "expand"): the sky above the walking line,
 var _fill_desk: ColorRect           # the desk below it, so a window of another shape shows no black bars
@@ -158,14 +160,7 @@ func _open_level(i: int) -> void:
 func _preview() -> void:
 	sim = LevelData.make_sim(levels[index])
 	sim.setup(levels[index], params)
-	var loc := bg_override if bg_override != "" else String(levels[index].get("background", DEFAULT_BG))
-	view.set_background(loc)
-	Locations.apply(hero.material, view.location)
-	Sfx.set_scene(loc)
-	var row: Dictionary = Locations.row(view.location)
-	_fill_sky.color = Color(row["sky"])
-	_ground_fill = Color(row["ground"])
-	_wet = bool(row["wet"])
+	_apply_location(bg_override if bg_override != "" else String(levels[index].get("background", DEFAULT_BG)))
 	view.show_sim(sim, false)
 	hero.visible = sim.has_method("feet")
 	view.hide_body = hero.visible          # the body is still in his hand
@@ -174,6 +169,35 @@ func _preview() -> void:
 		if is_nan(shown_h):
 			_snap_ledge()
 		_place_hero(true)
+
+
+## the place around the level: backdrop, grade, sound, window fills (the level itself is left as it is)
+func _apply_location(loc: String) -> void:
+	view.set_background(loc)
+	Locations.apply(hero.material, view.location)
+	Sfx.set_scene(loc)
+	var row: Dictionary = Locations.row(view.location)
+	_fill_sky.color = Color(row["sky"])
+	_ground_fill = Color(row["ground"])
+	_wet = bool(row["wet"])
+
+
+## B: the next location round all seven, over the level as it stands (to look at the backdrops)
+func _cycle_location() -> void:
+	var names: Array = Locations.ROWS.keys()
+	var i := names.find(view.location)
+	bg_override = String(names[(i + 1) % names.size()])
+	_apply_location(bg_override)
+	if _loc_label == null:
+		_loc_label = _label(_layer, 20, UI.PAPER, false)
+		_loc_label.position = Vector2(24, 20)
+	_loc_label.text = "%d/%d  %s" % [(i + 1) % names.size() + 1, names.size(), bg_override]
+	_loc_label.modulate.a = 1.0
+	if _loc_tween:
+		_loc_tween.kill()
+	_loc_tween = create_tween()
+	_loc_tween.tween_interval(1.5)
+	_loc_tween.tween_property(_loc_label, "modulate:a", 0.0, 0.6)
 
 
 func _snap_ledge() -> void:
@@ -434,6 +458,8 @@ func _input(event: InputEvent) -> void:
 				_reset()
 		KEY_N:
 			_toggle_journal()
+		KEY_B:
+			_cycle_location()
 		_:
 			return
 	get_viewport().set_input_as_handled()

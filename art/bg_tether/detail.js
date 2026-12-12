@@ -75,10 +75,19 @@ export function detailStage(B, W, H) {
         if (y < limbY(x) - 4) sky.rect(x, y, 1, 1, r() < 0.15 ? STAR[2] : r() < 0.5 ? STAR[1] : STAR[0]);
       }
       // The Apogee's ring, faint and far, top right
-      sky.brush({ z: 0.965, emis: 50 });
-      for (let a = 0; a < 360; a += 2) {
-        const t = (a * Math.PI) / 180, x = 520 + Math.cos(t) * 60, y = 50 + Math.sin(t) * 9;
-        if (y > 34) sky.rect(Math.round(x), Math.round(y), 1, 1, Math.sin(t) > 0 ? GOLD[1] : GOLD[0]);
+      sky.brush({ z: 0.965, emis: 80 });
+      for (let a = 0; a < 360; a += 0.7) {
+        const t = (a * Math.PI) / 180, x = 500 + Math.cos(t) * 96, y = 92 + Math.sin(t) * 16;
+        sky.rect(Math.round(x), Math.round(y), 1, 2, Math.sin(t) > 0 ? GOLD[1] : GOLD[0]);
+      }
+      for (let k = 0; k < 4; k++) { const t = k * Math.PI / 4; sky.line(Math.round(500 - Math.cos(t) * 94), Math.round(92 - Math.sin(t) * 15), Math.round(500 + Math.cos(t) * 94), Math.round(92 + Math.sin(t) * 15), GOLD[0], 1); }
+      sky.rect(494, 86, 13, 12, GOLD[1]); sky.rect(496, 88, 9, 8, GOLD[0]);
+      // cloud bands over the planet's day side (left), under the sun
+      const val = L[B.layerOf.valley];
+      val.brush({ z: zOf('valley') - 0.02, occ: 0, emis: 30, nx: 0, ny: 0 });
+      for (let i = 0; i < 40; i++) {
+        const y = 222 + Math.floor(r() * 80), x0 = Math.floor(r() * 300), len = 14 + Math.floor(r() * 60);
+        for (let x = x0; x < x0 + len; x++) if (y > limbY(x) + 30) val.rect(x, y + Math.round(Math.sin(x / 11 + i) * 1.5), 1, 1, x < 200 ? STAR[2] : STAR[1]);
       }
       // the tether: a cyan core, joint marks every 20 px
       const zf = zOf('far');
@@ -93,6 +102,11 @@ export function detailStage(B, W, H) {
       mid.brush({ z: zm - 0.04, emis: 110 });
       text(mid, 236, 22, 'CLIMBER STATION 6 - G ZONES', 1, CYAN[3]);
       mid.brush({ z: zm - 0.035, emis: 0 });
+      // the solar wing's struts and cell lines, the dish's mast and feed
+      mid.brush({ z: zm - 0.03, emis: 0 });
+      mid.line(70, 36, 70, 43, STEEL[3], 1); mid.line(110, 36, 110, 43, STEEL[3], 1);
+      for (let y = 46; y < 110; y += 8) mid.hline(Math.round(19 + (y - 43) * 0.12), Math.round(128 + (y - 43) * 0.12), y, STEEL[1]);
+      mid.vline(582, 36, 47, STEEL[3]); mid.line(582, 66, 570, 54, STEEL[3], 1); mid.rect(568, 52, 3, 3, STEEL[3]);
       for (const ex of [154, 499]) { mid.rect(ex - 2, 29, 30, 2, STEEL[3]); mid.rect(ex - 2, 42, 30, 2, STEEL[2]); }
     },
   };

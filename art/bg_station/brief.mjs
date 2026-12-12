@@ -18,9 +18,8 @@ const shapes = [
   { id: 'space', plane: 'sky', box: [0, 0, 1, GY], tone: '#04050c', form: 'flat', pattern: 'none' },
   // VALLEY: the planet, day side, its glowing limb
   { id: 'limb', plane: 'sky', box: [-0.406, 0.438, 1.012, 1.28], kind: 'ellipse', tone: '#7ab0f0', role: 'light', emis: 95, form: 'flat', pattern: 'none' },
-  { id: 'planet', plane: 'valley', box: [-0.4, 0.45, 1.0, 1.26], kind: 'ellipse', tone: '#2e66a0', form: { kind: 'round', of: 'sphere' }, pattern: 'none' },
   // FAR: the resort's ring arching over, seen from inside it
-  { id: 'ring', plane: 'far', outline: arc(0.55, -0.05, 0.62, 0.2, 185, 355, 0.03), tone: '#5a4c34', form: 'flat', pattern: { kind: 'panels', cell: 0.03 } },
+  { id: 'ring', plane: 'far', outline: arc(0.55, -0.05, 0.62, 0.2, 185, 355, 0.04), tone: '#9a8258', role: 'light', emis: 25, form: 'flat', pattern: { kind: 'panels', cell: 0.03 } },
   // MID: the window's frame (a beam over it, two mullions, the sill), the wall below the sill, the gold trims
   { id: 'beam', plane: 'mid', box: [0, 0, 1, 0.06], tone: '#2a2632', form: 'flat', pattern: { kind: 'panels', cell: 0.05 } },
   { id: 'trim', plane: 'mid', box: [0, 0.06, 1, 0.008], tone: '#c8a050', form: 'flat', pattern: 'none' },
@@ -29,6 +28,11 @@ const shapes = [
   { id: 'sill', plane: 'mid', box: [0, 0.78, 1, 0.012], tone: '#c8a050', form: 'flat', pattern: 'none' },
   { id: 'wainscot', plane: 'mid', box: [0, 0.792, 1, GY - 0.792], tone: '#2e2834', form: 'flat', pattern: { kind: 'boards', cell: 0.04 } },
   { id: 'neon', plane: 'mid', box: [0.41, 0.012, 0.18, 0.036], tone: '#3a2e1c', form: 'flat', pattern: 'none' },
+  // MID: chandeliers hanging from the beam, planters on the sill, a holo-ad in the right pane
+  ...[0.16, 0.84].map((x, i) => ({ id: `chand${i + 1}`, plane: 'mid', box: [x - 0.025, 0.11, 0.05, 0.06], kind: 'ellipse', tone: '#f4d35e', role: 'light', emis: 105, form: 'flat', pattern: 'none', group: 'chand' })),
+  ...[0.07, 0.27, 0.73, 0.93].map((x, i) => ({ id: `plant${i + 1}`, plane: 'mid', box: [x - 0.04, 0.64, 0.08, 0.13], kind: 'ellipse', tone: '#2e5a3a', form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'clumps', cell: 0.014 }, group: 'plant' })),
+  ...[0.07, 0.27, 0.73, 0.93].map((x, i) => ({ id: `pot${i + 1}`, plane: 'mid', box: [x - 0.022, 0.745, 0.044, 0.035], tone: '#a8823c', form: { kind: 'round', of: 'cylinder' }, pattern: 'none', group: 'pot' })),
+  { id: 'holo', plane: 'mid', box: [0.71, 0.2, 0.24, 0.12], tone: '#163444', role: 'light', emis: 45, form: 'flat', pattern: 'none' },
   // PLAY: the polished deck: dark, reflecting
   { id: 'ground', plane: 'play', box: [0, GY, 1, 1 - GY], tone: '#2a2630', form: 'flat', pattern: { kind: 'tiles', cell: 0.06 }, cast: 'slab' },
   { id: 'edge', plane: 'play', box: [0, GY, 1, 0.008], tone: '#c8a050', form: 'flat', pattern: 'none', reflect: 0.4, gloss: 0.7 },
@@ -38,11 +42,12 @@ const brief = {
   light: {
     key: { azimuth: 200, elevation: 20, behind: false, color: '#8ab8f0', intensity: 0.55 },
     fill: { near: 0.34, far: 0.42 },
-    haze: { color: '#0a0e1e', from: 0.6, to: 0.95 },
+    haze: { color: '#0a0e1e', from: 0.8, to: 0.98 },
     lamps: [
       { x: 0.5, y: 0.03, radius: 0.3, color: '#f4d35e', plane: 'mid' },
-      { x: 0.16, y: 0.07, radius: 0.35, color: '#f0c070', plane: 'mid' },
-      { x: 0.84, y: 0.07, radius: 0.35, color: '#f0c070', plane: 'mid' },
+      { x: 0.16, y: 0.14, radius: 0.4, color: '#f0c070', plane: 'mid' },
+      { x: 0.84, y: 0.14, radius: 0.4, color: '#f0c070', plane: 'mid' },
+      { x: 0.83, y: 0.26, radius: 0.2, color: '#3ac8e0', plane: 'mid' },
       { x: 0.1, y: 0.75, radius: 0.25, color: '#4a8ad8', plane: 'valley' },
     ],
     mirrors: [],

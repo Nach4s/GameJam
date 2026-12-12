@@ -83,19 +83,34 @@ export function detailStage(B, W, H) {
       // the towers: lattice, a platform every 56 px with a short rail, the lift's rails
       const zf = zOf('far');
       far.brush({ z: zf - 0.03, occ: 0, emis: 0, nx: 0, ny: 0 });
-      for (const [x0, x1] of [[33, 69], [571, 607]]) {
+      for (const [x0, x1] of [[38, 67], [573, 602]]) {
         trussY(far, x0, x1, 18, 307, STEEL[0], 12);
         for (let y = 46; y < 300; y += 56) { far.rect(x0 - 6, y, x1 - x0 + 13, 3, STEEL[2]); far.hline(x0 - 6, x1 + 6, y - 6, STEEL[1]); }
       }
-      far.vline(74, 18, 307, STEEL[2]); far.vline(78, 18, 307, STEEL[2]);
+      far.vline(72, 18, 307, STEEL[2]); far.vline(76, 18, 307, STEEL[2]);
       // cable bundles sagging across the shaft between the towers
-      far.brush({ z: zf - 0.04 });
-      for (let i = 0; i < 3; i++) { sag(far, 70, 40 + i * 3, 571, 44 + i * 3, 30 + i * 6, STEEL[0]); }
-      sag(far, 70, 150, 571, 146, 22, STEEL[0]);
+      val.brush({ z: zOf('valley') - 0.03, occ: 0, emis: 0, nx: 0, ny: 0 });
+      for (let i = 0; i < 3; i++) { sag(val, 70, 40 + i * 3, 571, 44 + i * 3, 30 + i * 6, STEEL[0]); }
+      // the rocket: hazard band, portholes, its name down the body, the umbilical hoses
+      const zr = zf - 0.045;
+      far.brush({ z: zr, occ: 0, emis: 0, nx: 0, ny: 0 });
+      for (let x = 285; x < 355; x += 8) far.rect(x, 150, 4, 6, HOT[1]);
+      far.hline(285, 354, 149, STEEL[1]); far.hline(285, 354, 156, STEEL[1]);
+      for (const y of [92, 116]) { far.rect(296, y, 5, 5, STEEL[0]); far.rect(297, y + 1, 3, 3, RED[0]); }
+      far.brush({ z: zr, emis: 60 });
+      let ty = 170;
+      for (const ch of 'APOGEE') { text(far, 322, ty, ch, 2, RED[1]); ty += 13; }
+      far.brush({ z: zr, emis: 0 });
+      far.hline(285, 354, 255, STEEL[2]); far.rect(285, 256, 70, 3, STEEL[1]);
+      const zm2 = zOf('mid') - 0.03;
+      mid.brush({ z: zm2, occ: 0, emis: 0, nx: 0, ny: 0 });
+      sag(mid, 70, 113, 284, 120, 14, STEEL[0]); sag(mid, 70, 115, 284, 123, 18, STEEL[1]);
+      sag(mid, 70, 214, 284, 220, 12, STEEL[0]);
+      sag(mid, 356, 156, 572, 157, 16, STEEL[0]); sag(mid, 356, 158, 572, 160, 20, STEEL[1]);
       // the panel's slogan
       const zm = zOf('mid');
       mid.brush({ z: zm - 0.04, occ: 0, emis: 120, nx: 0, ny: 0 });
-      text(mid, 272, 126, 'FUEL IS DEBT', 2, RED[2]);
+      text(mid, 118, 69, 'FUEL IS DEBT', 2, RED[2]);
       // the glow through the deck's grating: rows of hot slits, brighter at the middle
       play.brush({ z: zOf('play') - 0.002, occ: 0, emis: 45, nx: 0, ny: -0.5 });
       for (let row = 0; row < 5; row++) for (let x = (row % 2) * 4; x < 640; x += 8) {

@@ -145,14 +145,26 @@ func _freightyard(c: CanvasItem, t: float) -> void:
 ## flashes and sparks at the bales, the sign's tube stuttering now and then
 func _junkyard(c: CanvasItem, t: float) -> void:
 	# the big crane's hook: a pendulum under the trolley; the far one smaller and slower
-	for hk in [[305.0, 57.0, 112.0, 4.0, 3.2, Color("1e1a1e"), Color("3e3a3c"), 1.0], [600.0, 91.0, 92.0, 3.0, 4.0, Color("2a2830"), Color("4a4448"), 0.7]]:
+	for hk in [[305.0, 57.0, 84.0, 3.0, 3.2, Color("1a161a"), Color("6a5a4c"), 1.0], [600.0, 91.0, 68.0, 2.0, 4.0, Color("2a2830"), Color("5a4e46"), 0.7]]:
 		var a: float = sin(t / float(hk[4]) * TAU) * float(hk[3]) / float(hk[2])
 		var end := Vector2(float(hk[0]) + sin(a) * float(hk[2]), float(hk[1]) + cos(a) * float(hk[2]))
-		c.draw_line(Vector2(hk[0], hk[1]), end, hk[5], 1.0)
+		# the cable: one whole px per row (a thin line at a fractional x breaks into dashes on the art grid)
+		var top := Vector2(hk[0], hk[1])
+		for y in range(int(top.y), int(end.y)):
+			var x := floorf(lerpf(top.x, end.x, (float(y) - top.y) / (end.y - top.y)))
+			c.draw_rect(Rect2(x, y, 1, 1), hk[5])
+		# the block and the hook, lit along the top so they read against the grey sky
 		var s: float = hk[7]
-		c.draw_rect(Rect2(floorf(end.x - 3 * s), floorf(end.y), ceilf(7 * s), ceilf(2 * s)), hk[6])
-		c.draw_rect(Rect2(floorf(end.x - 1), floorf(end.y + 2 * s), 2, ceilf(3 * s)), hk[6])
-		c.draw_rect(Rect2(floorf(end.x - 2), floorf(end.y + 4 * s), 3, 1), hk[6])
+		var bx := floorf(end.x)
+		var by := floorf(end.y)
+		var w := 3.0 if s < 1.0 else 4.0
+		c.draw_rect(Rect2(bx - w, by, w * 2 + 1, 5.0 * s + 1), hk[6])
+		c.draw_rect(Rect2(bx - w, by, w * 2 + 1, 1), Color(hk[6]).lightened(0.35))
+		c.draw_rect(Rect2(bx - w, by + 5.0 * s, w * 2 + 1, 1), Color(hk[5]))
+		var hy := by + 5.0 * s + 1
+		c.draw_rect(Rect2(bx, hy, 1, 3), hk[6])
+		c.draw_rect(Rect2(bx - 2, hy + 3, 3, 1), hk[6])
+		c.draw_rect(Rect2(bx - 2, hy + 1, 1, 2), hk[6])
 	# crows: three, crossing high from the right every ~14 s, wings up and down
 	for i in 3:
 		var p := fposmod(t / 14.0 + _h(i) * 0.6, 1.0)
@@ -214,87 +226,265 @@ func _sortingplant(c: CanvasItem, t: float) -> void:
 		c.draw_circle(Vector2(529.0 + sin(a * 5.0 + i) * 3.0 + a * 10.0, 210.0 + a * 4.0 - a * 60.0), 2.0 + a * 6.0, Color(0.75, 0.82, 0.78, 0.16 * (1.0 - a)))
 
 
-## the launch shaft: beacons sweeping, a lift cage riding the left tower, a chaser light round both ledges, sparks
-## dripping from the cable bundles, vents breathing through the deck
+## 3x5 capitals and digits for small signs drawn live (a countdown, a label)
+const GLYPH := {
+	"0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111",
+	"4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001010010010",
+	"8": "111101111101111", "9": "111101111001111", "T": "111010010010010", "-": "000000111000000",
+	":": "000010000010000", " ": "000000000000000",
+}
+
+
+static func _text(c: CanvasItem, x: float, y: float, s: String, col: Color) -> void:
+	for ch in s:
+		var g: String = GLYPH.get(ch, GLYPH[" "])
+		for k in 15:
+			if g[k] == "1":
+				c.draw_rect(Rect2(x + k % 3, y + k / 3, 1, 1), col)
+		x += 4
+
+
+## a little worker: a 2 px head, a body, legs that take turns; lit = the side toward the light
+static func _worker(c: CanvasItem, x: float, feet: float, t: float, walking: bool, col: Color, lit: Color) -> void:
+	x = floorf(x)
+	c.draw_rect(Rect2(x, feet - 10, 2, 2), lit)
+	c.draw_rect(Rect2(x - 1, feet - 8, 4, 4), col)
+	c.draw_rect(Rect2(x + 2, feet - 8, 1, 3), lit)
+	var step := walking and fposmod(t * 4.0, 1.0) < 0.5
+	c.draw_rect(Rect2(x - (1 if step else 0), feet - 4, 1, 4), col)
+	c.draw_rect(Rect2(x + (2 if step else 1), feet - 4, 1, 4), col)
+
+
+## a soft blob of light or vapour: a few stacked translucent discs
+static func _glow(c: CanvasItem, p: Vector2, r: float, col: Color) -> void:
+	for k in 3:
+		c.draw_circle(p, r * (1.0 - k * 0.3), Color(col.r, col.g, col.b, col.a * (0.5 + k * 0.25)))
+
+
+## the launch shaft: the cargo rocket venting from its arms, the exhaust breathing under the deck, beacon beams
+## sweeping the wall, a lift with cargo climbing to the mouth, two workers on the arms, a countdown, welding sparks
 func _launchshaft(c: CanvasItem, t: float) -> void:
-	for b in [[73.0, 82.0, 0.0], [571.0, 82.0, 0.5], [73.0, 183.0, 0.25], [571.0, 183.0, 0.75]]:
+	# the exhaust under the deck: a wide warm glow that breathes, hot slits that flare
+	var br := 0.75 + 0.25 * sin(t * 1.7) + 0.08 * sin(t * 7.3)
+	for k in 4:
+		var w := 230.0 - k * 45.0
+		c.draw_rect(Rect2(320 - w / 2, 300 - k * 3, w, 8 + k * 3), Color(1.0, 0.45, 0.15, 0.05 * br))
+	for i in 18:
+		var x := floorf(200.0 + _h(i) * 240.0)
+		if fposmod(t * 1.3 + _h(i + 50), 1.0) < 0.35:
+			c.draw_rect(Rect2(x, 314 + (i % 5) * 9, 3, 1), Color("ffd090"))
+	# beacon beams: two wide cones sweeping the far wall
+	for b in [[73.0, 82.0, 0.0], [566.0, 82.0, 0.5]]:
+		var a := sin(t / 4.0 * TAU + float(b[2]) * PI) * 0.9 + (0.0 if float(b[0]) < 300.0 else PI)
+		var o := Vector2(b[0], b[1])
+		var d1 := Vector2(cos(a - 0.12), sin(a - 0.12)) * 300.0
+		var d2 := Vector2(cos(a + 0.12), sin(a + 0.12)) * 300.0
+		c.draw_colored_polygon(PackedVector2Array([o, o + d1, o + d2]), Color(1.0, 0.25, 0.25, 0.07))
+	for b in [[73.0, 82.0, 0.0], [566.0, 82.0, 0.5], [73.0, 183.0, 0.25], [566.0, 183.0, 0.75]]:
 		var p := fposmod(t / 1.4 + float(b[2]), 1.0)
 		var k := maxf(0.0, cos(p * TAU))
-		c.draw_circle(Vector2(b[0], b[1]), 10.0 + 8.0 * k, Color(0.9, 0.2, 0.25, 0.1 * k))
+		_glow(c, Vector2(b[0], b[1]), 8.0 + 8.0 * k, Color(1.0, 0.25, 0.3, 0.12 * k))
 		c.draw_rect(Rect2(float(b[0]) - 5, float(b[1]) - 3, 10, 7), Color("ff8a92") if k > 0.6 else Color("e63946"))
-	var u := 0.5 - 0.5 * cos(t / 20.0 * TAU)
-	var cy := floorf(40.0 + u * 230.0)
-	c.draw_rect(Rect2(71, cy, 11, 14), Color("3a2e2e"))
-	c.draw_rect(Rect2(72, cy + 2, 9, 5), Color("ffb060"))
-	c.draw_line(Vector2(76, 18), Vector2(76, cy), Color("161012"), 1.0)
-	for ly in [99.0, 204.0]:
-		var lx := floorf(fposmod(t * 160.0 + ly, 760.0) - 60.0)
-		c.draw_rect(Rect2(lx, ly, 6, 2), Color("ffd090"))
-		c.draw_rect(Rect2(lx - 8, ly, 8, 2), Color(1.0, 0.55, 0.2, 0.4))
-	for i in 7:
-		var p := fposmod(t / 1.6 + _h(i) , 1.0)
-		var sx := floorf(90.0 + _h(i + 30) * 460.0)
-		var sy := floorf(60.0 + _h(i + 50) * 20.0 + p * p * 250.0)
-		c.draw_rect(Rect2(sx, sy, 1, 2), Color("ffd090") if p < 0.4 else Color("a8401a"))
-	for v in [[150.0, 0.0], [490.0, 2.2]]:
-		var a := fposmod(t / 4.4 + float(v[1]) / 4.4, 1.0)
-		if a < 0.6:
-			var q := a / 0.6
-			for j in 3:
-				c.draw_circle(Vector2(float(v[0]) + j * 4 - 4, 306.0 - q * 50.0 - j * 6), 3.0 + q * 8.0, Color(0.85, 0.7, 0.6, 0.14 * (1.0 - q)))
+	# vapour venting from the umbilicals at the rocket: big soft puffs rising and spreading
+	for v in [[286.0, 112.0, 0.0], [354.0, 155.0, 1.3], [286.0, 213.0, 2.1]]:
+		for j in 5:
+			var a := fposmod(t / 3.0 + float(v[2]) / 3.0 + j * 0.2, 1.0)
+			var side := -1.0 if float(v[0]) < 320.0 else 1.0
+			_glow(c, Vector2(float(v[0]) + side * (4.0 + a * 26.0), float(v[1]) - a * 30.0), 3.0 + a * 12.0, Color(0.9, 0.85, 0.82, 0.16 * (1.0 - a)))
+	# frost flakes falling off the cold tank
+	for i in 10:
+		var p := fposmod(t / 2.2 + _h(i + 70), 1.0)
+		var x := floorf(284.0 + _h(i + 90) * 72.0 + sin(t + i) * 2.0)
+		c.draw_rect(Rect2(x, floorf(130.0 + p * 170.0), 1, 2), Color(0.9, 0.95, 1.0, 0.7 * (1.0 - p)))
+	# the lift on the left tower, a crate in it, climbing to the mouth and dropping back
+	var u := fposmod(t / 14.0, 1.0)
+	var cy := floorf(290.0 - (u / 0.8) * 270.0) if u < 0.8 else floorf(20.0 + (u - 0.8) / 0.2 * 270.0)
+	c.draw_line(Vector2(74, 18), Vector2(74, cy), Color("161012"), 1.0)
+	c.draw_rect(Rect2(66, cy, 17, 20), Color("4a3a36"))
+	c.draw_rect(Rect2(67, cy + 2, 15, 7), Color("ffb060"))
+	if u < 0.8:
+		c.draw_rect(Rect2(69, cy + 10, 11, 9), Color("8a6a40"))
+		c.draw_rect(Rect2(69, cy + 10, 11, 1), Color("c89a5a"))
+	# two workers on the arms: one walks the left upper arm, one checks the right arm with a torch
+	var wx := 110.0 + (0.5 - 0.5 * cos(t / 12.0 * TAU)) * 150.0
+	_worker(c, wx, 107.0, t, true, Color("1a1416"), Color("ffb060"))
+	var wx2 := 470.0 + sin(t / 7.0 * TAU) * 30.0
+	_worker(c, wx2, 150.0, t, absf(cos(t / 7.0 * TAU)) > 0.3, Color("1a1416"), Color("ffd8b0"))
+	if fposmod(t, 2.0) < 1.6:
+		c.draw_colored_polygon(PackedVector2Array([Vector2(wx2 + 3, 143), Vector2(wx2 + 30, 136), Vector2(wx2 + 30, 152)]), Color(1.0, 0.95, 0.7, 0.12))
+	# welding on the lower arm at the rocket: flash and a fan of falling sparks
+	var k2 := int(t / 3.0)
+	var ph := fposmod(t, 3.0)
+	if _h(k2 + 3) > 0.3 and ph < 1.0:
+		if fposmod(ph * 15.0, 1.0) < 0.5:
+			_glow(c, Vector2(280, 214), 10.0, Color(0.6, 0.85, 1.0, 0.15))
+			c.draw_rect(Rect2(279, 213, 3, 3), Color("e8f8ff"))
+		for s in 8:
+			var age := fposmod(ph * 1.5 + _h(s + k2 * 9), 1.0) * 0.8
+			var sx := 280.0 + (_h(s + 30 + k2) - 0.6) * 60.0 * age
+			var sy := 214.0 - 10.0 * age + 150.0 * age * age
+			c.draw_rect(Rect2(floorf(sx), floorf(sy), 2, 1), Color("ffd890") if age < 0.4 else Color("c86a2a"))
+	# the countdown by the fins, holding at T-00:10 then starting over (a launch that is always about to happen)
+	c.draw_rect(Rect2(392, 226, 38, 11), Color("1a0e10"))
+	var left := maxi(10, 59 - int(fposmod(t, 60.0)))
+	var blink := left == 10 and fposmod(t, 1.0) < 0.5
+	if not blink:
+		_text(c, 395, 229, "T-00:%02d" % left, Color("ff4a4a"))
 
 
-## the tether: climber pods riding up it, the gravity emitters' fields falling as violet motes, stars twinkling, a
-## satellite crossing
+## the tether: a train of climbers riding up with the valley's energy pulsing in the core, far pods on the second
+## cable, the gravity fields as violet columns with rings falling through them, the ring's lights chasing, a shuttle
+## rising to the ring, the solar wing glinting, the dish blinking, the valley's lights going out one by one
 func _tether(c: CanvasItem, t: float) -> void:
-	for k in 2:
-		var y := floorf(308.0 - fposmod(t * 32.0 + k * 160.0, 330.0))
-		c.draw_rect(Rect2(397, y, 9, 11), Color("3e4658"))
-		c.draw_rect(Rect2(398, y + 2, 7, 3), Color("8ae8f8"))
-		c.draw_circle(Vector2(401.5, y + 4), 7.0, Color(0.5, 0.9, 1.0, 0.08))
+	# gravity fields: a violet column under each emitter, rings falling through it
 	for e in [154.0, 499.0]:
-		for i in 14:
-			var p := fposmod(t / 2.6 + _h(i + int(e)), 1.0)
-			var mx := floorf(e + _h(i + 90 + int(e)) * 26.0)
-			c.draw_rect(Rect2(mx, floorf(45.0 + p * 230.0), 1, 2), Color(0.65, 0.45, 1.0, 0.75 * (1.0 - p)))
-	for i in 12:
+		c.draw_rect(Rect2(e, 43, 26, 265), Color(0.55, 0.35, 1.0, 0.05))
+		c.draw_rect(Rect2(e + 6, 43, 14, 265), Color(0.55, 0.35, 1.0, 0.04))
+		for k in 6:
+			var y := floorf(43.0 + fposmod(t * 40.0 + k * 44.0, 264.0))
+			var a := 0.3 * (1.0 - (y - 43.0) / 265.0) + 0.1
+			c.draw_rect(Rect2(e - 1, y, 28, 1), Color(0.75, 0.6, 1.0, a))
+			c.draw_rect(Rect2(e + 2, y + 1, 22, 1), Color(0.75, 0.6, 1.0, a * 0.5))
+	# energy pulses climbing the tether's core
+	for k in 5:
+		var y := floorf(308.0 - fposmod(t * 90.0 + k * 66.0, 330.0))
+		c.draw_rect(Rect2(400, y, 3, 6), Color("8ae8f8"))
+		_glow(c, Vector2(401.5, y + 3), 5.0, Color(0.5, 0.9, 1.0, 0.1))
+	# the climbers: a train of three, riding up
+	for k in 3:
+		var y := floorf(330.0 - fposmod(t * 22.0 + k * 120.0, 380.0))
+		c.draw_rect(Rect2(393, y, 17, 14), Color("5a6478"))
+		c.draw_rect(Rect2(393, y, 17, 1), Color("9aa4b8"))
+		c.draw_rect(Rect2(395, y + 3, 13, 4), Color("ffe8a0"))
+		c.draw_rect(Rect2(393, y + 14, 17, 2), Color("2a3040"))
+		_glow(c, Vector2(401, y - 2), 9.0, Color(1.0, 0.95, 0.7, 0.1))
+		if fposmod(t * 2.0 + k, 1.0) < 0.5:
+			c.draw_rect(Rect2(409, y + 10, 1, 1), Color("ff5050"))
+	# far pods on the second cable
+	for k in 3:
+		var y := floorf(225.0 - fposmod(t * 12.0 + k * 75.0, 225.0))
+		c.draw_rect(Rect2(133, y, 5, 6), Color("4a5468"))
+		c.draw_rect(Rect2(134, y + 2, 3, 1), Color("ffe8a0"))
+	# the ring's lights chasing round it
+	for k in 10:
+		var a := t * 0.5 + k * TAU / 10.0
+		var p := Vector2(500.0 + cos(a) * 96.0, 92.0 + sin(a) * 16.0)
+		c.draw_rect(Rect2(floorf(p.x), floorf(p.y), 2, 2), Color("fff0b0") if sin(a) > 0.0 else Color("a08850"))
+	# a shuttle rising from the planet to the ring, its engine glowing
+	var s := fposmod(t / 12.0, 1.0)
+	if s < 0.85:
+		var q := s / 0.85
+		var sp := Vector2(lerpf(600.0, 520.0, q), lerpf(270.0, 100.0, q * q * (3.0 - 2.0 * q)))
+		c.draw_rect(Rect2(floorf(sp.x) - 4, floorf(sp.y), 9, 4), Color("c8ccd8"))
+		c.draw_rect(Rect2(floorf(sp.x) - 4, floorf(sp.y), 9, 1), Color("ffffff"))
+		_glow(c, sp + Vector2(0, 7), 5.0, Color(0.6, 0.8, 1.0, 0.25))
+	# the solar wing: a glint sweeping across the cells
+	var g := fposmod(t / 6.0, 1.0)
+	if g < 0.4:
+		var gx := 10.0 + g / 0.4 * 140.0
+		for y in range(44, 111, 2):
+			c.draw_rect(Rect2(floorf(gx + (y - 44) * 0.12), y, 3, 2), Color(0.8, 0.9, 1.0, 0.35))
+	# the dish's beacon
+	if fposmod(t, 1.5) < 0.2:
+		_glow(c, Vector2(569, 53), 4.0, Color(1.0, 0.3, 0.3, 0.4))
+		c.draw_rect(Rect2(568, 52, 3, 3), Color("ff5050"))
+	# the valley's lights on the night side: they go out one by one, then come back
+	var gone := int(fposmod(t / 1.5, 24.0))
+	for i in 24:
+		var x := floorf(360.0 + _h(i + 600) * 200.0)
+		var y := floorf(245.0 + _h(i + 700) * 50.0)
+		if i >= gone:
+			c.draw_rect(Rect2(x, y, 2, 1), Color("ffc860"))
+	# a satellite crossing high, panels and a blinking light
+	var sat := fposmod(t / 25.0, 1.0)
+	var sx := floorf(-20.0 + sat * 680.0)
+	var sy := floorf(150.0 - sat * 60.0)
+	c.draw_rect(Rect2(sx - 4, sy, 3, 2), Color("4a6aa8"))
+	c.draw_rect(Rect2(sx, sy - 1, 3, 4), Color("b8c0d0"))
+	c.draw_rect(Rect2(sx + 4, sy, 3, 2), Color("4a6aa8"))
+	if fposmod(t, 1.0) < 0.2:
+		c.draw_rect(Rect2(sx + 1, sy - 2, 1, 1), Color("ff6a6a"))
+	# twinkles
+	for i in 14:
 		var x := floorf(_h(i + 200) * 640.0)
 		var y := floorf(40.0 + _h(i + 300) * 120.0)
 		if fposmod(t * 0.7 + _h(i + 400), 1.0) < 0.12:
 			c.draw_rect(Rect2(x - 1, y, 3, 1), Color("d0d8f0"))
 			c.draw_rect(Rect2(x, y - 1, 1, 3), Color("d0d8f0"))
-	var sp := fposmod(t / 30.0, 1.0)
-	c.draw_rect(Rect2(floorf(-10.0 + sp * 660.0), floorf(120.0 - sp * 40.0), 1, 1), Color("ff6a6a") if fposmod(t, 1.0) < 0.2 else Color("a0a8d0"))
 
 
-## the station: the planet's limb shimmering, the debris belt turning and glinting outside the glass, a shuttle
-## easing in to dock, the neon name humming
+## the station: the valley's energy rising in a beam from the planet into the ring, clouds drifting on the planet,
+## running lights chasing the ring, shuttles passing the glass, a cleaning drone under the ceiling, the holo-ad's
+## scan line, the chandeliers' sparkle
 func _station(c: CanvasItem, t: float) -> void:
-	for a in range(0, 90, 1):
-		var r := deg_to_rad(float(a))
-		var k := maxf(0.0, cos(r - 0.9))
-		if k < 0.35:
-			continue
-		var x := 64.0 + cos(r) * 318.0
-		var y := 389.0 - sin(r) * 225.0
-		if y < 280.0 and (x < 211.0 or x > 217.0):
-			c.draw_rect(Rect2(floorf(x), floorf(y), 1, 1), Color(0.75, 0.88, 1.0, (0.35 + 0.25 * sin(t * 1.3 + a * 0.2)) * k))
-	for i in 40:
-		var ang := _h(i) * TAU + t * 0.03
-		var bx := 320.0 + cos(ang) * 380.0
-		var by := 112.0 + sin(ang) * 26.0 + (_h(i + 9) - 0.5) * 10.0
-		if by < 26.0 or by > 278.0 or bx < 0.0 or bx > 639.0 or (bx > 209.0 and bx < 219.0) or (bx > 427.0 and bx < 437.0):
-			continue
-		var glint := fposmod(t * 0.4 + _h(i + 5), 1.0) < 0.06
-		c.draw_rect(Rect2(floorf(bx), floorf(by), 1, 1), Color("fff0b0") if glint else Color(0.55, 0.6, 0.75, 0.7))
-	var s := fposmod(t / 18.0, 1.0)
-	var sx := floorf(620.0 - s * 160.0)
-	var sy := floorf(230.0 - s * 170.0)
-	if sx < 640.0 and not (sx > 427.0 and sx < 437.0):
-		c.draw_rect(Rect2(sx, sy, 3, 1), Color("c8ccd8"))
-		c.draw_rect(Rect2(sx + 3, sy, 1, 1), Color("ffffff") if fposmod(t, 0.8) < 0.3 else Color("e63946"))
-	if fposmod(t, 9.0) > 8.7 and fposmod(t * 25.0, 1.0) < 0.5:
-		c.draw_rect(Rect2(312, 5, 34, 12), Color(0.16, 0.14, 0.18, 0.7))
+	var in_disc := func(x: float, y: float) -> bool: return pow((x - 64.0) / 318.0, 2) + pow((y - 389.0) / 225.0, 2) < 0.97
+	# clouds drifting across the planet
+	for i in 9:
+		var y := floorf(180.0 + _h(i + 10) * 95.0)
+		var x0 := fposmod(_h(i + 20) * 420.0 + t * (4.0 + _h(i) * 4.0), 420.0) - 40.0
+		var len := 20.0 + _h(i + 30) * 40.0
+		for x in range(int(x0), int(x0 + len), 1):
+			if in_disc.call(float(x), y) and not (x >= 209 and x <= 219):
+				c.draw_rect(Rect2(x, y + floorf(sin(x / 10.0 + i) * 1.5), 1, 1), Color(1, 1, 1, 0.35))
+	# the energy beam: from the valley on the planet up into the ring, pulses climbing it
+	c.draw_rect(Rect2(170, 40, 2, 150), Color(0.4, 0.9, 1.0, 0.18))
+	c.draw_rect(Rect2(168, 40, 6, 150), Color(0.4, 0.9, 1.0, 0.05))
+	for k in 4:
+		var y := floorf(190.0 - fposmod(t * 70.0 + k * 38.0, 150.0))
+		c.draw_rect(Rect2(169, y, 4, 7), Color("8ae8f8"))
+		_glow(c, Vector2(171, y + 3), 6.0, Color(0.5, 0.9, 1.0, 0.12))
+	_glow(c, Vector2(171, 190), 7.0 + sin(t * 3.0) * 2.0, Color(0.5, 0.9, 1.0, 0.2))
+	# running lights chasing along the ring overhead
+	for k in 8:
+		var a := deg_to_rad(186.0 + fposmod(t * 18.0 + k * 21.0, 168.0))
+		var p := Vector2(352.0 + cos(a) * 390.0, -18.0 - sin(a) * 70.0)
+		if p.y > 24.0:
+			c.draw_rect(Rect2(floorf(p.x), floorf(p.y), 2, 2), Color("fff0b0"))
+			_glow(c, p, 4.0, Color(1.0, 0.9, 0.6, 0.15))
+	# shuttles passing outside: one leaving left, one coming in to dock
+	for sh in [[16.0, 140.0, 0.0, -1.0], [22.0, 200.0, 7.0, 1.0]]:
+		var q := fposmod((t + float(sh[2])) / float(sh[0]), 1.0)
+		var dir: float = sh[3]
+		var x := lerpf(680.0, -40.0, q) if dir < 0.0 else lerpf(-40.0, 680.0, q)
+		var y := float(sh[1]) - q * 30.0
+		c.draw_rect(Rect2(floorf(x), floorf(y), 16, 5), Color("b8bcc8"))
+		c.draw_rect(Rect2(floorf(x), floorf(y), 16, 1), Color("f0f0f8"))
+		c.draw_rect(Rect2(floorf(x) + 3, floorf(y) + 2, 8, 1), Color("ffe8a0"))
+		var tail := floorf(x) + (16.0 if dir < 0.0 else -3.0)
+		_glow(c, Vector2(tail + 1, floorf(y) + 2), 5.0, Color(0.6, 0.8, 1.0, 0.3))
+		if fposmod(t, 0.8) < 0.3:
+			c.draw_rect(Rect2(floorf(x) + (0.0 if dir < 0.0 else 15.0), floorf(y) - 1, 1, 1), Color("ff5050"))
+	# the mullions stay in front of what passes outside
+	for mx in [211.0, 429.0]:
+		c.draw_rect(Rect2(mx, 24, 6, 257), Color("1e1b24"))
+		c.draw_rect(Rect2(mx, 24, 1, 257), Color("3a3442"))
+	# a cleaning drone drifting under the ceiling, its light sweeping the glass
+	var dx := 320.0 + sin(t / 9.0 * TAU) * 220.0
+	var dy := 140.0 + sin(t / 3.0 * TAU) * 4.0
+	c.draw_rect(Rect2(floorf(dx) - 5, floorf(dy), 11, 4), Color("8a7a5a"))
+	c.draw_rect(Rect2(floorf(dx) - 5, floorf(dy), 11, 1), Color("f4d35e"))
+	c.draw_rect(Rect2(floorf(dx) - 1, floorf(dy) + 4, 3, 1), Color("3ac8e0") if fposmod(t, 1.0) < 0.5 else Color("1a6070"))
+	c.draw_colored_polygon(PackedVector2Array([Vector2(dx, dy + 5), Vector2(dx - 14, dy + 40), Vector2(dx + 14, dy + 40)]), Color(0.5, 0.9, 1.0, 0.06))
+	# the holo-ad: a scan line running down it, a rare glitch
+	var sl := fposmod(t / 2.5, 1.0)
+	c.draw_rect(Rect2(456, floorf(75.0 + sl * 37.0), 152, 1), Color(0.6, 1.0, 1.0, 0.35))
+	if fposmod(t, 7.0) > 6.75:
+		c.draw_rect(Rect2(458, 88, 148, 4), Color(0.1, 0.2, 0.25, 0.6))
+	# the chandeliers' crystals catching the light
+	for cx in [102.0, 538.0]:
+		for i in 4:
+			if fposmod(t * 0.9 + _h(i + int(cx)), 1.0) < 0.15:
+				var px := floorf(cx - 10.0 + _h(i + 3 + int(cx)) * 20.0)
+				var py := floorf(42.0 + _h(i + 9 + int(cx)) * 18.0)
+				c.draw_rect(Rect2(px - 1, py, 3, 1), Color("fff8d8"))
+				c.draw_rect(Rect2(px, py - 1, 1, 3), Color("fff8d8"))
+	# stars twinkling outside
+	for i in 12:
+		var x := floorf(240.0 + _h(i + 500) * 390.0)
+		var y := floorf(70.0 + _h(i + 520) * 150.0)
+		if fposmod(t * 0.6 + _h(i + 540), 1.0) < 0.1 and not in_disc.call(x, y):
+			c.draw_rect(Rect2(x - 1, y, 3, 1), Color("d0d8f0"))
+			c.draw_rect(Rect2(x, y - 1, 1, 3), Color("d0d8f0"))
 
 
 func draw_front(c: CanvasItem, t: float) -> void:
