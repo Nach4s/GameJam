@@ -32,16 +32,23 @@ func _initialize() -> void:
 		_check(s.loop_mode == AudioStreamWAV.LOOP_FORWARD and s.loop_end > s.mix_rate, "bed %s loops (%d frames)" % [f, s.loop_end])
 	var m: AudioStream = A._music.stream
 	_check(A._music.playing and m.resource_path.ends_with(A.MUSIC) and m.get_length() > 60.0, "the music (%s) plays (%.1f s)" % [A.MUSIC, m.get_length()])
-	# the loop: seek near the end, and the other player must take over before this one runs out
-	var first: AudioStreamPlayer = A._music
-	first.seek(m.get_length() - A.MUSIC_XFADE - 0.3)
-	var took := false
-	for i in 120:
-		await process_frame
-		if A._music != first and A._music.playing:
-			took = true
+	# the loop: seek near the end; the song ends, a pause of MUSIC_GAP, then it comes back from the top
+	A._music.seek(m.get_length() - 0.3)
+	var ended := false
+	for i in 60:                                   # audio runs on its own clock: wait in real time, up to 3 s
+		await create_timer(0.05).timeout
+		if not A._music.playing:
+			ended = true
 			break
-	_check(took, "the music hands over to the next pass %.1f s before its end" % A.MUSIC_XFADE)
+	_check(ended and A._gap >= A.MUSIC_GAP.x and A._gap <= A.MUSIC_GAP.y, "the song ends into a pause of %.1f s (%.0f-%.0f s)" % [A._gap, A.MUSIC_GAP.x, A.MUSIC_GAP.y])
+	A._gap = 0.05
+	var back := false
+	for i in 40:
+		await create_timer(0.05).timeout
+		if A._music.playing:
+			back = true
+			break
+	_check(back and A._music.get_playback_position() < 1.0, "after the pause it comes back from the top")
 
 	# the hero: count his sound signals through a walk, a jump, a climb and a mantle
 	var H = load("res://scripts/hero.gd").new()

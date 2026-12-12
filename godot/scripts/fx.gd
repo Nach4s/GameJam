@@ -6,7 +6,8 @@ extends RefCounted
 ##   Fx.spawn(view, "collect-burst", view.m2p(sim.pos))
 ##
 ## Re-bake (from a pixelfx checkout): node tools/render.mjs <id> --sheet --no-actor --opts '{"palette":[...]}'
-## The palettes used are in EFFECTS below.
+## The palettes used are in EFFECTS below. The leo/* ones use the rain ramp #1a2034 #2a3450 #3e4c6c #5a6a8e #7486ac
+## #a4b4d0 #dce6f4 (the terminal: the cyan of collect-burst).
 
 const DIR := "res://art/fx/"
 ## name -> the anchor in the frame that goes on the given point (null: the effect's own pivot, its floor point)
@@ -15,6 +16,10 @@ const DIR := "res://art/fx/"
 const EFFECTS := {
 	"collect-burst": Vector2(56, 64),   # the flash's centre, so the burst sits on the paper at the goal
 	"poof": null,                       # on the floor point where the paper came down
+	# our own, drawn for Leo (42 px) with the pixelfx method; sources in art/fx_src/*.js, rendered from pixelfx/src/fx/leo/
+	"step-splash": null,                # under the planted foot (pivot: the floor point)
+	"terminal-pulse": null,             # on the wrist terminal's screen (pivot: the screen; the arcs go right)
+	"soft-landing": null,               # under his feet after a high drop (pivot: the floor point)
 }
 const Z := 40                           # over the level and the hero, under the near rain (50)
 

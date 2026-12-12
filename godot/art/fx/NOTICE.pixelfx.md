@@ -9,3 +9,9 @@ https://github.com/rehan-remade/hollow-crown, Copyright (c) 2026 rehan-remade, M
 
 **Patch Pixel.** The font in `gallery/fonts` is Patch's own and is not covered by this repository's MIT license. See
 `gallery/fonts/NOTICE.md`.
+
+## Our own effects (made with the pixelfx library and method)
+
+`step-splash`, `terminal-pulse` and `soft-landing` were written for this game (Leo is 42 px tall, the stock pixelfx
+character 24 px, so the stock ones did not fit him) and rendered with pixelfx's core and tools. Their sources are in
+`art/fx_src/*.js`; drop them into a pixelfx checkout as `src/fx/leo/` and run `node tools/render.mjs leo --sheet`.

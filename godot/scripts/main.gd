@@ -11,6 +11,9 @@ extends Node2D
 const UI := preload("res://scripts/ui_theme.gd")
 const Paper := preload("res://scripts/paper.gd")
 const Fx := preload("res://scripts/fx.gd")
+const Locations := preload("res://scripts/locations.gd")
+var _ground_fill := Color("2b2f3a")  # the location's ground for the window below the field; the desk's edge while a level draws the desk
+var _wet := true                     # the location's ground is wet: water under steps and landings
 const ParamBar := preload("res://scripts/param_bar.gd")
 const TRAY_UP := 620.0               # screen px: the parameter tray's top while it is up
 const TRAY_DOWN := 740.0             # and while it is down, off the bottom of the screen
@@ -19,6 +22,7 @@ const WorldView := preload("res://scripts/world_view.gd")
 const SimBase := preload("res://scripts/sims/sim_base.gd")
 const Hero := preload("res://scripts/hero.gd")
 
+const WRIST := Vector2(15, -24)          # px from his feet to the terminal's screen at the press (throw cell 2, facing right)
 const DEFAULT_BG := "floodplain"       # a level without "background" in its JSON gets this one (art/bg/<name>)
 const SAVE_PATH := "user://progress.json"   # players; a test run passes  -- --save=<path>  to keep it elsewhere
 const PLAY_SPEED := 1.0              # sim seconds per real second while a run plays
@@ -55,6 +59,10 @@ var _acc := 0.0
 var _ui := {}                       # named controls
 var _rows: Array = []               # [{ id, slider, value_label }]
 var save_path := SAVE_PATH
+var _layer: CanvasLayer             # the interface
+var bg_override := ""                # --bg=<location>: every level shows that location (to look at backdrops)
+var _fill_sky: ColorRect            # the window round the 16:9 frame (aspect "expand"): the sky above the walking line,
+var _fill_desk: ColorRect           # the desk below it, so a window of another shape shows no black bars
 
 
 func _ready() -> void:
@@ -69,6 +77,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--save="):
 			save_path = a.substr(7)
+		elif a.begins_with("--bg="):
+			bg_override = a.substr(5)          # try a location on every level:  -- --bg=freightyard
 	_load_progress()
 	# the field: a small art-px viewport shown x2 with nearest filtering, so the art stays on its grid
 	var box := SubViewportContainer.new()
@@ -87,10 +97,28 @@ func _ready() -> void:
 	view = WorldView.new()
 	vp.add_child(view)
 	hero = Hero.new()
+	hero.material = Locations.material(0.5)  # Leo takes the place's light at half strength: the vest and the terminal still read
 	view.add_child(hero)
 	hero.landed.connect(_on_landed)
+	# small pixel effects on his own moves (art/fx, drawn for Leo): water under each step, the terminal's signal
+	hero.stepped.connect(func() -> void: if _wet: Fx.spawn(view, "step-splash", view.m2p_exact(Vector2(hero.x_m, hero.y_m)) + Vector2(2 * hero.facing, 0)))
+	hero.pressed.connect(func() -> void: Fx.spawn(view, "terminal-pulse", view.m2p_exact(Vector2(hero.x_m, hero.y_m)) + WRIST))
 	Sfx.attach_hero(hero)
 	_build_ui()
+	var back := CanvasLayer.new()
+	back.layer = -1
+	add_child(back)
+	_fill_sky = ColorRect.new()
+	_fill_sky.color = Color("0f1320")         # the top of the field's sky
+	_fill_desk = ColorRect.new()
+	_fill_desk.color = Color("57361e")        # the desk's edge
+	for c in [_fill_sky, _fill_desk]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		back.add_child(c)
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+	if get_tree().current_scene == self:     # the game itself (not a test script): full screen, F11 for a window
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	if levels.is_empty():
 		_ui.title.text = UI.tx("No levels in res://levels")
 		return
@@ -130,8 +158,14 @@ func _open_level(i: int) -> void:
 func _preview() -> void:
 	sim = LevelData.make_sim(levels[index])
 	sim.setup(levels[index], params)
-	view.set_background(String(levels[index].get("background", DEFAULT_BG)))
-	Sfx.set_scene(String(levels[index].get("background", DEFAULT_BG)))
+	var loc := bg_override if bg_override != "" else String(levels[index].get("background", DEFAULT_BG))
+	view.set_background(loc)
+	Locations.apply(hero.material, view.location)
+	Sfx.set_scene(loc)
+	var row: Dictionary = Locations.row(view.location)
+	_fill_sky.color = Color(row["sky"])
+	_ground_fill = Color(row["ground"])
+	_wet = bool(row["wet"])
 	view.show_sim(sim, false)
 	hero.visible = sim.has_method("feet")
 	view.hide_body = hero.visible          # the body is still in his hand
@@ -149,32 +183,11 @@ func _snap_ledge() -> void:
 
 
 ## teleport: a jump in place (a level opens, a throw starts), not a step of the tick: no in-between frames
-## a landing from high up: a small puff of dust at his feet (no screen shake: it made him feel a ton)
+## a landing from high up: water and mist slap out from his feet (no screen shake: it made him feel a ton)
 func _on_landed(impact: float) -> void:
-	if impact <= Hero.HARD_LANDING:
+	if impact <= Hero.HARD_LANDING or not _wet:
 		return
-	var k := clampf((impact - Hero.HARD_LANDING) / 3.0, 0.0, 1.0)
-	var dust := CPUParticles2D.new()
-	dust.position = view.m2p_exact(Vector2(hero.x_m, hero.y_m)) + Vector2(0, -1)
-	dust.z_index = 40
-	dust.one_shot = true
-	dust.explosiveness = 1.0
-	dust.amount = 3 + int(round(k * 2.0))
-	dust.lifetime = 0.35
-	dust.direction = Vector2(0, -1)
-	dust.spread = 80.0
-	dust.initial_velocity_min = 10.0
-	dust.initial_velocity_max = 20.0
-	dust.gravity = Vector2(0, 90)
-	dust.scale_amount_min = 1.0
-	dust.scale_amount_max = 2.0
-	dust.color = Color("8a93a8")
-	dust.color_ramp = Gradient.new()
-	dust.color_ramp.set_color(0, Color(0.54, 0.58, 0.66, 0.9))
-	dust.color_ramp.set_color(1, Color(0.54, 0.58, 0.66, 0.0))
-	dust.finished.connect(dust.queue_free)
-	view.add_child(dust)
-	dust.emitting = true
+	Fx.spawn(view, "soft-landing", view.m2p_exact(Vector2(hero.x_m, hero.y_m)))
 
 
 func _place_hero(teleport := false) -> void:
@@ -235,6 +248,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_fill_desk.color = WorldView.DESK_EDGE if view.desk_drawn else _ground_fill
 	_tray_tick(delta)
 	if state != State.RUNNING:
 		return
@@ -375,9 +389,27 @@ func _set_state(s: State) -> void:
 
 # ---------------------------------------------------------------- input
 
+## the 1280x720 frame in the middle of whatever the window shows; the margins filled as sky and desk
+func _fit() -> void:
+	var vs := get_viewport().get_visible_rect().size
+	var m := ((vs - Vector2(1280, 720)) * 0.5).floor()
+	position = m
+	_layer.offset = m
+	var split := m.y + 616.0                 # the walking line on screen
+	_fill_sky.position = Vector2.ZERO
+	_fill_sky.size = Vector2(vs.x, split)
+	_fill_desk.position = Vector2(0, split)
+	_fill_desk.size = Vector2(vs.x, vs.y - split)
+
+
 func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or key.echo:
+		return
+	if key.pressed and (key.keycode == KEY_F11 or (key.alt_pressed and key.keycode in [KEY_ENTER, KEY_KP_ENTER])):
+		var full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		get_viewport().set_input_as_handled()
 		return
 	var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode   # by place on the keyboard: E, R, N, WASD work in any layout (Russian, Kazakh)
 	if code in MOVE_KEYS:
@@ -412,11 +444,13 @@ func _input(event: InputEvent) -> void:
 func _build_ui() -> void:
 	RenderingServer.set_default_clear_color(UI.COVER)
 	var layer := CanvasLayer.new()
+	_layer = layer
 	add_child(layer)
 	var root := Control.new()
 	root.theme = UI.make()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.size = Vector2(1280, 720)
+	root.clip_contents = true            # the tray slides off the frame's bottom edge: off-frame stays hidden in a taller window
 	layer.add_child(root)
 
 	# top left: the page's heading, a paper card over the sky of the field

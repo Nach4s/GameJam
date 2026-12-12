@@ -2,7 +2,7 @@
 // The floodplain's own detail over the plan's masses, and its life. Every place is px of the 640×360 frame.
 //   detailStage(B, W, H)  a bake stage: the billboard's face (the corporation's vector and FOLLOW THE VECTOR), its
 //                         legs, two power pylons with their sagging lines (they run on toward the tether), a valve
-//                         on the standpipe, a broken chain-link fence at the right edge
+//                         a broken chain-link fence at the right edge
 //   LIVE                  the life drawn per frame, every term a pure function of t mod T: the red lamp's blink, the
 //                         valley's windows going out one by one, pulses climbing the tether, the billboard's glitch
 import { rampFrom } from './engine/pixelcore.js';
@@ -103,15 +103,9 @@ export function detailStage(B, W, H) {
       mid.line(447, 156, 516, 190, STEEL[1], 1); mid.line(516, 156, 447, 190, STEEL[1], 1);
       mid.hline(447, 516, 156, STEEL[2]);
 
-      // FORE: a valve wheel on the standpipe and a pipe stub; a torn chain-link fence at the right edge
+      // FORE: a torn chain-link fence at the right edge (the standpipe at the left, and its valve wheel, are gone)
       const zf = zOf('fore');
       fore.brush({ z: zf, occ: 0, emis: 0, nx: 0, ny: 0 });
-      for (let a = 0; a < 24; a++) {                   // the wheel: a ring with four spokes
-        const t = (a / 24) * Math.PI * 2;
-        fore.rect(Math.round(22 + Math.cos(t) * 7), Math.round(206 + Math.sin(t) * 7), 2, 2, STEEL[1]);
-      }
-      fore.line(15, 206, 29, 206, STEEL[1], 1); fore.line(22, 199, 22, 213, STEEL[1], 1);
-      fore.rect(14, 118, 22, 7, STEEL[1]); fore.rect(34, 116, 4, 11, STEEL[1]);
       for (let x = 586; x < 620; x += 5) {             // fence mesh: diagonals both ways, its top edge torn
         const top = 238 + ((x * 7) % 11);
         fore.line(x, top, x + 14, 308, STEEL[0], 1);

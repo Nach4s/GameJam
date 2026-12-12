@@ -998,25 +998,6 @@
    "gloss": 0.6
   },
   {
-   "id": "pipe",
-   "plane": "fore",
-   "box": [
-    0,
-    0.05,
-    0.03,
-    0.8055555555555555
-   ],
-   "tone": "#2a2224",
-   "form": {
-    "kind": "round",
-    "of": "cylinder"
-   },
-   "pattern": {
-    "kind": "streaks",
-    "cell": 0.02
-   }
-  },
-  {
    "id": "post",
    "plane": "fore",
    "box": [

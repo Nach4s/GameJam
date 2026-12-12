@@ -50,8 +50,7 @@ const shapes = [
   // PLAY: the ground, flat, its top on the walking line
   { id: 'ground', plane: 'play', box: [0, GY, 1, 1 - GY], tone: '#3b3f4c', form: 'flat', pattern: { kind: 'courses', cell: 0.025 }, cast: 'slab' },
   { id: 'wetline', plane: 'play', box: [0, GY, 1, 0.008], tone: '#56607a', form: 'flat', pattern: 'none', reflect: 0.5, gloss: 0.6 },
-  // FORE: a rusted standpipe at the left edge, a fence post and a torn sign at the right, outside the play box
-  { id: 'pipe', plane: 'fore', box: [0, 0.05, 0.03, GY - 0.05], tone: '#2a2224', form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'streaks', cell: 0.02 } },
+  // FORE: (no standpipe at the left edge: it read as a black frame round the picture) a fence post and a torn sign at the right, outside the play box
   { id: 'post', plane: 'fore', box: [0.968, 0.34, 0.018, GY - 0.34], tone: '#262428', form: { kind: 'round', of: 'cylinder' }, pattern: 'none' },
   { id: 'sign', plane: 'fore', box: [0.905, 0.4, 0.07, 0.075], tone: '#8a6a2c', form: 'flat', pattern: { kind: 'marks', cell: 0.015 }, edge: { kind: 'chip', amp: 0.01, cell: 0.02 }, moves: { op: 'warp', amp: 0.006, period: 2 } },
 ];

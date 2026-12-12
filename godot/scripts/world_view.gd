@@ -10,6 +10,8 @@ const PPM := 32                       # art px per metre: a 12 x 7 m world is 38
 const GROUND_PX := 52                 # art px below the world's y = 0 (the ground and what is under it)
 
 const COL_BG := Color("161a24")
+const DESK_EDGE := Color("57361e")      # the desk's front edge: the window below the field takes it while the desk is drawn
+var desk_drawn := false               # the last frame drew the desk (main.gd fills the window below with its edge)
 const COL_GRID := Color(1, 1, 1, 0.06)
 const COL_GRID_TEXT := Color(1, 1, 1, 0.3)
 const COL_GHOST := Color(1, 1, 1, 0.22)
@@ -34,6 +36,9 @@ const Ambience := preload("res://scripts/ambience.gd")
 var _amb = null                       # the background's fast life (rain, movers), drawn every frame
 var _amb_t := 0.0
 var _front: Node2D                    # over the level and the hero: the near rain
+var _back: Node2D                     # behind the level: the backdrop and its slow life. Not graded: it is lit already
+const Locations := preload("res://scripts/locations.gd")
+var location := ""                    # the row of scripts/locations.gd in use (set by set_background)
 
 var _scale := float(PPM)              # art px per metre
 var _origin := Vector2.ZERO           # art px of the world point (0, 0)
@@ -81,6 +86,8 @@ func set_background(bg_name: String) -> void:
 	if bg_name == _loop_name:
 		return
 	_loop_name = bg_name
+	location = bg_name if Locations.ROWS.has(bg_name) else Locations.DEFAULT
+	Locations.apply(material, location)
 	_loop.clear()
 	_loop_i = -1
 	backdrop = null
@@ -96,9 +103,17 @@ func set_background(bg_name: String) -> void:
 		_loop_i = 0
 	_amb = Ambience.new(bg_name) if _loop.size() > 0 else null
 	queue_redraw()
+	_back.queue_redraw()
 
 
 func _ready() -> void:
+	# the atmosphere: this node's own drawing (the level, by every sim) goes through the location's grade
+	material = Locations.material(1.0)
+	_back = Node2D.new()
+	_back.name = "Backdrop"
+	_back.show_behind_parent = true
+	_back.draw.connect(_draw_back)
+	add_child(_back)
 	_front = Node2D.new()
 	_front.name = "FrontFx"
 	_front.z_index = 50
@@ -110,6 +125,7 @@ func _process(delta: float) -> void:
 	if _amb != null:
 		_amb_t = fmod(_amb_t + delta, 3600.0)
 		queue_redraw()
+		_back.queue_redraw()
 		_front.queue_redraw()
 	if _loop.size() < 2:
 		return
@@ -118,7 +134,7 @@ func _process(delta: float) -> void:
 	if i != _loop_i:
 		_loop_i = i
 		backdrop = _loop[i]
-		queue_redraw()
+		_back.queue_redraw()
 
 
 func show_sim(s, is_running: bool) -> void:
@@ -128,13 +144,17 @@ func show_sim(s, is_running: bool) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
+func _draw_back() -> void:
 	if backdrop != null:
-		draw_texture(backdrop, area.position)
+		_back.draw_texture(backdrop, area.position)
 		if _amb != null:
-			_amb.draw_back(self, _amb_t)
+			_amb.draw_back(_back, _amb_t)
 	else:
-		draw_rect(area, COL_BG)
+		_back.draw_rect(area, COL_BG)
+
+
+func _draw() -> void:
+	desk_drawn = false
 	if sim == null:
 		return
 	if backdrop == null:
@@ -164,6 +184,7 @@ func tex(name: String) -> Texture2D:
 
 ## the desk across the whole field; its top board is the ground line (y = 0)
 func draw_desk() -> void:
+	desk_drawn = true
 	var gy: float = m2p(Vector2.ZERO).y
 	var desk := tex("deskw")
 	if desk == null:

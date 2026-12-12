@@ -1,0 +1,457 @@
+{
+ "frames": [
+  {
+   "filename": "terminal-pulse 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 1",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 2",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 3",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 4",
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 5",
+   "frame": {
+    "x": 56,
+    "y": 40,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 6",
+   "frame": {
+    "x": 112,
+    "y": 40,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 7",
+   "frame": {
+    "x": 168,
+    "y": 40,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 8",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 9",
+   "frame": {
+    "x": 56,
+    "y": 80,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 10",
+   "frame": {
+    "x": 112,
+    "y": 80,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 11",
+   "frame": {
+    "x": 168,
+    "y": 80,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 12",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 13",
+   "frame": {
+    "x": 56,
+    "y": 120,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 14",
+   "frame": {
+    "x": 112,
+    "y": 120,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 15",
+   "frame": {
+    "x": 168,
+    "y": 120,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 16",
+   "frame": {
+    "x": 0,
+    "y": 160,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 17",
+   "frame": {
+    "x": 56,
+    "y": 160,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  },
+  {
+   "filename": "terminal-pulse 18",
+   "frame": {
+    "x": 112,
+    "y": 160,
+    "w": 56,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 40
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "terminal-pulse.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 224,
+   "h": 200
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "terminal-pulse",
+    "from": 0,
+    "to": 18,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "leo/terminal-pulse",
+   "name": "Terminal pulse",
+   "fps": 30,
+   "loop": false,
+   "frames": 19,
+   "frameSize": [
+    56,
+    40
+   ],
+   "pivot": [
+    14,
+    20
+   ],
+   "columns": 4
+  }
+ }
+}

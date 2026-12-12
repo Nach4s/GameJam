@@ -254,7 +254,7 @@ function music() {
 
 // ---------------------------------------------------------------- write
 
-save('amb', 'rain', rain(), { lufsTarget: -24 });
+save('amb', 'rain', rain(), { lufsTarget: -28 });   // 4 dB under the first mix: a bed under the music
 save('amb', 'hum', hum(), { lufsTarget: -32 });
 save('amb', 'drone', drone(), { lufsTarget: -30 });
 for (let k = 1; k <= 5; k++) sfx('step_' + k, step(10 + k * 7), -6);

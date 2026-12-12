@@ -100,11 +100,6 @@
    5660794,
    7700377,
    9871545,
-   919818,
-   1840407,
-   2761252,
-   3682354,
-   4669249,
    723469,
    1578778,
    2499624,
@@ -242,27 +237,20 @@
     9871545
    ],
    "r18": [
-    919818,
-    1840407,
-    2761252,
-    3682354,
-    4669249
-   ],
-   "r19": [
     723469,
     1578778,
     2499624,
     3420726,
     4407621
    ],
-   "r20": [
+   "r19": [
     4336128,
     6637834,
     9071148,
     11374166,
     13743232
    ],
-   "r21": [
+   "r20": [
     4272128,
     6574369,
     9073728,
@@ -1505,33 +1493,6 @@
    "tone": 5660794
   },
   {
-   "id": "pipe",
-   "plane": "fore",
-   "role": "mass",
-   "shape": {
-    "box": [
-     0,
-     0.05,
-     0.03,
-     0.8055555555555555
-    ]
-   },
-   "form": {
-    "kind": "round",
-    "of": "cylinder"
-   },
-   "material": {
-    "ramp": "r18",
-    "body": 2,
-    "pattern": {
-     "cell": 0.02,
-     "kind": "streaks"
-    },
-    "cast": "form"
-   },
-   "tone": 2761252
-  },
-  {
    "id": "post",
    "plane": "fore",
    "role": "mass",
@@ -1548,7 +1509,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r19",
+    "ramp": "r18",
     "body": 2,
     "cast": "form"
    },
@@ -1575,7 +1536,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r20",
+    "ramp": "r19",
     "body": 2,
     "pattern": {
      "cell": 0.015,
@@ -1601,7 +1562,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1625,7 +1586,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1649,7 +1610,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1673,7 +1634,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1697,7 +1658,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1721,7 +1682,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1745,7 +1706,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1769,7 +1730,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1793,7 +1754,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1817,7 +1778,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1841,7 +1802,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1865,7 +1826,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1889,7 +1850,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1913,7 +1874,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1937,7 +1898,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1961,7 +1922,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1985,7 +1946,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -2009,7 +1970,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -2033,7 +1994,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -2057,7 +2018,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -2081,7 +2042,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -2105,7 +2066,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -2129,7 +2090,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -2153,7 +2114,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -2177,7 +2138,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -2201,7 +2162,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r21",
+    "ramp": "r20",
     "body": 2,
     "emis": 100,
     "cast": "none"

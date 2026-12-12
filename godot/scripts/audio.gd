@@ -38,14 +38,15 @@ const MUSIC := "dark_ambient_synthwave.mp3"
 const MUSIC_FALLBACK := "overtime.wav"
 const MUSIC_DB := -2.0
 const MUSIC_TRIM := -3.7               # the MP3 measures -14.3 LUFS (decoded through Godot, BS.1770): this brings it to -18
-const MUSIC_XFADE := 1.5               # s: the track ends on a fade and opens on a hit, so the next pass starts this
-                                       # long before the end, over the tail (two players take turns)
+const MUSIC_GAP := Vector2(10.0, 20.0) # s of rain only between two passes of the song (a random length each time):
+                                       # the quiet keeps one 2-minute track from wearing thin over a long level
+const MUSIC_IN := 2.5                  # s: the fade-in when it comes back (the track opens on a hit)
 const TICK_GAP := 0.05                 # s: a dragged slider ticks at most this often
 
 var _cues := {}                        # cue -> AudioStreamPlayer (its stream an AudioStreamRandomizer)
 var _beds := {}                        # file -> AudioStreamPlayer
-var _music: AudioStreamPlayer          # the pass playing now
-var _music_next: AudioStreamPlayer     # the other one, for the cross-fade
+var _music: AudioStreamPlayer
+var _gap := 0.0                        # s of the pause left before the song comes back; 0 = not pausing
 var _scene := ""
 var _last_tick := -1.0
 var _t := 0.0
@@ -81,17 +82,13 @@ func _ready() -> void:
 		m = "res://audio/music/" + MUSIC_FALLBACK
 		trim = 0.0
 	var song: AudioStream = load(m)
-	for k in 2:
-		var p := AudioStreamPlayer.new()
-		p.stream = song                        # not looped: the cross-fade in _process makes the loop
-		p.bus = "Music"
-		p.volume_db = -60.0
-		p.set_meta("db", MUSIC_DB + trim)
-		add_child(p)
-		if k == 0:
-			_music = p
-		else:
-			_music_next = p
+	_music = AudioStreamPlayer.new()
+	_music.stream = song                     # not looped: it ends, a pause of rain, then it comes back (_process)
+	_music.bus = "Music"
+	_music.volume_db = -60.0
+	_music.set_meta("db", MUSIC_DB + trim)
+	add_child(_music)
+	_music.finished.connect(func() -> void: _gap = randf_range(MUSIC_GAP.x, MUSIC_GAP.y))
 
 
 ## a WAV loops in Godot only with its loop set: the whole file, start to end (the files are baked seamless)
@@ -129,7 +126,7 @@ func set_scene(bg: String) -> void:
 		tw.tween_property(old, "volume_db", -60.0, 1.5)
 		tw.tween_callback(old.queue_free)
 	_beds.clear()
-	for bed in SCENES.get(bg, []):
+	for bed in preload("res://scripts/locations.gd").row(bg).get("beds", SCENES.get(bg, [])):
 		var p := AudioStreamPlayer.new()
 		p.stream = _looped(load("res://audio/amb/%s.wav" % bed[0]))
 		p.bus = "Ambience"
@@ -140,7 +137,7 @@ func set_scene(bg: String) -> void:
 		tw.tween_property(p, "volume_db", float(bed[1]), 1.5)
 		tw.tween_callback(p.set_meta.bind("live", true))     # faded in: _process may move it now
 		_beds[bed[0]] = p
-	if not _music.playing:
+	if not _music.playing and _gap <= 0.0:
 		_music.play()
 		create_tween().tween_property(_music, "volume_db", float(_music.get_meta("db")), 3.0)
 
@@ -174,16 +171,14 @@ func _on_landed(impact: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	# the music loop: MUSIC_XFADE before the end the other player starts the track over the fading tail
-	if _music.playing and _music.get_playback_position() >= _music.stream.get_length() - MUSIC_XFADE:
-		var old := _music
-		_music = _music_next
-		_music_next = old
-		_music.volume_db = float(_music.get_meta("db"))
-		_music.play()
-		var tw := create_tween()
-		tw.tween_property(old, "volume_db", -60.0, MUSIC_XFADE)
-		tw.tween_callback(old.stop)
+	# the pause between passes: when it runs out the song comes back from the top, faded in
+	if _gap > 0.0:
+		_gap -= delta
+		if _gap <= 0.0:
+			_gap = 0.0
+			_music.volume_db = -40.0
+			_music.play()
+			create_tween().tween_property(_music, "volume_db", float(_music.get_meta("db")), MUSIC_IN)
 	var d: AudioStreamPlayer = _beds.get("drone")
 	if d != null and d.has_meta("live"):
 		# the drone's 8 s loop over the floodplain (ambience.gd): nearer on the front half of it
