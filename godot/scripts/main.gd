@@ -87,6 +87,7 @@ func _ready() -> void:
 	vp.add_child(view)
 	hero = Hero.new()
 	view.add_child(hero)
+	hero.landed.connect(_on_landed)
 	_build_ui()
 	if levels.is_empty():
 		_ui.title.text = UI.tx("No levels in res://levels")
@@ -112,6 +113,7 @@ func _open_level(i: int) -> void:
 	_ui.result.text = ""
 	_ui.level.text = UI.tx("Page %d of %d" % [index + 1, levels.size()])
 	_fill_rows(lv)
+	hero.mu = float(lv.get("shoe_mu", Hero.SHOE_MU))   # the floor's grip for this page: ice 0.1, rubber 1.0
 	_set_state(State.EDIT)
 	_preview()
 	if hero.visible:
@@ -120,7 +122,7 @@ func _open_level(i: int) -> void:
 		if sim.feet().y > 0.0:
 			to = sim.ledge_end() - SimBase.STACK_W - hero.HALF_W - 0.05
 		hero.walk_to(to, view.left_m() - 0.6)
-		_place_hero()
+		_place_hero(true)
 
 
 func _preview() -> void:
@@ -134,7 +136,7 @@ func _preview() -> void:
 		hero.target_m = sim.feet().x
 		if is_nan(shown_h):
 			_snap_ledge()
-		_place_hero()
+		_place_hero(true)
 
 
 func _snap_ledge() -> void:
@@ -143,8 +145,39 @@ func _snap_ledge() -> void:
 	_update_solids()
 
 
-func _place_hero() -> void:
-	hero.position = view.m2p(Vector2(hero.x_m, hero.y_m))
+## teleport: a jump in place (a level opens, a throw starts), not a step of the tick: no in-between frames
+## a landing from high up: a small puff of dust at his feet (no screen shake: it made him feel a ton)
+func _on_landed(impact: float) -> void:
+	if impact <= Hero.HARD_LANDING:
+		return
+	var k := clampf((impact - Hero.HARD_LANDING) / 3.0, 0.0, 1.0)
+	var dust := CPUParticles2D.new()
+	dust.position = view.m2p_exact(Vector2(hero.x_m, hero.y_m)) + Vector2(0, -1)
+	dust.z_index = 40
+	dust.one_shot = true
+	dust.explosiveness = 1.0
+	dust.amount = 3 + int(round(k * 2.0))
+	dust.lifetime = 0.35
+	dust.direction = Vector2(0, -1)
+	dust.spread = 80.0
+	dust.initial_velocity_min = 10.0
+	dust.initial_velocity_max = 20.0
+	dust.gravity = Vector2(0, 90)
+	dust.scale_amount_min = 1.0
+	dust.scale_amount_max = 2.0
+	dust.color = Color("8a93a8")
+	dust.color_ramp = Gradient.new()
+	dust.color_ramp.set_color(0, Color(0.54, 0.58, 0.66, 0.9))
+	dust.color_ramp.set_color(1, Color(0.54, 0.58, 0.66, 0.0))
+	dust.finished.connect(dust.queue_free)
+	view.add_child(dust)
+	dust.emitting = true
+
+
+func _place_hero(teleport := false) -> void:
+	hero.position = view.m2p_exact(Vector2(hero.x_m, hero.y_m))
+	if teleport:
+		hero.reset_physics_interpolation()
 
 
 func _update_solids() -> void:
@@ -188,7 +221,7 @@ func _launch() -> void:
 		hero.y_m = sim.feet().y
 		hero.throw()
 		view.hide_body = true
-		_place_hero()
+		_place_hero(true)
 
 
 func _physics_process(delta: float) -> void:

@@ -123,7 +123,7 @@ export function detailStage(B, W, H) {
 }
 
 /** per-frame life; all from t (s) and the loop T @param {any} plan */
-export function createLive(plan, W, H, T) {
+export function createLive(plan, W, H, T, fast = true) {
   const wins = plan.shapes.filter((/** @type {any} */ s) => /^win\d/.test(s.id)).map((/** @type {any} */ s) => {
     const b = s.shape.box; return [Math.round(b[0] * W), Math.round(b[1] * H), Math.max(2, Math.round(b[2] * W)), Math.max(1, Math.round(b[3] * H))];
   });
@@ -141,17 +141,17 @@ export function createLive(plan, W, H, T) {
       if (!this.redOn(t)) fx.rect(77, 248, 8, 6, RED[0], 1);
       // windows: every third one goes out for a quarter of the loop, each at its own moment
       wins.forEach((w, i) => { if (i % 3 === 0 && frac(t / T + i * 0.137) < 0.25) fx.rect(w[0], w[1], w[2], w[3], OFF[1], 1); });
-      // pulses climbing the tether to the ring: two per loop
-      for (let k = 0; k < 2; k++) {
+      // the fast movers (pulses, scan bar, drone) are drawn by the game at 60 fps when fast is off
+      if (fast) for (let k = 0; k < 2; k++) {
         const p = frac(t / T * 2 + k * 0.5), y = Math.round(216 - p * 154);
         fx.rect(566, y, 2, 3, CYAN[4], 1); fx.rect(566, y + 3, 2, 2, CYAN[3], 1);
       }
       // a scan bar sweeping down the billboard's face, once per loop
-      fx.rect(411, 108 + Math.floor(frac(t / T) * 40), 139, 1, CYAN[2], 1);
+      if (fast) fx.rect(411, 108 + Math.floor(frac(t / T) * 40), 139, 1, CYAN[2], 1);
       // the corporate drone: a slow loop over the floodplain, its belly lamp blinking, a cold light under it
       const d = this.drone(t);
-      fx.rect(d[0] - 5, d[1], 11, 3, RAIN[0], 1); fx.rect(d[0] - 4, d[1], 9, 1, RAIN[2], 1); fx.rect(d[0] - 8, d[1] - 1, 4, 1, RAIN[1], 1); fx.rect(d[0] + 5, d[1] - 1, 4, 1, RAIN[1], 1);
-      fx.rect(d[0] - 1, d[1] + 3, 3, 1, frac(t / T * 4) < 0.5 ? CYAN[4] : CYAN[1], 1);
+      if (fast) fx.rect(d[0] - 5, d[1], 11, 3, RAIN[0], 1); fx.rect(d[0] - 4, d[1], 9, 1, RAIN[2], 1); fx.rect(d[0] - 8, d[1] - 1, 4, 1, RAIN[1], 1); fx.rect(d[0] + 5, d[1] - 1, 4, 1, RAIN[1], 1);
+      if (fast) fx.rect(d[0] - 1, d[1] + 3, 3, 1, frac(t / T * 4) < 0.5 ? CYAN[4] : CYAN[1], 1);
       // the billboard glitch: two dark bands across its face
       if (this.glitch(t)) { fx.rect(410, 116, 141, 4, CYAN[0], 1); fx.rect(410, 132, 141, 3, CYAN[0], 1); }
     },

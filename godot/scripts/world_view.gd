@@ -30,6 +30,10 @@ var _loop: Array[Texture2D] = []
 var _loop_t := 0.0
 var _loop_i := -1
 var _loop_name := ""
+const Ambience := preload("res://scripts/ambience.gd")
+var _amb = null                       # the background's fast life (rain, movers), drawn every frame
+var _amb_t := 0.0
+var _front: Node2D                    # over the level and the hero: the near rain
 
 var _scale := float(PPM)              # art px per metre
 var _origin := Vector2.ZERO           # art px of the world point (0, 0)
@@ -38,6 +42,12 @@ var _origin := Vector2.ZERO           # art px of the world point (0, 0)
 ## metres (y up) -> art px, snapped to whole pixels
 func m2p(m: Vector2) -> Vector2:
 	return (_origin + Vector2(m.x, -m.y) * _scale).round()
+
+
+## metres (y up) -> art px, NOT snapped: for a node moved on the physics tick, so the interpolation runs on the
+## true place and the viewport snaps it to a pixel afterwards (snapped first, a 0.87 px step comes out 1, 1, 0)
+func m2p_exact(m: Vector2) -> Vector2:
+	return _origin + Vector2(m.x, -m.y) * _scale
 
 
 ## the field's left and right edges in metres
@@ -84,10 +94,23 @@ func set_background(bg_name: String) -> void:
 	if _loop.size() > 0:
 		backdrop = _loop[0]
 		_loop_i = 0
+	_amb = Ambience.new(bg_name) if _loop.size() > 0 else null
 	queue_redraw()
 
 
+func _ready() -> void:
+	_front = Node2D.new()
+	_front.name = "FrontFx"
+	_front.z_index = 50
+	_front.draw.connect(func(): if _amb != null: _amb.draw_front(_front, _amb_t))
+	add_child(_front)
+
+
 func _process(delta: float) -> void:
+	if _amb != null:
+		_amb_t = fmod(_amb_t + delta, 3600.0)
+		queue_redraw()
+		_front.queue_redraw()
 	if _loop.size() < 2:
 		return
 	_loop_t = fmod(_loop_t + delta, _loop.size() / BACKDROP_FPS)
@@ -108,6 +131,8 @@ func show_sim(s, is_running: bool) -> void:
 func _draw() -> void:
 	if backdrop != null:
 		draw_texture(backdrop, area.position)
+		if _amb != null:
+			_amb.draw_back(self, _amb_t)
 	else:
 		draw_rect(area, COL_BG)
 	if sim == null:

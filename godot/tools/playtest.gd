@@ -118,12 +118,12 @@ func _run() -> void:
 	var up_climb := false
 	for i in 600:
 		await _bot_step(1)
-		up_climb = up_climb or main.hero.mode == "climb"
+		up_climb = up_climb or main.hero.mode == "climb" or main.hero.mode == "mantle"   # a low stack is mantled, a tall one climbed
 		if main.hero.on == "stack" and main.hero.mode == "ground":
 			break
 	_bot_release()
 	await _frames(30)
-	_check(up_climb and main.hero.on == "stack", "the player climbs the stack (mode %s, on '%s')" % [main.hero.mode, main.hero.on])
+	_check(up_climb and main.hero.on == "stack", "the player climbs or mantles onto the stack (mode %s, on '%s')" % [main.hero.mode, main.hero.on])
 	_check(main._ui.tray.position.y == main.TRAY_UP, "the parameter tray is up at the throw spot")
 	await _shot("01_start")
 
@@ -244,9 +244,12 @@ func _run() -> void:
 			shot_at.erase(h.mode)
 		top = maxf(top, h.y_m)
 		max_x = maxf(max_x, h.x_m)
-		if h.x_m > wx + 0.02 and h.x_m < wx + float(w.thick) - 0.02 and h.y_m < main.OPEN_WALL_H - 0.05:
+		# over the edge (mantle, the last MANTLE_OVER of the rise) his feet anchor crosses the edge while the front foot
+		# already stands on the top: that much is allowed, no more
+		var slack: float = h.MANTLE_OVER if h.mode == "mantle" else 0.05
+		if h.x_m > wx + 0.02 and h.x_m < wx + float(w.thick) - 0.02 and h.y_m < main.OPEN_WALL_H - slack:
 			through = "ruler at x %.2f y %.2f" % [h.x_m, h.y_m]
-		if h.x_m > float(b.x0) and h.x_m < float(b.x1) and h.y_m < float(b.h) - 0.05:
+		if h.x_m > float(b.x0) and h.x_m < float(b.x1) and h.y_m < float(b.h) - slack:
 			through = "cup at x %.2f y %.2f" % [h.x_m, h.y_m]
 		await _bot_step(1)
 	_bot_release()

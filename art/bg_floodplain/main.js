@@ -15,6 +15,8 @@ import { createApp, setFrame, withUrlEnv, STEP, bakeScene, blockoutScene, buildP
   shapeOf, formOf, materialOf, paintSurface, rampFrom, createParticles, createWeather, cycle, wave } from './engine/pixelcore.js';
 import { DETAIL_COLORS, detailStage, createLive, RAIN } from './detail.js';
 const RAIN_ON = new URLSearchParams(globalThis.location?.search ?? '').get('rain') !== '0';
+// ?fast=0: no rain, drone, tether pulses or scan bar: the game draws those at 60 fps over the 12 fps loop
+const FAST_ON = new URLSearchParams(globalThis.location?.search ?? '').get('fast') !== '0';
 
 const T = 4;  // THE LOOP, seconds (48 frames at 12 fps for Godot)
 const [W, H] = plan.size, S = setFrame(W, H);
@@ -53,7 +55,7 @@ function createMovers(baked, events) {
   const ps = createParticles({ capacity: 512, seed: 5 });
   const life = createLife({ wind, particles: ps, events, view: [W, H], seed: B.seed, loop: T, layers: B.stack });
   // rain at two depths, dim and sparse: the play band must stay readable; no splashes (they would break the seam)
-  if (RAIN_ON) life.add(createWeather(ps, { kind: 'rain', density: 0.6, splash: false, colors: [RAIN[1], RAIN[2]],
+  if (RAIN_ON && FAST_ON) life.add(createWeather(ps, { kind: 'rain', density: 0.6, splash: false, colors: [RAIN[1], RAIN[2]],
     sheets: [{ parallax: 1, share: 0.45 }, { parallax: 0.6, share: 0.55 }] }));
   const air = life.add(createField('wind', { amp: S.len(3) }));
   /** @type {any[]} */ const turns = [], todo = [];
@@ -71,7 +73,7 @@ function createMovers(baked, events) {
 }
 
 /** @type {ReturnType<typeof createMovers>} */ let M;
-const LIVE = createLive(plan, W, H, T);
+const LIVE = createLive(plan, W, H, T, FAST_ON);
 /** @param {any} app */
 const scene = (app) => {
   let tick = 0;

@@ -1,7 +1,7 @@
 // @ts-check
 // Leo's game frames: one side-view 18-year-old (40 px) in a grid of 64 px cells, every cell its own rig and its own
 // pose, so ONE shot holds every frame: row 0 idle (4), row 1 walk (8), row 2 press (6, the clip is still called
-// 'throw': hero.gd plays it on E), row 3 jump (6), row 4 climb (6), row 5 mantle (2). Facing right.
+// 'throw': hero.gd plays it on E), row 3 jump (6), row 4 climb (6), row 5 mantle (6). Facing right.
 // The cell grid, the feet anchor and the clip order are the game's contract (hero.gd): never change them here.
 //   default      sky only (depth 0 round the figure): shoot --view final,depth and key the sky out for Godot
 //   ?paper=1     the same frames on paper with cell floors, for looking at
@@ -105,7 +105,7 @@ const makeRig = () => createBiped({ H: FIG_H, head: 0.32, build: 0.95, hem: 0.37
 const NaN4 = [NaN, NaN, NaN, NaN];
 const CLIPS = [
   { name: 'idle', frames: 4 }, { name: 'walk', frames: 8 }, { name: 'throw', frames: 6 },
-  { name: 'jump', frames: 6 }, { name: 'climb', frames: 6 }, { name: 'mantle', frames: 2 },
+  { name: 'jump', frames: 6 }, { name: 'climb', frames: 6 }, { name: 'mantle', frames: 6 },
 ];
 // press keys (row 'throw'; hero.gd fires the experiment on frame 2): near hand [u, v] as shares of H, bow, crouch px, lean
 const PRESS = [
@@ -118,6 +118,20 @@ const PRESS = [
 ];
 
 const CLIMB_FACE = 9;                                        // px: the wall face in front of the feet anchor while climbing
+// the mantle's frames against the ledge, the contract with hero.gd (MANTLE_D, MANTLE_OVER): d = the ledge's top above
+// his feet (m), q = how far over it he has come (0: feet CLIMB_FACE before the face, 1: 0.3 m past the edge)
+const MANTLE_AT = [[0.8, 0], [0.55, 0], [0.3, 0], [0.1, 0.67], [0, 1], [0, 1]];
+const PXM = 32;                                              // px per m in the game
+const ledgeAt = (/** @type {number} */ i) => ({ u: CLIMB_FACE - MANTLE_AT[i][1] * (CLIMB_FACE + 0.3 * PXM), v: MANTLE_AT[i][0] * PXM });
+// per frame: bow, crouch (px), feet [u0, v0, u1, v1], hands [u0, v0, u1, v1], in px from the feet anchor (u ahead, v up)
+const MANTLE_POSE = [
+  { bow: 0.4, crouch: 2.4, feet: [8, 12, 2, 2.4], hands: [10.4, 25.6, 8.8, 24.8] },     // hands on the edge, a knee up the face
+  { bow: 0.5, crouch: 1.2, feet: [8, 7, 3, 0], hands: [9.6, 18, 8.6, 17.6] },           // pulling up: elbows in, chest to the edge
+  { bow: 0.55, crouch: 1.6, feet: [11, 9.6, 4, 1], hands: [9, 10, 8.4, 9.6] },          // pressing down on the edge, a foot up on top
+  { bow: 0.4, crouch: 4, feet: [4, 3.2, -7, -3], hands: [-1, 3.6, -2.2, 3.2] },         // over: weight on the front foot, the back leg trails
+  { bow: 0.3, crouch: 5.6, feet: [3.2, 0, -2.8, 0], hands: [6.4, 12.8, 4, 12] },        // crouched on the top
+  { bow: 0.15, crouch: 2.4, feet: [3, 0, -3, 0], hands: [5, 16, 3.5, 15] },             // rising
+];
 const WALLS = Q.has('walls');
 
 // jump: the engine's pose and its phase k, per frame
@@ -156,18 +170,13 @@ function pose(cell) {
     p.hands[0] = 0.22 * FIG_H; p.hands[1] = hv + (0.16 + 0.12 * sn) * FIG_H;
     p.hands[2] = 0.22 * FIG_H; p.hands[3] = hv + (0.16 - 0.12 * sn) * FIG_H;
   } else if (cell.clip === 'mantle') {
-    // over the top: hands on the edge and a knee up, then crouched on top before standing
-    const hv = 0.62 * FIG_H;
-    p.legs = 'free'; p.toe = 0;
-    if (i === 0) {
-      p.bow = 0.4; p.crouch = 0.06 * FIG_H;
-      p.feet[0] = 0.2 * FIG_H; p.feet[1] = 0.3 * FIG_H; p.feet[2] = 0.05 * FIG_H; p.feet[3] = 0.06 * FIG_H;
-      p.hands[0] = 0.26 * FIG_H; p.hands[1] = hv + 0.02 * FIG_H; p.hands[2] = 0.22 * FIG_H; p.hands[3] = hv + 0.0 * FIG_H;
-    } else {
-      p.bow = 0.3; p.crouch = 0.14 * FIG_H;
-      p.feet[0] = 0.08 * FIG_H; p.feet[1] = 0; p.feet[2] = -0.07 * FIG_H; p.feet[3] = 0;
-      p.hands[0] = 0.16 * FIG_H; p.hands[1] = 0.32 * FIG_H; p.hands[2] = 0.1 * FIG_H; p.hands[3] = 0.3 * FIG_H;
-    }
+    // over the top, in six: hands on the edge, pull, press, a foot up and over, crouched on top, rising.
+    // Each frame is drawn against the ledge where hero.gd has it at that moment (MANTLE_AT: its top and edge
+    // relative to the feet anchor), so the hands stay on the edge while the body moves up and over it.
+    const k = MANTLE_POSE[i];
+    p.legs = 'free'; p.toe = 0; p.bow = k.bow; p.crouch = k.crouch;
+    [p.feet[0], p.feet[1], p.feet[2], p.feet[3]] = k.feet;
+    [p.hands[0], p.hands[1], p.hands[2], p.hands[3]] = k.hands;
   } else {
     const k = PRESS[i];
     p.legs = 'stand'; p.stride = 0; p.bow = k.bow; p.crouch = k.crouch; p.lean = k.lean;
@@ -186,6 +195,10 @@ const scene = (/** @type {any} */ app) => ({
         P.brush({ z: Z.SURFACE, occ: 0 });
         for (let row = 0; row < CLIPS.length; row++) P.rect(0, row * CELL + CELL - FOOT, W, FOOT, DARK_ON ? FIELD[2] : PAPER[5]);
         if (WALLS) for (let c = 0; c < 6; c++) P.rect(c * CELL + 30 + CLIMB_FACE, 4 * CELL, 10, CELL, PAPER[5]);
+        if (WALLS) for (let c = 0; c < 6; c++) {                // the ledge each mantle frame is drawn against
+          const L = ledgeAt(c), top = Math.round(5 * CELL + CELL - FOOT - L.v), x0 = c * CELL + 30 + Math.round(L.u);
+          P.rect(x0, top, (c + 1) * CELL - x0, 6 * CELL - top, PAPER[5]);
+        }
       } }] });
     app.renderer.setEnvironment(ENV);
     app.renderer.preloadPalette('hero');

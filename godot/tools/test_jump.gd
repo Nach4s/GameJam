@@ -132,5 +132,46 @@ func _init() -> void:
 
 	if H != null:
 		H.free()
+	# Up at a climbable stack, from the floor: a low one is mantled or stepped onto, never climbed from below the floor;
+	# a tall one is climbed. Each ends standing on the top.
+	for h in [0.4, 0.8, 1.1, 2.0]:
+		_fresh([{ id = "stack", x0 = 0.5, x1 = 1.2, top = h, climb = true }])
+		H.x_m = 0.5 - H.HALF_W
+		var low := 0.0
+		var modes := {}
+		for i in 600:
+			_step({ x = 1.0, up = true })
+			low = minf(low, H.y_m)
+			modes[H.mode] = true
+			if H.mode == "ground" and H.on == "stack":
+				break
+		_check(H.on == "stack" and absf(H.y_m - h) < 0.001, "up at a %.1f m stack: stands on it (y %.2f, on '%s')" % [h, H.y_m, H.on])
+		_check(low >= -0.0001, "up at a %.1f m stack: never below the floor (lowest %.2f)" % [h, low])
+		_check(modes.has("climb") == (h > H.CLIMB_REACH), "up at a %.1f m stack: %s" % [h, "climbs" if h > H.CLIMB_REACH else "no climb"])
+	# Momentum: he speeds up and brakes by the sole's friction (mu g), and keeps his run in the air.
+	var top: float = H.WALK_SPEED * H.PACE
+	for mu in [H.SHOE_MU, 0.1]:
+		_fresh()
+		H.mu = mu
+		var to_full := -1
+		for i in 240:
+			_step({ x = 1.0 })
+			if to_full < 0 and H.vx >= top - 0.001:
+				to_full = i + 1
+		var want_ticks: int = int(ceil(top / (float(mu) * H.GRAVITY) * 60.0))
+		_check(absi(to_full - want_ticks) <= 1, "mu %.1f: full pace in %d ticks (v / mu g = %d)" % [mu, to_full, want_ticks])
+		var x0: float = H.x_m
+		for i in 600:
+			_step({})
+			if H.vx == 0.0:
+				break
+		var slide: float = H.x_m - x0
+		var want: float = top * top / (2.0 * float(mu) * H.GRAVITY)
+		_check(absf(slide - want) < 0.05, "mu %.1f: slides %.2f m after letting go (v2 / 2 mu g = %.2f)" % [mu, slide, want])
+	_fresh()
+	for i in 60:
+		_step({ x = 1.0 })
+	_step({ x = 1.0, jump = true, jump_held = true })
+	_check(H.mode == "air" and absf(H.vx - top) < 0.001, "a running jump keeps his pace (vx %.2f)" % H.vx)
 	print("JUMP TEST: " + ("OK" if fails == 0 else "%d FAIL" % fails))
 	quit(0 if fails == 0 else 1)
