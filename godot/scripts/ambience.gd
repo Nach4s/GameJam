@@ -82,6 +82,14 @@ func draw_back(c: CanvasItem, t: float) -> void:
 		_freightyard(c, t)
 	elif bg_name == "junkyard":
 		_junkyard(c, t)
+	elif bg_name == "sortingplant":
+		_sortingplant(c, t)
+	elif bg_name == "launchshaft":
+		_launchshaft(c, t)
+	elif bg_name == "tether":
+		_tether(c, t)
+	elif bg_name == "station":
+		_station(c, t)
 	if rain:
 		_rain(c, t, _far, RAIN_FAR, 0.12, false)
 
@@ -179,6 +187,114 @@ func _junkyard(c: CanvasItem, t: float) -> void:
 	# the sign's tube stutters for a moment every ~13 s
 	if fposmod(t, 13.0) > 12.6 and fposmod(t * 20.0, 1.0) < 0.5:
 		c.draw_rect(Rect2(380, 113, 112, 30), Color(0.04, 0.12, 0.15, 0.6))
+
+
+## the sorting plant: parcels riding the belt, the valley's energy climbing the conduits to the roof, a tube that
+## stutters, steam from the hopper's chute
+func _sortingplant(c: CanvasItem, t: float) -> void:
+	for i in 10:
+		var w := 8.0 + floorf(_h(i) * 9.0)
+		var h := 5.0 + floorf(_h(i + 20) * 4.0)
+		var x := floorf(fposmod(i * 70.0 + t * 30.0, 700.0) - 40.0)
+		var col := Color("6a5434") if _h(i + 7) < 0.6 else Color("4a5a50")
+		c.draw_rect(Rect2(x, 187.0 - h, w, h), col)
+		c.draw_rect(Rect2(x, 187.0 - h, w, 1), col.lightened(0.25))
+		c.draw_rect(Rect2(x + floorf(w / 2.0), 187.0 - h, 1, h), col.darkened(0.3))
+	for cx in [181.0, 210.0, 389.0]:
+		for k in 3:
+			var y := floorf(250.0 - fposmod(t * 60.0 + k * 84.0 + cx, 252.0))
+			c.draw_rect(Rect2(cx - 1, y, 3, 5), Color("8ae8f8"))
+			c.draw_rect(Rect2(cx - 1, y + 5, 3, 4), Color("3aa8c0"))
+	var k2 := int(t / 7.0)
+	var ph := fposmod(t, 7.0) - _h(k2) * 4.0
+	if ph > 0.0 and ph < 0.5 and fposmod(ph * 14.0, 1.0) < 0.5:
+		c.draw_rect(Rect2(422, 72, 52, 4), Color(0.1, 0.13, 0.12, 0.8))
+	for i in 5:
+		var a := fposmod(t / 3.0 + i * 0.2, 1.0)
+		c.draw_circle(Vector2(529.0 + sin(a * 5.0 + i) * 3.0 + a * 10.0, 210.0 + a * 4.0 - a * 60.0), 2.0 + a * 6.0, Color(0.75, 0.82, 0.78, 0.16 * (1.0 - a)))
+
+
+## the launch shaft: beacons sweeping, a lift cage riding the left tower, a chaser light round both ledges, sparks
+## dripping from the cable bundles, vents breathing through the deck
+func _launchshaft(c: CanvasItem, t: float) -> void:
+	for b in [[73.0, 82.0, 0.0], [571.0, 82.0, 0.5], [73.0, 183.0, 0.25], [571.0, 183.0, 0.75]]:
+		var p := fposmod(t / 1.4 + float(b[2]), 1.0)
+		var k := maxf(0.0, cos(p * TAU))
+		c.draw_circle(Vector2(b[0], b[1]), 10.0 + 8.0 * k, Color(0.9, 0.2, 0.25, 0.1 * k))
+		c.draw_rect(Rect2(float(b[0]) - 5, float(b[1]) - 3, 10, 7), Color("ff8a92") if k > 0.6 else Color("e63946"))
+	var u := 0.5 - 0.5 * cos(t / 20.0 * TAU)
+	var cy := floorf(40.0 + u * 230.0)
+	c.draw_rect(Rect2(71, cy, 11, 14), Color("3a2e2e"))
+	c.draw_rect(Rect2(72, cy + 2, 9, 5), Color("ffb060"))
+	c.draw_line(Vector2(76, 18), Vector2(76, cy), Color("161012"), 1.0)
+	for ly in [99.0, 204.0]:
+		var lx := floorf(fposmod(t * 160.0 + ly, 760.0) - 60.0)
+		c.draw_rect(Rect2(lx, ly, 6, 2), Color("ffd090"))
+		c.draw_rect(Rect2(lx - 8, ly, 8, 2), Color(1.0, 0.55, 0.2, 0.4))
+	for i in 7:
+		var p := fposmod(t / 1.6 + _h(i) , 1.0)
+		var sx := floorf(90.0 + _h(i + 30) * 460.0)
+		var sy := floorf(60.0 + _h(i + 50) * 20.0 + p * p * 250.0)
+		c.draw_rect(Rect2(sx, sy, 1, 2), Color("ffd090") if p < 0.4 else Color("a8401a"))
+	for v in [[150.0, 0.0], [490.0, 2.2]]:
+		var a := fposmod(t / 4.4 + float(v[1]) / 4.4, 1.0)
+		if a < 0.6:
+			var q := a / 0.6
+			for j in 3:
+				c.draw_circle(Vector2(float(v[0]) + j * 4 - 4, 306.0 - q * 50.0 - j * 6), 3.0 + q * 8.0, Color(0.85, 0.7, 0.6, 0.14 * (1.0 - q)))
+
+
+## the tether: climber pods riding up it, the gravity emitters' fields falling as violet motes, stars twinkling, a
+## satellite crossing
+func _tether(c: CanvasItem, t: float) -> void:
+	for k in 2:
+		var y := floorf(308.0 - fposmod(t * 32.0 + k * 160.0, 330.0))
+		c.draw_rect(Rect2(397, y, 9, 11), Color("3e4658"))
+		c.draw_rect(Rect2(398, y + 2, 7, 3), Color("8ae8f8"))
+		c.draw_circle(Vector2(401.5, y + 4), 7.0, Color(0.5, 0.9, 1.0, 0.08))
+	for e in [154.0, 499.0]:
+		for i in 14:
+			var p := fposmod(t / 2.6 + _h(i + int(e)), 1.0)
+			var mx := floorf(e + _h(i + 90 + int(e)) * 26.0)
+			c.draw_rect(Rect2(mx, floorf(45.0 + p * 230.0), 1, 2), Color(0.65, 0.45, 1.0, 0.75 * (1.0 - p)))
+	for i in 12:
+		var x := floorf(_h(i + 200) * 640.0)
+		var y := floorf(40.0 + _h(i + 300) * 120.0)
+		if fposmod(t * 0.7 + _h(i + 400), 1.0) < 0.12:
+			c.draw_rect(Rect2(x - 1, y, 3, 1), Color("d0d8f0"))
+			c.draw_rect(Rect2(x, y - 1, 1, 3), Color("d0d8f0"))
+	var sp := fposmod(t / 30.0, 1.0)
+	c.draw_rect(Rect2(floorf(-10.0 + sp * 660.0), floorf(120.0 - sp * 40.0), 1, 1), Color("ff6a6a") if fposmod(t, 1.0) < 0.2 else Color("a0a8d0"))
+
+
+## the station: the planet's limb shimmering, the debris belt turning and glinting outside the glass, a shuttle
+## easing in to dock, the neon name humming
+func _station(c: CanvasItem, t: float) -> void:
+	for a in range(0, 90, 1):
+		var r := deg_to_rad(float(a))
+		var k := maxf(0.0, cos(r - 0.9))
+		if k < 0.35:
+			continue
+		var x := 64.0 + cos(r) * 318.0
+		var y := 389.0 - sin(r) * 225.0
+		if y < 280.0 and (x < 211.0 or x > 217.0):
+			c.draw_rect(Rect2(floorf(x), floorf(y), 1, 1), Color(0.75, 0.88, 1.0, (0.35 + 0.25 * sin(t * 1.3 + a * 0.2)) * k))
+	for i in 40:
+		var ang := _h(i) * TAU + t * 0.03
+		var bx := 320.0 + cos(ang) * 380.0
+		var by := 112.0 + sin(ang) * 26.0 + (_h(i + 9) - 0.5) * 10.0
+		if by < 26.0 or by > 278.0 or bx < 0.0 or bx > 639.0 or (bx > 209.0 and bx < 219.0) or (bx > 427.0 and bx < 437.0):
+			continue
+		var glint := fposmod(t * 0.4 + _h(i + 5), 1.0) < 0.06
+		c.draw_rect(Rect2(floorf(bx), floorf(by), 1, 1), Color("fff0b0") if glint else Color(0.55, 0.6, 0.75, 0.7))
+	var s := fposmod(t / 18.0, 1.0)
+	var sx := floorf(620.0 - s * 160.0)
+	var sy := floorf(230.0 - s * 170.0)
+	if sx < 640.0 and not (sx > 427.0 and sx < 437.0):
+		c.draw_rect(Rect2(sx, sy, 3, 1), Color("c8ccd8"))
+		c.draw_rect(Rect2(sx + 3, sy, 1, 1), Color("ffffff") if fposmod(t, 0.8) < 0.3 else Color("e63946"))
+	if fposmod(t, 9.0) > 8.7 and fposmod(t * 25.0, 1.0) < 0.5:
+		c.draw_rect(Rect2(312, 5, 34, 12), Color(0.16, 0.14, 0.18, 0.7))
 
 
 func draw_front(c: CanvasItem, t: float) -> void:

@@ -8,8 +8,8 @@ extends RefCounted
 ##   grade         the atmosphere shader's parameters (shaders/atmosphere.gdshader): how the level's own art is lit
 ##                 here. pools are the backdrop's lamps: [x, y, radius (art px), strength, colour]
 ##
-## A level picks its location with "background": "freightyard" in its JSON. Levels 4-7 have rows already, so their
-## look can be tried before their backdrops exist (a missing backdrop draws a plain fill).
+## A level picks its location with "background": "freightyard" in its JSON. Every row has its backdrop; any can be
+## look can be tried with -- --bg=<name>.
 
 const DEFAULT := "floodplain"
 
@@ -50,26 +50,29 @@ const ROWS := {
 			"flicker_k": 0.5, "flicker_hz": 1.3,
 		},
 	},
-	# Levels 4-7 (Act II): first takes on the light, for when their backdrops are made
+	# Level 4, Resistance Coefficient: the sorting plant at night, green-white tubes, the conduits' cyan
 	"sortingplant": {
-		"sky": "121a16", "ground": "232a26", "wet": false, "rain": false, "beds": [["hum", 0.0]],
+		"sky": "161c1a", "ground": "3a403c", "wet": false, "rain": false, "beds": [["hum", 0.0]],
 		"grade": {"ambient": "98b8a4", "ambient_k": 0.95, "desat": 0.4, "contrast": 1.0, "key_color": "c8f0d0", "key_dir": [0.0, -1.0],
-			"key_k": 0.25, "rim_k": 0.5, "pools": [], "haze": "3a4a40", "haze_k": 0.35, "haze_y0": 120, "haze_y1": 300, "flicker_k": 0.3, "flicker_hz": 2.0},
+			"key_k": 0.25, "rim_k": 0.5, "pools": [[77, 74, 190, 0.3, "c8f0d0"], [282, 74, 190, 0.3, "c8f0d0"], [448, 74, 190, 0.3, "c8f0d0"], [395, 160, 110, 0.2, "3aa8c0"]], "haze": "3a4a40", "haze_k": 0.35, "haze_y0": 120, "haze_y1": 300, "flicker_k": 0.3, "flicker_hz": 2.0},
 	},
+	# Level 5, Escape Budget: the launch shaft, red beacons, the exhaust's glow up through the deck
 	"launchshaft": {
-		"sky": "140e12", "ground": "241a1c", "wet": false, "rain": false, "beds": [["drone", 0.0]],
+		"sky": "1c1618", "ground": "3a2c28", "wet": false, "rain": false, "beds": [["drone", 0.0]],
 		"grade": {"ambient": "8c7c88", "ambient_k": 0.85, "desat": 0.35, "contrast": 1.05, "key_color": "ff7a3a", "key_dir": [0.0, 1.0],
-			"key_k": 0.4, "rim_k": 0.8, "pools": [], "haze": "3a2020", "haze_k": 0.25, "haze_y0": 0, "haze_y1": 200, "flicker_k": 0.35, "flicker_hz": 0.9},
+			"key_k": 0.4, "rim_k": 0.8, "pools": [[320, 345, 330, 0.5, "ff7a2a"], [73, 82, 100, 0.35, "e63946"], [571, 82, 100, 0.35, "e63946"], [320, 131, 100, 0.2, "ff4a4a"]], "haze": "3a2020", "haze_k": 0.25, "haze_y0": 0, "haze_y1": 200, "flicker_k": 0.35, "flicker_hz": 0.9},
 	},
+	# Level 6, Weight of the Climb: the climber station on the tether, the sun hard at the left, violet g-fields
 	"tether": {
-		"sky": "060a18", "ground": "1c2230", "wet": false, "rain": false, "beds": [["hum", -8.0]],
+		"sky": "05081a", "ground": "3a4050", "wet": false, "rain": false, "beds": [["hum", -8.0]],
 		"grade": {"ambient": "b8c8ec", "ambient_k": 1.0, "desat": 0.3, "contrast": 1.05, "key_color": "ffffff", "key_dir": [1.0, -0.3],
-			"key_k": 0.35, "rim_k": 0.9, "pools": [], "haze": "0c1428", "haze_k": 0.15, "haze_y0": 0, "haze_y1": 360, "flicker_k": 0.0},
+			"key_k": 0.35, "rim_k": 0.9, "pools": [[54, 50, 330, 0.4, "fff0d8"], [167, 40, 150, 0.35, "9a6af0"], [512, 40, 150, 0.35, "9a6af0"], [401, 150, 70, 0.2, "3aa8c0"]], "haze": "0c1428", "haze_k": 0.15, "haze_y0": 0, "haze_y1": 360, "flicker_k": 0.0},
 	},
+	# Level 7, Closed Orbit: the observation deck of The Apogee, gold inside, the planet's blue outside
 	"station": {
-		"sky": "0a0c18", "ground": "2a2630", "wet": false, "rain": false, "beds": [["hum", -2.0]],
+		"sky": "2a2632", "ground": "2a2630", "wet": false, "rain": false, "beds": [["hum", -2.0]],
 		"grade": {"ambient": "d4c4a8", "ambient_k": 1.0, "desat": 0.2, "contrast": 1.0, "key_color": "f4d35e", "key_dir": [-1.0, -0.6],
-			"key_k": 0.3, "rim_k": 0.6, "pools": [], "haze": "1a2030", "haze_k": 0.1, "haze_y0": 0, "haze_y1": 360, "flicker_k": 0.0},
+			"key_k": 0.3, "rim_k": 0.6, "pools": [[320, 10, 200, 0.4, "f4d35e"], [100, 24, 160, 0.3, "f0c070"], [540, 24, 160, 0.3, "f0c070"], [60, 300, 260, 0.3, "4a8ad8"]], "haze": "1a2030", "haze_k": 0.1, "haze_y0": 0, "haze_y1": 360, "flicker_k": 0.0},
 	},
 }
 
