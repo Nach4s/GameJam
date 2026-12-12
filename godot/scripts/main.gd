@@ -10,6 +10,7 @@ extends Node2D
 
 const UI := preload("res://scripts/ui_theme.gd")
 const Paper := preload("res://scripts/paper.gd")
+const Fx := preload("res://scripts/fx.gd")
 const ParamBar := preload("res://scripts/param_bar.gd")
 const TRAY_UP := 620.0               # screen px: the parameter tray's top while it is up
 const TRAY_DOWN := 740.0             # and while it is down, off the bottom of the screen
@@ -88,6 +89,7 @@ func _ready() -> void:
 	hero = Hero.new()
 	view.add_child(hero)
 	hero.landed.connect(_on_landed)
+	Sfx.attach_hero(hero)
 	_build_ui()
 	if levels.is_empty():
 		_ui.title.text = UI.tx("No levels in res://levels")
@@ -129,6 +131,7 @@ func _preview() -> void:
 	sim = LevelData.make_sim(levels[index])
 	sim.setup(levels[index], params)
 	view.set_background(String(levels[index].get("background", DEFAULT_BG)))
+	Sfx.set_scene(String(levels[index].get("background", DEFAULT_BG)))
 	view.show_sim(sim, false)
 	hero.visible = sim.has_method("feet")
 	view.hide_body = hero.visible          # the body is still in his hand
@@ -214,6 +217,8 @@ func _launch() -> void:
 	_acc = 0.0
 	_ui.result.text = ""
 	_set_state(State.RUNNING)
+	if not hero.visible:
+		Sfx.play("launch")                 # with the hero, his press plays it
 	view.show_sim(sim, true)
 	if hero.visible:
 		_snap_ledge()
@@ -251,6 +256,9 @@ func _on_run_end(outcome: Dictionary) -> void:
 	var lv: Dictionary = levels[index]
 	if sim.has_method("ghost"):
 		view.ghost = sim.ghost()
+	# where the paper ended: a burst of light on the goal, a puff where it came down short
+	if "pos" in sim:
+		Fx.spawn(view, "collect-burst" if outcome.get("win", false) else "poof", view.m2p(sim.pos))
 	if outcome.get("win", false):
 		_ui.result.text = UI.tx(String(lv.get("win_text", "Done!")))
 		_ui.result.add_theme_color_override("font_color", UI.GREEN)
@@ -260,6 +268,7 @@ func _on_run_end(outcome: Dictionary) -> void:
 		progress.reached = maxi(int(progress.reached), mini(index + 1, levels.size() - 1))
 		_save_progress()
 		_set_state(State.WON)
+		Sfx.play("win")
 		await get_tree().create_timer(0.8).timeout
 		_show_note(note)
 		return
@@ -272,6 +281,7 @@ func _on_run_end(outcome: Dictionary) -> void:
 	_ui.result.text = UI.tx(text)
 	_ui.result.add_theme_color_override("font_color", UI.RED)
 	_set_state(State.RESULT)
+	Sfx.play("fail")
 
 
 func _show_note(note: String) -> void:
@@ -288,6 +298,7 @@ func _on_note_next() -> void:
 	if hero.visible:
 		# the way on opens: the ruler sinks, and the player takes him over it and off the right edge of the page
 		_set_state(State.SOLVED)
+		Sfx.play("wall")
 		_ui.result.text = UI.tx("The way is open: the ruler has sunk. Climb over it and walk off to the right.")
 		_ui.result.add_theme_color_override("font_color", UI.GREEN)
 		return
@@ -588,6 +599,7 @@ func _fill_rows(lv: Dictionary) -> void:
 
 func _on_slider(v: float, r: Dictionary) -> void:
 	params[r.id] = v
+	Sfx.play("tick")
 	_show_value(r)
 	if state == State.RESULT:
 		_set_state(State.EDIT)
@@ -609,6 +621,7 @@ func _toggle_journal() -> void:
 	if state == State.NOTE or state == State.WON:
 		return
 	var j: Control = _ui.journal
+	Sfx.play("page")
 	if j.visible:
 		j.visible = false
 		return
@@ -634,6 +647,7 @@ func _button(parent: Node, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = UI.tx(text)
 	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func(): Sfx.play("click"))
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b

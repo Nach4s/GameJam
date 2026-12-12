@@ -52,6 +52,12 @@ var y_m := 0.0
 var vy := 0.0
 var vx := 0.0                         # m/s along the floor: he speeds up and slides to a stop by friction
 var mu := SHOE_MU                     # the floor's grip: a level sets it (ice 0.1, rubber 1.0)
+signal stepped                        # a foot plants (walk frames 0 and 4)
+signal jumped
+signal grabbed                        # his hands catch a face to climb
+signal climb_stroke                   # a hand over hand
+signal mantled                        # he starts over a top
+signal pressed                        # the console press lands (RELEASE_FRAME of the press clip)
 signal landed(impact: float)          # he touched down, falling at impact m/s: main.gd raises dust after a high drop
 var mode := "ground"
 var target_m := 0.0                   # where the walk in ends, and the throw spot
@@ -72,6 +78,7 @@ var _last_ground := NEVER          # the last tick he stood on something
 var _last_press := NEVER           # the last tick a jump was pressed
 var _held := false                 # the jump key is down (to cut the rise on release)
 var _takeoff := 0                  # ticks left on the crouch frame after a jump fires
+var _seen := ""                    # the clip and frame last shown, for the sound signals
 
 
 func _init() -> void:
@@ -92,6 +99,8 @@ func _init() -> void:
 	sf.remove_animation("default")
 	sprite_frames = sf
 	animation_finished.connect(func(): if animation == "throw": _stand())
+	frame_changed.connect(_on_frame)
+	animation_changed.connect(_on_frame)
 	play("idle")
 
 
@@ -275,6 +284,7 @@ func _try_jump() -> bool:
 	_land = 0.0
 	_takeoff = TAKEOFF_TICKS
 	_hold("jump", 0)
+	jumped.emit()
 	return true
 
 
@@ -299,6 +309,7 @@ func _start_climb(g: Dictionary) -> void:
 		return
 	_climb_y0 = y_m
 	_hold("climb", 0)
+	grabbed.emit()
 
 
 func _climb(delta: float, ctl: Dictionary) -> void:
@@ -336,6 +347,7 @@ func _begin_mantle(d: float) -> void:
 	vy = 0.0
 	vx = 0.0
 	_mantle_d = d
+	mantled.emit()
 	_t = 0.0
 	_mantle_pose()
 
@@ -450,6 +462,20 @@ func _stand() -> void:
 	play("idle")
 
 
+## the sounds that follow the frames: a planted foot, a climb stroke, the press
+func _on_frame() -> void:
+	var now := "%s:%d" % [animation, frame]
+	if now == _seen:
+		return
+	_seen = now
+	if animation == "walk" and (frame == 0 or frame == 4) and (mode == "ground" or mode == "auto"):
+		stepped.emit()
+	elif animation == "climb" and (frame == 0 or frame == 3) and mode == "climb" and _climb_y0 != y_m:
+		climb_stroke.emit()
+	elif animation == "throw" and frame == RELEASE_FRAME:
+		pressed.emit()
+
+
 func _face_to(dx: float) -> void:
 	if dx > 0.0:
 		facing = 1
@@ -461,5 +487,5 @@ func _face_to(dx: float) -> void:
 func _hold(clip: String, f: int) -> void:
 	if animation != clip:
 		animation = clip
-	stop()
+	pause()                                  # not stop(): that resets the frame to 0 first (a false frame signal)
 	frame = f
