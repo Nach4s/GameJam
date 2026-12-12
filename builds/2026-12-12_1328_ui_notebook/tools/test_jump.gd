@@ -1,0 +1,136 @@
+extends SceneTree
+## The jump's edge cases from the platformer skill (vendor/gamedev-skills, genres/platformer, Workflow step 6), run on
+## the hero alone at the 60 Hz tick: the apex and the time to it within 5 % of the target, tap against hold, a press
+## 1 tick before landing, a press released before landing, coyote N and N + 1 ticks after walking off an edge, no
+## second jump out of the coyote window.
+##   godot --headless --path godot --script res://tools/test_jump.gd
+## Writes t,y of one full jump to the path given as --csv=<path>, if given.
+
+const DT := 1.0 / 60.0
+var H
+var fails := 0
+
+
+func _check(ok: bool, what: String) -> void:
+	print(("ok    " if ok else "FAIL  ") + what)
+	if not ok:
+		fails += 1
+
+
+func _fresh(solids: Array = []) -> void:
+	if H != null:
+		H.free()
+	H = load("res://scripts/hero.gd").new()
+	root.add_child(H)
+	H.solids = solids
+	H.min_x = -100.0
+	H.max_x = 100.0
+	H.x_m = 0.0
+	H.y_m = 0.0
+	H.mode = "ground"
+
+
+func _step(ctl: Dictionary = {}) -> void:
+	H.tick(DT, ctl)
+
+
+## jump from flat ground; held: ticks the key stays down (from the press tick on). Returns [apex, ticks to apex, ticks in air, log]
+func _jump(held: int) -> Array:
+	_fresh()
+	var top := 0.0
+	var t_top := 0
+	var n := 0
+	var log := PackedStringArray(["t,y"])
+	_step({ jump = true, jump_held = held > 0 })
+	while H.mode == "air" and n < 600:
+		log.append("%.5f,%.6f" % [n * DT, H.y_m])
+		if H.y_m > top:
+			top = H.y_m
+			t_top = n
+		n += 1
+		_step({ jump_held = n < held })
+	return [top, t_top, n, log]
+
+
+func _init() -> void:
+	var want_h: float = load("res://scripts/hero.gd").JUMP_H
+	var g: float = load("res://scripts/hero.gd").GRAVITY
+	var want_t := sqrt(2.0 * want_h / g)
+
+	var full := _jump(1000)
+	_check(absf(full[0] - want_h) <= 0.05 * want_h, "full jump apex %.3f m, want %.2f (within 5%%)" % [full[0], want_h])
+	_check(absf(full[1] * DT - want_t) <= 0.05 * want_t, "time to apex %.3f s, want %.3f" % [full[1] * DT, want_t])
+	print("      airtime %.2f s" % (full[2] * DT))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--csv="):
+			var f := FileAccess.open(a.trim_prefix("--csv="), FileAccess.WRITE)
+			f.store_string("\n".join(full[3]) + "\n")
+			f.close()
+	var tap := _jump(1)
+	var ratio: float = tap[0] / full[0]
+	_check(ratio > 0.15 and ratio < 0.6, "tap hop %.2f m = %d%% of the full jump (skill range 15-60%%)" % [tap[0], ratio * 100.0])
+	var mid := _jump(12)
+	_check(mid[0] > tap[0] and mid[0] < full[0], "a 0.2 s hold lands between tap and full (%.2f m)" % mid[0])
+
+	# a press 1 tick before landing jumps on the landing tick; a press released before landing is a short hop
+	for case in [[true, "held"], [false, "released"]]:
+		_fresh()
+		_step({ jump = true, jump_held = true })
+		var n := 0
+		while H.mode == "air" and n < 600:
+			var pred: float = H.y_m + H.vy * DT - 0.5 * g * DT * DT
+			var landing_next: bool = H.vy < 0.0 and pred <= 0.0
+			if landing_next:
+				# this tick lands: the press arrives one tick before it
+				break
+			n += 1
+			_step({ jump_held = true })
+		_step({ jump = true, jump_held = true })       # pressed: the tick before the landing tick
+		var landed_tick := 0
+		var top := 0.0
+		var fired := false
+		for i in 200:
+			_step({ jump_held = case[0] })
+			if H.mode == "air" and H.vy > 0.0 and not fired:
+				fired = true
+				landed_tick = i
+			top = maxf(top, H.y_m) if fired else top
+			if fired and H.mode == "ground":
+				break
+		_check(fired and landed_tick == 0, "press 1 tick before landing (%s): jumps on the landing tick" % case[1])
+		if case[0]:
+			_check(absf(top - want_h) <= 0.05 * want_h, "  and is a full jump (%.2f m)" % top)
+		else:
+			_check(top < 0.6 * want_h, "  released before it fired: a short hop (%.2f m)" % top)
+
+	# coyote: off a 1 m ledge, a press N ticks after leaving still jumps, N + 1 does not
+	var coyote: int = load("res://scripts/hero.gd").COYOTE_TICKS
+	for late in [coyote, coyote + 1]:
+		_fresh([{ id = "box", x0 = -10.0, x1 = 0.0, top = 1.0, climb = false }])
+		H.x_m = -0.05
+		H.y_m = 1.0
+		var off := -1
+		for i in 120:
+			var walked_off := off >= 0
+			var press: bool = walked_off and i - off == late
+			_step({ x = 1.0, jump = press, jump_held = press or (walked_off and i - off > late) })
+			if off < 0 and H.mode == "air":
+				off = i
+			if press:
+				break
+		var jumped: bool = H.mode == "air" and H.vy > 1.0
+		if late == coyote:
+			_check(jumped, "coyote: a press %d ticks after walking off still jumps" % late)
+			# and no second jump out of the same window
+			for i in 3:
+				_step({ x = 1.0, jump_held = true })
+			var vy0: float = H.vy
+			_step({ x = 1.0, jump = true, jump_held = true })
+			_check(H.vy < vy0, "  a second press in the air does not jump again")
+		else:
+			_check(not jumped, "coyote: a press %d ticks after walking off does not jump" % late)
+
+	if H != null:
+		H.free()
+	print("JUMP TEST: " + ("OK" if fails == 0 else "%d FAIL" % fails))
+	quit(0 if fails == 0 else 1)

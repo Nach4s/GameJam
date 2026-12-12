@@ -1,0 +1,37 @@
+{
+	"id": "osc_05",
+	"text_todo": "ТЕКСТ: тиммейт — intro, goal, fail, hint, win_text, note are working drafts",
+	"section": "§5. Oscillations · the simple pendulum",
+	"title": "Scissors and a Weight",
+	"intro": "A weight hangs on a thread. Pull it aside and let go: the scissors cut the thread at the angle you set, and the weight flies on by itself.",
+	"goal": "the weight falls into the cup (8.5–9.3 m).",
+	"sim": "pendulum",
+	"world": {
+		"width": 12, "height": 7, "gravity": 9.8,
+		"stack": { "x1": 1.5, "h": 1.2 },
+		"pivot": [4.5, 5.2],
+		"cup": { "x0": 8.5, "x1": 9.3, "h": 0.6 },
+		"wall": { "x": 11.0, "h": 3.0, "thick": 0.3 }
+	},
+	"params": [
+		{ "id": "length",  "name": "Thread length",  "unit": "m",    "min": 0.5, "max": 3,    "step": 0.25, "start": 2 },
+		{ "id": "release", "name": "Pull-back angle", "unit": "°",   "min": 10,  "max": 80,   "step": 5,    "start": 30 },
+		{ "id": "cut",     "name": "Cut angle",      "unit": "°",    "min": -30, "max": 70,   "step": 5,    "start": 0 },
+		{ "id": "mass",    "name": "Weight mass",    "unit": "kg",   "min": 0.1, "max": 1,    "step": 0.1,  "start": 0.2 },
+		{ "id": "g",       "name": "Gravity g",      "unit": "m/s²", "min": 1.6, "max": 24.8, "step": 0.2,  "start": 9.8, "locked": true }
+	],
+	"solutions": [
+		{ "length": 2.75, "release": 65, "cut": 10, "mass": 0.2, "g": 9.8 },
+		{ "length": 2.5,  "release": 60, "cut": 40, "mass": 0.5, "g": 9.8 },
+		{ "length": 2,    "release": 65, "cut": 15, "mass": 1,   "g": 9.8 }
+	],
+	"fail": {
+		"short": "Too short: the weight fell before the cup.",
+		"long": "Too far: the weight flew past the cup.",
+		"wall": "The weight hit the ruler: too fast and too high.",
+		"nocut": "The scissors never closed: the weight turned back before the cut angle. The cut angle must be smaller than the pull-back angle."
+	},
+	"hint": "At the bottom v = √(2gL(1 − cos α)), and the mass does not matter. Cutting after the lowest point throws the weight up and forward, like a throw at an angle.",
+	"win_text": "Straight into the cup!",
+	"note": "PLACEHOLDER. \"Grandma's clock ticked just like this: there and back. I counted the swings while I waited.\""
+}

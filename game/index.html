@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIS GameJam — прототип</title>
+<style>
+  :root { --ink: #efe3cf; --dim: #9a8f80; --warm: #ffb45e; --cold: #7fa6e0; --panel: rgba(8, 9, 14, .82); }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: var(--ink);
+    font: 18px/1.5 "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace; }
+  canvas { display: block; width: 100vw; height: 100vh; outline: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #stage { position: fixed; inset: 0; background: #000; }
+  #err { position: fixed; left: 8px; top: 8px; color: #e66; font: 12px/1.4 monospace; white-space: pre-wrap; z-index: 99; }
+  #fade { position: fixed; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity .8s ease; z-index: 20; }
+  .screen { position: fixed; inset: 0; display: none; z-index: 10; }
+  .screen.on { display: flex; }
+  button { font: inherit; color: var(--ink); background: rgba(20, 22, 30, .85); border: 2px solid #3b3d4a; padding: .45em 1em;
+    cursor: pointer; text-align: left; }
+  button:hover:not(:disabled), button:focus-visible { border-color: var(--warm); color: #fff; outline: none; }
+  button:disabled { color: #5d5a55; border-style: dashed; cursor: not-allowed; }
+  /* title */
+  #title { flex-direction: column; align-items: center; justify-content: center; gap: .7em; background: radial-gradient(ellipse at center, rgba(0,0,0,.15), rgba(0,0,0,.7)); }
+  #title h1 { font-size: 2.2em; letter-spacing: .12em; margin: 0 0 .2em; text-shadow: 0 0 18px rgba(255, 180, 94, .35); }
+  #title .sub { color: var(--dim); margin-bottom: 1em; }
+  #title button { min-width: 15em; text-align: center; }
+  #title .meta { color: var(--dim); font-size: .8em; margin-top: 1em; }
+  /* story box */
+  #play { align-items: flex-end; justify-content: center; }
+  #box { width: min(980px, 94vw); margin-bottom: 3vh; background: var(--panel); border: 2px solid #2c2e38; padding: 1em 1.3em 1.1em; box-sizing: border-box; }
+  #lines p { margin: 0 0 .55em; min-height: 1.5em; }
+  #choices { display: flex; flex-direction: column; gap: .4em; margin-top: .6em; }
+  #choices button .k { color: var(--warm); margin-right: .6em; }
+  #choices button .why { color: #6d6a64; font-size: .8em; margin-left: .8em; }
+  #hint { color: var(--dim); font-size: .75em; text-align: right; height: 1.2em; }
+  /* ending */
+  #end { flex-direction: column; align-items: center; justify-content: center; gap: .6em; background: rgba(0, 0, 0, .78); padding: 2vh 3vw; box-sizing: border-box; }
+  #end h2 { margin: 0; font-size: 1.8em; letter-spacing: .08em; }
+  #end .etext { color: var(--ink); max-width: 46em; text-align: center; }
+  #end .count { color: var(--dim); }
+  #mapwrap { width: min(1100px, 94vw); max-height: 55vh; overflow: auto; border: 1px solid #2c2e38; background: rgba(10, 11, 16, .9); }
+  .pathmap { width: 100%; height: auto; display: block; }
+  .pathmap path { fill: none; stroke-width: 2; }
+  .pathmap .e-run { stroke: var(--warm); stroke-width: 3.5; }
+  .pathmap .e-seen { stroke: #57534c; }
+  .pathmap .e-unseen { stroke: #2e2f37; stroke-dasharray: 4 5; }
+  .pathmap text { font: 11px monospace; fill: var(--dim); text-anchor: middle; }
+  .pathmap .n-run circle, .pathmap .n-run rect { fill: var(--warm); stroke: #fff; stroke-width: 1.5; }
+  .pathmap .n-run text { fill: var(--ink); }
+  .pathmap .n-seen circle, .pathmap .n-seen rect { fill: #4a463f; stroke: #807a70; }
+  .pathmap .n-unseen circle, .pathmap .n-unseen rect { fill: #15161c; stroke: #3a3b45; stroke-dasharray: 3 3; }
+  .pathmap .n-unseen text { fill: #4a4a52; }
+  .cold #box, .cold #choices button { border-color: #2a3550; }
+  .cold #choices button .k { color: var(--cold); }
+  .row { display: flex; gap: .6em; }
+  #credits { flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,.85); gap: .8em; }
+  #credits pre { max-width: 80vw; max-height: 60vh; overflow: auto; white-space: pre-wrap; color: var(--dim); font-size: .8em; }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="сцена"></canvas>
+<div id="stage"></div>
+<div id="title" class="screen">
+  <h1>РАЗВИЛКА</h1>
+  <div class="sub">каждый выбор решает, что ты сможешь сделать дальше</div>
+  <button id="btn-new">Начать</button>
+  <button id="btn-continue">Продолжить</button>
+  <button id="btn-credits">Звуки и авторы</button>
+  <div class="meta" id="title-meta"></div>
+</div>
+<div id="play" class="screen">
+  <div id="box">
+    <div id="lines"></div>
+    <div id="choices"></div>
+    <div id="hint"></div>
+  </div>
+</div>
+<div id="end" class="screen">
+  <h2 id="end-title"></h2>
+  <div class="etext" id="end-text"></div>
+  <div class="count" id="end-count"></div>
+  <div id="mapwrap"></div>
+  <div class="row"><button id="btn-again">Пройти ещё раз</button><button id="btn-menu">В меню</button></div>
+</div>
+<div id="credits" class="screen">
+  <h2>Звуки и авторы</h2>
+  <pre id="credits-text">Пока все звуки синтезируются кодом (Web Audio). Список авторов CC BY появится, когда подключим пак.</pre>
+  <button id="btn-credits-back">Назад</button>
+</div>
+<div id="fade"></div>
+<pre id="err"></pre>
+<script>
+  addEventListener('error', (e) => { document.getElementById('err').textContent = String(e.message || e); });
+  addEventListener('unhandledrejection', (e) => { document.getElementById('err').textContent = String(e.reason && e.reason.stack || e.reason); });
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

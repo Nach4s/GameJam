@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "game",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/skills/pixelcore/scripts/serve.mjs", "--port", "8393", "--root", "game"],
+      "port": 8393
+    }
+  ]
+}

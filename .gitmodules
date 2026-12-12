@@ -1,0 +1,3 @@
+[submodule "vendor/gamedev-skills"]
+	path = vendor/gamedev-skills
+	url = https://github.com/gamedev-skills/awesome-gamedev-agent-skills.git

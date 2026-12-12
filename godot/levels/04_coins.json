@@ -1,0 +1,37 @@
+{
+	"id": "mom_04",
+	"text_todo": "ТЕКСТ: тиммейт — intro, goal, fail, hint, win_text, note are working drafts",
+	"section": "§4. Momentum · elastic and inelastic collisions",
+	"title": "A Coin in the Square",
+	"intro": "Flick the first coin along the notebook. It hits the second one, which must stop in the square circled in red.",
+	"goal": "the second coin stops in the red square (5.0–5.5 m).",
+	"sim": "coins",
+	"world": {
+		"width": 12, "height": 7, "gravity": 9.8,
+		"stack": { "x1": 1.5, "h": 0.6 },
+		"coin1_x": 1.75, "coin2_x": 2.8,
+		"notebook": { "x0": 1.5, "x1": 10.0 },
+		"cell": { "x0": 5.0, "x1": 5.5 },
+		"wall": { "x": 11.0, "h": 3.0, "thick": 0.3 }
+	},
+	"params": [
+		{ "id": "m1",    "name": "First coin mass",  "unit": "g",   "min": 2,   "max": 10,  "step": 1,    "start": 5 },
+		{ "id": "m2",    "name": "Second coin mass", "unit": "g",   "min": 2,   "max": 10,  "step": 1,    "start": 5 },
+		{ "id": "speed", "name": "Flick speed",      "unit": "m/s", "min": 1,   "max": 6,   "step": 0.25, "start": 3 },
+		{ "id": "e",     "name": "Bounciness e",     "unit": "",    "min": 0,   "max": 1,   "step": 0.1,  "start": 0.5 },
+		{ "id": "mu",    "name": "Friction μ",       "unit": "",    "min": 0.1, "max": 0.5, "step": 0.05, "start": 0.3, "locked": true }
+	],
+	"solutions": [
+		{ "m1": 5, "m2": 5, "speed": 4.75, "e": 0.8, "mu": 0.3 },
+		{ "m1": 9, "m2": 3, "speed": 4.75, "e": 0.2, "mu": 0.3 },
+		{ "m1": 5, "m2": 2, "speed": 5.75, "e": 0,   "mu": 0.3 }
+	],
+	"fail": {
+		"short": "Too short: the second coin got too little momentum.",
+		"long": "Too far: the second coin slid past the square.",
+		"miss": "The first coin stopped before it reached the second: friction ate all its speed."
+	},
+	"hint": "A hit keeps the momentum: m1v1 = m1u1 + m2u2. The second coin gets u2 = (1 + e)·m1·v1 / (m1 + m2): a heavy first coin and a bouncy hit push harder.",
+	"win_text": "Right in the square!",
+	"note": "PLACEHOLDER. \"Two coins from the pocket of an old jacket. One was mine. I never gave the other one back.\""
+}

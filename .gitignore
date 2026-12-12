@@ -1,0 +1,7 @@
+# Godot editor binaries: over GitHub's 100 MB file limit (download Godot 4.8 from godotengine.org into tools/godot/)
+tools/godot/
+tools/godot_dl/
+# Godot's generated import cache
+godot/.godot/
+# pixelcore page servers' scratch
+**/node_modules/

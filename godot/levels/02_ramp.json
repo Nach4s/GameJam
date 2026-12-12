@@ -1,0 +1,35 @@
+{
+	"id": "dyn_02",
+	"text_todo": "ТЕКСТ: тиммейт — intro, goal, fail, hint, win_text, note are working drafts",
+	"section": "§2. Dynamics · friction",
+	"title": "The Eraser and the Slope",
+	"intro": "A ruler leans on the books like a slide. Push the eraser so it stops right on the chalk mark.",
+	"goal": "the eraser stops on the chalk mark (6.0–6.6 m).",
+	"sim": "ramp",
+	"world": {
+		"width": 12, "height": 7, "gravity": 9.8,
+		"stack": { "x1": 1.5 },
+		"mark": { "x0": 6.0, "x1": 6.6 },
+		"wall": { "x": 11.0, "h": 3.0, "thick": 0.3 }
+	},
+	"params": [
+		{ "id": "angle",  "name": "Slope angle",   "unit": "°",   "min": 10,   "max": 45,  "step": 5,    "start": 20 },
+		{ "id": "mu",     "name": "Friction μ",    "unit": "",    "min": 0.1,  "max": 0.8, "step": 0.05, "start": 0.4 },
+		{ "id": "push",   "name": "Push",          "unit": "m/s", "min": 0,    "max": 3,   "step": 0.5,  "start": 0 },
+		{ "id": "length", "name": "Slope length",  "unit": "m",   "min": 1,    "max": 4,   "step": 0.5,  "start": 2 },
+		{ "id": "mass",   "name": "Eraser mass",   "unit": "kg",  "min": 0.05, "max": 0.5, "step": 0.05, "start": 0.1, "locked": true }
+	],
+	"solutions": [
+		{ "angle": 40, "mu": 0.25, "push": 0,   "length": 2, "mass": 0.1 },
+		{ "angle": 35, "mu": 0.35, "push": 0.5, "length": 3, "mass": 0.1 },
+		{ "angle": 45, "mu": 0.3,  "push": 1.5, "length": 2, "mass": 0.1 }
+	],
+	"fail": {
+		"short": "Too short: friction ate its speed before the mark.",
+		"long": "Too far: the slope is too high or the friction too low.",
+		"stuck": "The eraser did not move: static friction holds it while tan(angle) is not above μ."
+	},
+	"hint": "The eraser slides h / μ + v² / (2μg) from the slope's top: the mass cancels. The slope's height is h = length · sin(angle).",
+	"win_text": "Right on the mark!",
+	"note": "PLACEHOLDER. \"The chalk stayed on my fingers for a week. Someone had marked here before, where to stop.\""
+}

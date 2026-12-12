@@ -1,0 +1,499 @@
+{
+ "version": 1,
+ "size": [
+  320,
+  180
+ ],
+ "scene": [
+  320,
+  180
+ ],
+ "seed": 1,
+ "tones": "local",
+ "source": {
+  "kind": "brief"
+ },
+ "palette": {
+  "colors": [
+   1843244,
+   3356742,
+   5001826,
+   6778237,
+   8686233,
+   330520,
+   989224,
+   1844792,
+   2831686,
+   3884117,
+   2829877,
+   4803926,
+   6975096,
+   9277851,
+   11712191,
+   1707527,
+   2825493,
+   4075044,
+   5259319,
+   6509386,
+   2627853,
+   4206369,
+   5916214,
+   7561040,
+   9271915,
+   3414789,
+   5255707,
+   7228466,
+   9070672,
+   10913391,
+   2691844,
+   4269845,
+   5913640,
+   7427137,
+   9006170,
+   1381657,
+   2565932,
+   3816000,
+   5132116,
+   6579306,
+   8215343,
+   12359011,
+   16765594,
+   16773564,
+   16773569,
+   2101254,
+   3481877,
+   4863014,
+   6179131,
+   7560785
+  ],
+  "ramps": {
+   "r1": [
+    1843244,
+    3356742,
+    5001826,
+    6778237,
+    8686233
+   ],
+   "r2": [
+    330520,
+    989224,
+    1844792,
+    2831686,
+    3884117
+   ],
+   "r3": [
+    2829877,
+    4803926,
+    6975096,
+    9277851,
+    11712191
+   ],
+   "r4": [
+    1707527,
+    2825493,
+    4075044,
+    5259319,
+    6509386
+   ],
+   "r5": [
+    2627853,
+    4206369,
+    5916214,
+    7561040,
+    9271915
+   ],
+   "r6": [
+    3414789,
+    5255707,
+    7228466,
+    9070672,
+    10913391
+   ],
+   "r7": [
+    2691844,
+    4269845,
+    5913640,
+    7427137,
+    9006170
+   ],
+   "r8": [
+    1381657,
+    2565932,
+    3816000,
+    5132116,
+    6579306
+   ],
+   "r9": [
+    8215343,
+    12359011,
+    16765594,
+    16773564,
+    16773569
+   ],
+   "r10": [
+    2101254,
+    3481877,
+    4863014,
+    6179131,
+    7560785
+   ]
+  }
+ },
+ "planes": [
+  {
+   "name": "play",
+   "depth": 0,
+   "value": [
+    27,
+    97
+   ]
+  },
+  {
+   "name": "backwall",
+   "depth": 1,
+   "value": [
+    19,
+    62
+   ]
+  },
+  {
+   "name": "sky",
+   "depth": 1,
+   "value": [
+    20,
+    60
+   ]
+  }
+ ],
+ "shapes": [
+  {
+   "id": "wall",
+   "plane": "backwall",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0,
+     1,
+     0.8
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r1",
+    "body": 2,
+    "pattern": {
+     "kind": "panels",
+     "cell": 0.03
+    },
+    "cast": "none"
+   },
+   "tone": 5001826
+  },
+  {
+   "id": "window",
+   "plane": "backwall",
+   "role": "opening",
+   "shape": {
+    "box": [
+     0.56,
+     0.14,
+     0.28,
+     0.42
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r2",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 1844792
+  },
+  {
+   "id": "sill",
+   "plane": "backwall",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.54,
+     0.56,
+     0.32,
+     0.03
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r3",
+    "body": 2,
+    "pattern": {
+     "kind": "grain",
+     "cell": 0.03
+    },
+    "cast": "none"
+   },
+   "tone": 6975096
+  },
+  {
+   "id": "door",
+   "plane": "backwall",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.05,
+     0.22,
+     0.15,
+     0.58
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r4",
+    "body": 2,
+    "pattern": {
+     "kind": "panels",
+     "cell": 0.03
+    },
+    "cast": "none"
+   },
+   "tone": 4075044
+  },
+  {
+   "id": "floor",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0.8,
+     1,
+     0.2
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "pitch": 70
+   },
+   "material": {
+    "ramp": "r5",
+    "body": 2,
+    "pattern": {
+     "kind": "boards",
+     "cell": 0.03
+    },
+    "cast": "form"
+   },
+   "tone": 5916214
+  },
+  {
+   "id": "table",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.26,
+     0.6,
+     0.3,
+     0.05
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r6",
+    "body": 2,
+    "pattern": {
+     "kind": "grain",
+     "cell": 0.03
+    },
+    "cast": "form"
+   },
+   "tone": 7228466
+  },
+  {
+   "id": "legL",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.28,
+     0.65,
+     0.025,
+     0.15
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "material": {
+    "ramp": "r7",
+    "body": 2,
+    "cast": "form"
+   },
+   "tone": 5913640
+  },
+  {
+   "id": "legR",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.515,
+     0.65,
+     0.025,
+     0.15
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "material": {
+    "ramp": "r7",
+    "body": 2,
+    "cast": "form"
+   },
+   "tone": 5913640
+  },
+  {
+   "id": "stand",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.335,
+     0.52,
+     0.01,
+     0.08
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r8",
+    "body": 2,
+    "cast": "form"
+   },
+   "tone": 3816000
+  },
+  {
+   "id": "lamp",
+   "plane": "play",
+   "role": "light",
+   "shape": {
+    "box": [
+     0.315,
+     0.47,
+     0.05,
+     0.05
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "dome"
+   },
+   "material": {
+    "ramp": "r9",
+    "body": 2,
+    "emis": 110,
+    "cast": "none"
+   },
+   "tone": 16765594
+  },
+  {
+   "id": "chair",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.6,
+     0.55,
+     0.08,
+     0.25
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r10",
+    "body": 2,
+    "pattern": {
+     "kind": "boards",
+     "cell": 0.03
+    },
+    "cast": "form"
+   },
+   "tone": 4863014
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 300,
+   "elevation": 30,
+   "behind": false,
+   "color": 9084100,
+   "intensity": 0.5
+  },
+  "fill": {
+   "near": 0.42,
+   "far": 0.46
+  },
+  "haze": {
+   "color": 2239034,
+   "from": 0.2,
+   "to": 0.5
+  },
+  "lamps": [
+   {
+    "plane": "play",
+    "color": 16756832,
+    "radius": 0.55,
+    "x": 0.34,
+    "y": 0.5
+   },
+   {
+    "plane": "backwall",
+    "color": 7310536,
+    "radius": 0.45,
+    "x": 0.7,
+    "y": 0.35
+   }
+  ],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "window",
+   "box": [
+    0.56,
+    0.14,
+    0.28,
+    0.42
+   ],
+   "shape": "window"
+  },
+  {
+   "name": "table",
+   "box": [
+    0.26,
+    0.47,
+    0.3,
+    0.33
+   ],
+   "shape": "table"
+  }
+ ]
+}

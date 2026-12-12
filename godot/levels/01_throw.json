@@ -1,0 +1,107 @@
+{
+	"id": "kin_01",
+	"section": "§1. Kinematics · projectile motion",
+	"title": "The Wall and the Cup",
+	"intro": "Throw the paper ball over the ruler into the cup. Does its mass even matter?",
+	"goal": "the ball lands in the cup (9.0–9.8 m) without touching the ruler.",
+	"sim": "projectile",
+	"world": {
+		"width": 12,
+		"height": 7,
+		"gravity": 9.8,
+		"launch_x": 1.2,
+		"hand": [
+			0.5,
+			1.05
+		],
+		"wall": {
+			"x": 4.5,
+			"h": 3.5,
+			"thick": 0.3
+		},
+		"basket": {
+			"x0": 9,
+			"x1": 9.8,
+			"h": 0.6
+		}
+	},
+	"params": [
+		{
+			"id": "angle",
+			"name": "Throw angle",
+			"unit": "°",
+			"min": 15,
+			"max": 75,
+			"step": 5,
+			"start": 30
+		},
+		{
+			"id": "speed",
+			"name": "Launch speed",
+			"unit": "m/s",
+			"min": 4,
+			"max": 16,
+			"step": 0.5,
+			"start": 8
+		},
+		{
+			"id": "height",
+			"name": "Stack height",
+			"unit": "m",
+			"min": 0,
+			"max": 3,
+			"step": 0.5,
+			"start": 0.5
+		},
+		{
+			"id": "mass",
+			"name": "Ball mass",
+			"unit": "kg",
+			"min": 0.5,
+			"max": 5,
+			"step": 0.5,
+			"start": 1
+		},
+		{
+			"id": "drag",
+			"name": "Air drag",
+			"unit": "kg/m",
+			"min": 0,
+			"max": 0.1,
+			"step": 0.01,
+			"start": 0,
+			"locked": true
+		}
+	],
+	"solutions": [
+		{
+			"angle": 35,
+			"speed": 8,
+			"height": 1.5,
+			"mass": 2,
+			"drag": 0
+		},
+		{
+			"angle": 60,
+			"speed": 9.5,
+			"height": 0,
+			"mass": 5,
+			"drag": 0
+		},
+		{
+			"angle": 75,
+			"speed": 12.5,
+			"height": 0.5,
+			"mass": 1,
+			"drag": 0
+		}
+	],
+	"fail": {
+		"wall": "The ball hit the ruler: the path is too low.",
+		"short": "Too short: the ball landed before the cup.",
+		"long": "Too far: the ball flew past the cup."
+	},
+	"hint": "Without air drag the mass changes nothing. The range depends on the angle and the speed; a higher stack gives you room over the ruler.",
+	"win_text": "Right in the cup!",
+	"note": "PLACEHOLDER. \"If you are reading this, you got through the first door again. Don't ask why yet. Just keep going.\""
+}

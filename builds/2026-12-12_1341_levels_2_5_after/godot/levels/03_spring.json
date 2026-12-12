@@ -1,0 +1,35 @@
+{
+	"id": "nrg_03",
+	"text_todo": "ТЕКСТ: тиммейт — intro, goal, fail, hint, win_text, note are working drafts",
+	"section": "§3. Energy · elastic force",
+	"title": "The Pen Spring",
+	"intro": "The spring from a pen is squeezed and holds a paper ball. Let it go so the ball lands on the pencil case.",
+	"goal": "the ball lands on top of the pencil case (7.0–8.5 m).",
+	"sim": "spring",
+	"world": {
+		"width": 12, "height": 7, "gravity": 9.8,
+		"stack": { "x1": 1.5, "h": 1.0 },
+		"case": { "x0": 7.0, "x1": 8.5 },
+		"wall": { "x": 11.0, "h": 3.0, "thick": 0.3 }
+	},
+	"params": [
+		{ "id": "k",     "name": "Stiffness k",        "unit": "N/m", "min": 100, "max": 500, "step": 50,  "start": 200 },
+		{ "id": "x",     "name": "Squeeze x",          "unit": "cm",  "min": 2,   "max": 10,  "step": 1,   "start": 4 },
+		{ "id": "mass",  "name": "Ball mass",          "unit": "g",   "min": 10,  "max": 50,  "step": 5,   "start": 30 },
+		{ "id": "angle", "name": "Spring angle",       "unit": "°",   "min": 15,  "max": 75,  "step": 5,   "start": 30 },
+		{ "id": "shelf", "name": "Pencil case height", "unit": "m",   "min": 0.4, "max": 1.6, "step": 0.2, "start": 0.8, "locked": true }
+	],
+	"solutions": [
+		{ "k": 450, "x": 6, "mass": 30, "angle": 25, "shelf": 0.8 },
+		{ "k": 200, "x": 8, "mass": 15, "angle": 70, "shelf": 0.8 },
+		{ "k": 350, "x": 8, "mass": 45, "angle": 30, "shelf": 0.8 }
+	],
+	"fail": {
+		"short": "Too short: the spring did not give it enough energy.",
+		"long": "Too far: the ball flew over the pencil case.",
+		"weak": "The spring could not even push the ball out: kx² is too small for that mass."
+	},
+	"hint": "The spring's energy kx²/2 becomes the ball's mv²/2. A lighter ball flies faster: v = x·√(k/m).",
+	"win_text": "The ball is on the pencil case!",
+	"note": "PLACEHOLDER. \"Somebody took this pen apart long before me. The spring still remembers being squeezed.\""
+}

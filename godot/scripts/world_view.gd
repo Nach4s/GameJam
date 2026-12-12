@@ -1,0 +1,144 @@
+extends Node2D
+## Draws a level's sim in metres on the art-pixel grid: a backdrop page (or a plain fill and a metre grid),
+## the ghost of the last try, then the sim itself (sim.draw).
+##
+## main.gd puts this node in a SubViewport of ART_SIZE art px that is shown x2 with nearest filtering,
+## so every position here is a whole art pixel: one art px = 2 screen px. Sprites are drawn 1:1.
+
+const ART_SIZE := Vector2i(640, 360)  # the field in art px: the whole 1280x720 screen at x2
+const PPM := 32                       # art px per metre: a 12 x 7 m world is 384 x 224 art px
+const GROUND_PX := 52                 # art px below the world's y = 0 (the ground and what is under it)
+
+const COL_BG := Color("161a24")
+const COL_GRID := Color(1, 1, 1, 0.06)
+const COL_GRID_TEXT := Color(1, 1, 1, 0.3)
+const COL_GHOST := Color(1, 1, 1, 0.22)
+
+var area := Rect2(Vector2.ZERO, Vector2(ART_SIZE))
+var sim = null                        # a sim (scripts/sims), untyped: its methods are its own
+var running := false
+var ghost := PackedVector2Array()     # metres
+var wall_h := NAN                     # the wall height as drawn while it sinks (metres); NAN = the level's
+var ledge_h := NAN                    # the ledge height as drawn while it eases (metres); NAN = the param
+var hide_body := false               # true while the body is still in the thrower's hand
+const BOOKS := 8                       # art/props book0..book7
+const BOOK_JITTER := [0, -2, 1, -3, 0, -1, 2, -2, 1, -1]   # px: the books' right ends do not line up
+static var _TEX := {}
+var backdrop: Texture2D = null        # a page for the whole field, ART_SIZE px; null = plain fill and grid
+
+var _scale := float(PPM)              # art px per metre
+var _origin := Vector2.ZERO           # art px of the world point (0, 0)
+
+
+## metres (y up) -> art px, snapped to whole pixels
+func m2p(m: Vector2) -> Vector2:
+	return (_origin + Vector2(m.x, -m.y) * _scale).round()
+
+
+## the field's left and right edges in metres
+func left_m() -> float:
+	return (area.position.x - _origin.x) / _scale
+
+
+func right_m() -> float:
+	return (area.end.x - _origin.x) / _scale
+
+
+func mlen(m: float) -> float:
+	return roundf(m * _scale)
+
+
+func _fit() -> void:
+	if sim == null:
+		return
+	var b: Rect2 = sim.bounds()
+	_scale = float(PPM)
+	if b.size.x * _scale > area.size.x or b.size.y * _scale > area.size.y - GROUND_PX:
+		_scale = float(PPM / 2)       # a world too big for the field: half scale, still whole px
+		push_warning("world %s m does not fit at %d px/m" % [b.size, PPM])
+	var left := roundf((area.size.x - b.size.x * _scale) * 0.5)
+	_origin = Vector2(left - b.position.x * _scale, area.end.y - GROUND_PX + b.position.y * _scale)
+
+
+func show_sim(s, is_running: bool) -> void:
+	sim = s
+	running = is_running
+	_fit()
+	queue_redraw()
+
+
+func _draw() -> void:
+	if backdrop != null:
+		draw_texture(backdrop, area.position)
+	else:
+		draw_rect(area, COL_BG)
+	if sim == null:
+		return
+	if backdrop == null:
+		var b: Rect2 = sim.bounds()
+		for i in range(int(ceil(b.size.x)) + 1):
+			var x := b.position.x + i
+			draw_line(m2p(Vector2(x, 0)), m2p(Vector2(x, b.size.y)), COL_GRID, -1.0)
+		for j in range(int(ceil(b.size.y)) + 1):
+			draw_line(m2p(Vector2(b.position.x, j)), m2p(Vector2(b.end.x, j)), COL_GRID, -1.0)
+	if ghost.size() > 1:
+		var px := PackedVector2Array()
+		for q in ghost:
+			px.append(m2p(q))
+		draw_polyline(px, COL_GHOST, -1.0)
+	sim.draw(self, running)
+
+
+# ---------------------------------------------------------------- the frame every level shares (sims call these)
+
+## a prop from res://art/props, or null (then plain shapes)
+func tex(name: String) -> Texture2D:
+	if not _TEX.has(name):
+		var path := "res://art/props/%s.png" % name
+		_TEX[name] = load(path) if ResourceLoader.exists(path) else null
+	return _TEX[name]
+
+
+## the desk across the whole field; its top board is the ground line (y = 0)
+func draw_desk() -> void:
+	var gy: float = m2p(Vector2.ZERO).y
+	var desk := tex("deskw")
+	if desk == null:
+		draw_rect(Rect2(area.position.x, gy, area.size.x, area.end.y - gy), Color("3b3f4a"))
+		return
+	var h := minf(desk.get_height(), area.end.y - gy)
+	var x := area.position.x
+	while x < area.end.x:                       # the wide desk is as wide as the field; tiles only if it ever grows
+		draw_texture_rect_region(desk, Rect2(x, gy, desk.get_width(), h), Rect2(0, 0, desk.get_width(), h))
+		x += desk.get_width()
+
+
+## the stack of books: one column ending at x_right_m, h_m tall (the place the hero throws from). Below the
+## desk's top the books go on behind it, so the stack eases up and down whole.
+func draw_stack(x_right_m: float, h_m: float) -> void:
+	if h_m <= 0.0:
+		return
+	var gy: float = m2p(Vector2.ZERO).y
+	var top_y: float = m2p(Vector2(0, h_m)).y
+	var right: float = m2p(Vector2(x_right_m, 0)).x
+	if tex("book0") == null:
+		draw_rect(Rect2(right - mlen(2.1), top_y, mlen(2.1), gy - top_y), Color("4a5060"))
+		return
+	var y := top_y
+	var i := 0
+	while y < gy and i < 64:
+		var bt: Texture2D = tex("book%d" % (i % BOOKS))
+		draw_texture(bt, Vector2(right + BOOK_JITTER[i % BOOK_JITTER.size()] - bt.get_width(), y))
+		y += bt.get_height()
+		i += 1
+
+
+## the ruler gate standing on end at x_m: its top end up, the rest under the desk
+func draw_ruler(x_m: float, thick_m: float, h_m: float) -> void:
+	var top_left: Vector2 = m2p(Vector2(x_m, h_m))
+	var size := Vector2(mlen(thick_m), mlen(h_m))
+	var ruler := tex("ruler")
+	if ruler != null:
+		draw_texture_rect_region(ruler, Rect2(top_left, size), Rect2(0, 0, ruler.get_width(), minf(size.y, ruler.get_height())))
+	else:
+		draw_rect(Rect2(top_left, size), Color("8a5a36"))
