@@ -266,6 +266,7 @@ static func _glow(c: CanvasItem, p: Vector2, r: float, col: Color) -> void:
 ## a looping pixelfx sheet from res://art/fx (its JSON gives frame rects, fps and pivot), drawn with its pivot
 ## on the given point, on the art grid; t picks the frame, so several copies can run out of step
 static var _sheets := {}
+var clear_ribbon := false   # the tether: no climbers or pulses on the ribbon (a level hangs its own hardware there)
 
 
 static func _sheet(name: String) -> Dictionary:
@@ -345,12 +346,12 @@ func _tether(c: CanvasItem, t: float) -> void:
 	_prop(c, "gravity-field", Vector2(167, 43), t)
 	_prop(c, "gravity-field", Vector2(512, 43), t + 0.9)
 	# energy pulses climbing the tether's core
-	for k in 5:
+	for k in (0 if clear_ribbon else 5):
 		var y := floorf(308.0 - fposmod(t * 90.0 + k * 66.0, 330.0))
 		c.draw_rect(Rect2(400, y, 3, 6), Color("8ae8f8"))
 		_glow(c, Vector2(401.5, y + 3), 5.0, Color(0.5, 0.9, 1.0, 0.1))
 	# the climbers: a train of three pixelfx cars (art/fx_src/climber-pod.js) riding up the ribbon
-	for k in 3:
+	for k in (0 if clear_ribbon else 3):
 		var y := floorf(340.0 - fposmod(t * 22.0 + k * 120.0, 400.0))
 		_glow(c, Vector2(401, y - 2), 11.0, Color(1.0, 0.95, 0.7, 0.08))
 		_prop(c, "climber-pod", Vector2(401, y), t + k * 0.33)

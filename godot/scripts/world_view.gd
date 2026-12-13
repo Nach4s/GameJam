@@ -193,6 +193,66 @@ func _draw() -> void:
 
 # ---------------------------------------------------------------- the frame every level shares (sims call these)
 
+## pixelfx kit sprites (art/fx/<name>.png + .json) for the levels' hardware; false when the sheet is missing
+func has_sheet(name: String) -> bool:
+	return ResourceLoader.exists("res://art/fx/%s.png" % name)
+
+
+## one frame of a kit sprite at its pivot (t picks the frame of an animated one)
+func prop(name: String, at: Vector2, t := 0.0, flip := false) -> void:
+	Ambience._prop(self, name, at, t, flip)
+
+
+## a seamless kit tile repeated along x from x0 to x1, its pivot row on y; the last copy is cut, not squeezed
+func tile_x(name: String, x0: float, x1: float, y: float) -> void:
+	var d: Dictionary = Ambience._sheet(name)
+	var r: Rect2 = d["rects"][0]
+	var top := roundf(y - d["pivot"].y)
+	var x := roundf(x0)
+	while x < x1:
+		var w := minf(r.size.x, roundf(x1) - x)
+		draw_texture_rect_region(d["tex"], Rect2(x, top, w, r.size.y), Rect2(r.position, Vector2(w, r.size.y)))
+		x += r.size.x
+
+
+## the same, repeated down from y0 to y1, its pivot column on x
+func tile_y(name: String, x: float, y0: float, y1: float) -> void:
+	var d: Dictionary = Ambience._sheet(name)
+	var r: Rect2 = d["rects"][0]
+	var left := roundf(x - d["pivot"].x)
+	var y := roundf(y0)
+	while y < y1:
+		var hh := minf(r.size.y, roundf(y1) - y)
+		draw_texture_rect_region(d["tex"], Rect2(left, y, r.size.x, hh), Rect2(r.position, Vector2(r.size.x, hh)))
+		y += r.size.y
+
+
+## a kit sprite turned by `angle` (screen radians, clockwise) about its pivot
+func prop_turned(name: String, at: Vector2, angle: float) -> void:
+	draw_set_transform(at.round(), angle)
+	Ambience._prop(self, name, Vector2.ZERO, 0.0)
+	draw_set_transform(Vector2.ZERO)
+
+
+## a seamless kit tile laid along the segment a -> b (its pivot row on the line), e.g. a slope
+func tile_line(name: String, a: Vector2, b: Vector2) -> void:
+	var d: Dictionary = Ambience._sheet(name)
+	var r: Rect2 = d["rects"][0]
+	var length := a.distance_to(b)
+	draw_set_transform(a.round(), (b - a).angle())
+	var x := 0.0
+	while x < length:
+		var w := minf(r.size.x, ceilf(length - x))
+		draw_texture_rect_region(d["tex"], Rect2(x, -d["pivot"].y, w, r.size.y), Rect2(r.position, Vector2(w, r.size.y)))
+		x += r.size.x
+	draw_set_transform(Vector2.ZERO)
+
+
+## the time of the location's own loop, for animated kit sprites
+func kit_t() -> float:
+	return _amb_t
+
+
 ## a prop from res://art/props, or null (then plain shapes)
 func tex(name: String) -> Texture2D:
 	if not _TEX.has(name):

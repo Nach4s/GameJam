@@ -1,0 +1,391 @@
+{
+ "frames": [
+  {
+   "filename": "yard-console-armed 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 1",
+   "frame": {
+    "x": 26,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 2",
+   "frame": {
+    "x": 52,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 3",
+   "frame": {
+    "x": 78,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 4",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 5",
+   "frame": {
+    "x": 0,
+    "y": 38,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 6",
+   "frame": {
+    "x": 26,
+    "y": 38,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 7",
+   "frame": {
+    "x": 52,
+    "y": 38,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 8",
+   "frame": {
+    "x": 78,
+    "y": 38,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 9",
+   "frame": {
+    "x": 104,
+    "y": 38,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 10",
+   "frame": {
+    "x": 0,
+    "y": 76,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 11",
+   "frame": {
+    "x": 26,
+    "y": 76,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 12",
+   "frame": {
+    "x": 52,
+    "y": 76,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 13",
+   "frame": {
+    "x": 78,
+    "y": 76,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 14",
+   "frame": {
+    "x": 104,
+    "y": 76,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  },
+  {
+   "filename": "yard-console-armed 15",
+   "frame": {
+    "x": 0,
+    "y": 114,
+    "w": 26,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 38
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "yard-console-armed.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 130,
+   "h": 152
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "yard-console-armed",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "kit/yard-console-armed",
+   "name": "Yard console, armed",
+   "fps": 10,
+   "loop": true,
+   "frames": 16,
+   "frameSize": [
+    26,
+    38
+   ],
+   "pivot": [
+    13,
+    37
+   ],
+   "columns": 5
+  }
+ }
+}

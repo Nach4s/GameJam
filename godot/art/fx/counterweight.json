@@ -1,0 +1,61 @@
+{
+ "frames": [
+  {
+   "filename": "counterweight 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 28
+   },
+   "duration": 1000
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "counterweight.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 24,
+   "h": 28
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "counterweight",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "kit/counterweight",
+   "name": "Counterweight",
+   "fps": 1,
+   "loop": true,
+   "frames": 1,
+   "frameSize": [
+    24,
+    28
+   ],
+   "pivot": [
+    12,
+    27
+   ],
+   "columns": 1
+  }
+ }
+}

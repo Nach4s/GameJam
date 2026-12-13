@@ -1,0 +1,61 @@
+{
+ "frames": [
+  {
+   "filename": "lock-clamp 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 13
+   },
+   "duration": 1000
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "lock-clamp.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 36,
+   "h": 13
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "lock-clamp",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "kit/lock-clamp",
+   "name": "Lock clamp",
+   "fps": 1,
+   "loop": true,
+   "frames": 1,
+   "frameSize": [
+    36,
+    13
+   ],
+   "pivot": [
+    0,
+    13
+   ],
+   "columns": 1
+  }
+ }
+}

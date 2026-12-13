@@ -1,0 +1,61 @@
+{
+ "frames": [
+  {
+   "filename": "deck-end 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 22
+   },
+   "duration": 1000
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "deck-end.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 12,
+   "h": 22
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "deck-end",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "kit/deck-end",
+   "name": "Deck end",
+   "fps": 1,
+   "loop": true,
+   "frames": 1,
+   "frameSize": [
+    12,
+    22
+   ],
+   "pivot": [
+    6,
+    6
+   ],
+   "columns": 1
+  }
+ }
+}

@@ -45,14 +45,20 @@ static func draw(view, sim) -> void:
 			view.draw_rect(Rect2(left - Vector2(3, y), Vector2(6, 4)), RED)
 	_rope(view, anchor_l, eye, CYAN, sim.broken == "left")
 	_rope(view, anchor_r, eye, AMBER, sim.broken == "right")
-	view.draw_circle(eye, 8, INK)
-	view.draw_circle(eye, 6, EDGE)
-	view.draw_circle(eye, 3, IRON)
+	if view.has_sheet("load-ring"):
+		view.prop("load-ring", eye)
+	else:
+		view.draw_circle(eye, 8, INK)
+		view.draw_circle(eye, 6, EDGE)
+		view.draw_circle(eye, 3, IRON)
 	_console(view, view.m2p(sim.feet()), sim.armed)
 	_gate(view, sim)
 
 
 static func _walkway(view, start: float, end: float, y: float) -> void:
+	if view.has_sheet("yard-walkway"):
+		view.tile_x("yard-walkway", start, end, y)
+		return
 	view.draw_rect(Rect2(start, y, end - start, 52), IRON)
 	view.draw_rect(Rect2(start, y, end - start, 2), EDGE)
 	view.draw_rect(Rect2(start, y + 5, end - start, 5), INK)
@@ -65,6 +71,17 @@ static func _walkway(view, start: float, end: float, y: float) -> void:
 
 static func _rail(view, rail_y: float, ground: float) -> void:
 	# The rail extends beyond both extreme anchor positions.
+	if view.has_sheet("gantry-beam"):
+		for x in [63, 577]:
+			view.tile_y("gantry-leg", x, rail_y, ground)
+			var dx := 34 if x < 320 else -34
+			view.draw_line(Vector2(x, rail_y + 40), Vector2(x + dx, rail_y + 6), INK, 5)
+			view.draw_line(Vector2(x, rail_y + 40), Vector2(x + dx, rail_y + 6), STEEL, 2)
+		view.tile_x("gantry-beam", 50, 590, rail_y)
+		for i in 49:
+			var tick := 3 if i % 4 == 0 else 1
+			view.draw_rect(Rect2(128 + i * 8, rail_y - 9, 1, tick), AMBER if i % 4 == 0 else EDGE)
+		return
 	for x in [63, 577]:
 		view.draw_rect(Rect2(x - 6, rail_y - 8, 12, ground - rail_y + 8), INK)
 		view.draw_rect(Rect2(x - 4, rail_y, 6, ground - rail_y), IRON)
@@ -83,8 +100,30 @@ static func _rail(view, rail_y: float, ground: float) -> void:
 
 
 static func _rope(view, anchor: Vector2, eye: Vector2, color: Color, snapped: bool) -> void:
-	var end := anchor.lerp(eye, 0.36) if snapped else eye
 	var tint := RED if snapped else color
+	if view.has_sheet("anchor-trolley"):
+		# the trolley rides the beam; the cable leaves its shackle, a braided steel line with its colour on the core
+		var pin := anchor + Vector2(0, 9)
+		var cut := pin.lerp(eye, 0.36) if snapped else eye
+		view.draw_line(pin, cut, INK, 4)
+		view.draw_line(pin, cut, STEEL, 2)
+		var n := int(pin.distance_to(cut) / 4.0)
+		for i in n:
+			if i % 2 == 0:
+				view.draw_rect(Rect2(pin.lerp(cut, (i + 0.5) / maxf(n, 1)).round(), Vector2(1, 1)), tint)
+		if snapped:
+			for i in 5:
+				view.draw_line(cut, cut + Vector2(i * 2 - 4, 5 + i % 3), RED, 1)
+		elif color == AMBER:
+			var splice := pin.lerp(eye, 0.45)
+			view.draw_line(splice, pin.lerp(eye, 0.52), RUST, 4)
+			view.draw_line(splice, splice + Vector2(-5, 1), AMBER)
+			view.draw_line(splice, splice + Vector2(3, 5), AMBER)
+		view.prop("anchor-trolley", anchor)
+		view.draw_rect(Rect2((anchor + Vector2(-3, -3)).round(), Vector2(6, 5)), Color(tint, 0.9))
+		view.draw_rect(Rect2((anchor + Vector2(-2, -3)).round(), Vector2(2, 1)), Color("fff6e0"))
+		return
+	var end := anchor.lerp(eye, 0.36) if snapped else eye
 	view.draw_line(anchor, end, INK, 5)
 	view.draw_line(anchor, end, tint, 2)
 	if snapped:
@@ -104,6 +143,13 @@ static func _rope(view, anchor: Vector2, eye: Vector2, color: Color, snapped: bo
 
 
 static func _draw_deck(view, left: Vector2, right: Vector2, armed: bool) -> void:
+	if view.has_sheet("hazard-deck"):
+		view.tile_x("hazard-deck", left.x, right.x, left.y)
+		if armed:
+			view.draw_rect(Rect2(left.round(), Vector2(right.x - left.x, 1)), CYAN)
+		for end in [left, right]:
+			view.prop("deck-end", end)
+		return
 	var width := right.x - left.x
 	view.draw_rect(Rect2(left, Vector2(width, 15)), INK)
 	view.draw_rect(Rect2(left, Vector2(width, 3)), CYAN if armed else EDGE)
@@ -117,6 +163,9 @@ static func _draw_deck(view, left: Vector2, right: Vector2, armed: bool) -> void
 
 
 static func _console(view, feet: Vector2, armed: bool) -> void:
+	if view.has_sheet("yard-console"):
+		view.prop("yard-console-armed" if armed else "yard-console", feet, view.kit_t())
+		return
 	view.draw_rect(Rect2(feet - Vector2(6, 22), Vector2(12, 22)), IRON)
 	view.draw_rect(Rect2(feet - Vector2(10, 29), Vector2(20, 15)), STEEL)
 	view.draw_rect(Rect2(feet - Vector2(8, 27), Vector2(16, 10)), INK)
@@ -133,6 +182,12 @@ static func _gate(view, sim) -> void:
 	var width: float = view.mlen(wall.thick)
 	var size := Vector2(width, view.mlen(height))
 	var tint := GREEN if sim.outcome.get("win", false) else AMBER
+	if view.has_sheet("shutter-gate"):
+		var cx := roundf(top.x + width * 0.5)
+		view.tile_y("shutter-gate", cx, top.y, top.y + size.y)
+		view.draw_rect(Rect2(cx - 10, top.y - 3, 20, 3), INK)
+		view.draw_rect(Rect2(cx - 10, top.y - 3, 20, 1), tint)
+		return
 	view.draw_rect(Rect2(top, size), STEEL)
 	view.draw_rect(Rect2(top, Vector2(2, size.y)), tint)
 	for y in range(4, int(size.y) - 3, 12):

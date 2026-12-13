@@ -1,0 +1,61 @@
+{
+ "frames": [
+  {
+   "filename": "shuttle-round 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 36
+   },
+   "duration": 1000
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "shuttle-round.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 20,
+   "h": 36
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "shuttle-round",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "kit/shuttle-round",
+   "name": "Shuttle (round nose)",
+   "fps": 1,
+   "loop": true,
+   "frames": 1,
+   "frameSize": [
+    20,
+    36
+   ],
+   "pivot": [
+    10,
+    18
+   ],
+   "columns": 1
+  }
+ }
+}

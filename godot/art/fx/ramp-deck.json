@@ -1,0 +1,61 @@
+{
+ "frames": [
+  {
+   "filename": "ramp-deck 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 6
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 6
+   },
+   "sourceSize": {
+    "w": 8,
+    "h": 6
+   },
+   "duration": 1000
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "ramp-deck.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 8,
+   "h": 6
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "ramp-deck",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "kit/ramp-deck",
+   "name": "Ramp deck",
+   "fps": 1,
+   "loop": true,
+   "frames": 1,
+   "frameSize": [
+    8,
+    6
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "columns": 1
+  }
+ }
+}

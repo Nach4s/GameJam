@@ -1,0 +1,61 @@
+{
+ "frames": [
+  {
+   "filename": "hazard-deck 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 16
+   },
+   "duration": 1000
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "hazard-deck.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 12,
+   "h": 16
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "hazard-deck",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "kit/hazard-deck",
+   "name": "Hazard deck",
+   "fps": 1,
+   "loop": true,
+   "frames": 1,
+   "frameSize": [
+    12,
+    16
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "columns": 1
+  }
+ }
+}

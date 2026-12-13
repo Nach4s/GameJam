@@ -179,15 +179,18 @@ static func _rails(view, origin: int) -> void:
 
 
 static func _launch_deck(view, y: int) -> void:
-	_box(view, 0, y, 296, 54, FRAME)
-	_box(view, 0, y, 296, 2, EDGE)
-	_box(view, 0, y + 5, 296, 6, INK)
-	for i in 9:
-		var x := i * 33
-		_box(view, x + 1, y + 13, 30, 39, Color("1a2234"))
-		_box(view, x + 3, y + 15, 26, 1, IRON)
-		_box(view, x + 5, y + 17, 2, 2, STEEL)
-		_box(view, x + 25, y + 17, 2, 2, STEEL)
+	if view.has_sheet("yard-walkway"):
+		view.tile_x("yard-walkway", 0, 296, y)
+	else:
+		_box(view, 0, y, 296, 54, FRAME)
+		_box(view, 0, y, 296, 2, EDGE)
+		_box(view, 0, y + 5, 296, 6, INK)
+		for i in 9:
+			var x := i * 33
+			_box(view, x + 1, y + 13, 30, 39, Color("1a2234"))
+			_box(view, x + 3, y + 15, 26, 1, IRON)
+			_box(view, x + 5, y + 17, 2, 2, STEEL)
+			_box(view, x + 25, y + 17, 2, 2, STEEL)
 	# Recessed engine well and retracted launch arms.
 	_box(view, 296, y + 8, 24, 50, INK)
 	_box(view, 296, y + 10, 3, 42, STEEL)
@@ -203,11 +206,14 @@ static func _launch_deck(view, y: int) -> void:
 
 
 static func _station(view, x: int, y: int) -> void:
-	_box(view, x - 6, y - 22, 12, 22, IRON)
-	_box(view, x - 10, y - 29, 20, 15, STEEL)
-	_box(view, x - 8, y - 27, 16, 10, INK)
-	_box(view, x - 6, y - 25, 12, 5, CYAN)
-	_box(view, x - 9, y - 3, 18, 3, STEEL)
+	if view.has_sheet("yard-console"):
+		view.prop("yard-console", Vector2(x, y), view.kit_t())
+	else:
+		_box(view, x - 6, y - 22, 12, 22, IRON)
+		_box(view, x - 10, y - 29, 20, 15, STEEL)
+		_box(view, x - 8, y - 27, 16, 10, INK)
+		_box(view, x - 6, y - 25, 12, 5, CYAN)
+		_box(view, x - 9, y - 3, 18, 3, STEEL)
 	_box(view, 232, y - 45, 6, 45, INK)
 	for j in 5:
 		_box(view, 233, y - 6 - 9 * j, 4, 5, AMBER)
@@ -277,6 +283,10 @@ static func _shuttle(view, sim) -> void:
 		var jet := 4 + tick % 4
 		_box(view, -6 - jet if sim.steer > 0 else 6, 4, jet, 2, CYAN)
 	# Three fairing silhouettes: tapered, rounded and flat.
+	var kit := "shuttle-sharp" if sim.p.nose < 0.4 else ("shuttle-round" if sim.p.nose < 0.75 else "shuttle-blunt")
+	if view.has_sheet(kit):
+		view.prop(kit, Vector2.ZERO)
+		return
 	var tip := 1 if sim.p.nose < 0.4 else (3 if sim.p.nose < 0.75 else 5)
 	for i in 10:
 		var width := mini(6, tip + i / 2)

@@ -86,6 +86,9 @@ func run_to_end() -> Dictionary:
 func draw(view, _running: bool) -> void:
 	if view.backdrop == null:               # the tether's own backdrop (art/bg/tether) when there is one
 		_draw_observation_bay(view)
+	if view.has_sheet("tether-floor"):
+		_draw_kit(view)
+		return
 	var gantry: Dictionary = world.gantry
 	var left := float(gantry.x0)
 	var right := float(gantry.x1)
@@ -121,6 +124,60 @@ func draw(view, _running: bool) -> void:
 		_rect(view, gate_x, 0.0, 0.07, gate_h, OPEN if broken else DROP)
 	_rect(view, float(world.console_x) - 0.6, -0.12, float(world.zone_boundary) - float(world.console_x) + 0.6, 0.08, LIFT.darkened(0.3))
 	_rect(view, float(world.zone_boundary), -0.12, gate_x - float(world.zone_boundary), 0.08, DROP.darkened(0.3))
+
+
+## the same layout in the pixelfx kit: the station deck, a lattice gantry with a catwalk, a release lever, the
+## counterweight on guide rails, a bolted floor lock and a roll-up shutter
+func _draw_kit(view) -> void:
+	if view._amb != null and "clear_ribbon" in view._amb:
+		view._amb.clear_ribbon = true      # the drop shaft hangs on the ribbon: no climbers through the block
+	var ground: float = view.m2p(Vector2.ZERO).y
+	view.tile_x("tether-floor", view.area.position.x, view.area.end.x, ground)
+	var ink := Color("0c0f16")
+	var gantry: Dictionary = world.gantry
+	var left: Vector2 = view.m2p(Vector2(float(gantry.x0), float(gantry.h)))
+	var right: Vector2 = view.m2p(Vector2(float(gantry.x1), 0.0))
+	# the gantry: a dark body, lattice legs at both ends, X bracing between, the catwalk on top
+	view.draw_rect(Rect2(left, right - left), Color("161d29"))
+	var panels := 3
+	var span := (right.x - left.x - 20) / panels
+	for i in panels:
+		var a := Vector2(left.x + 10 + i * span, left.y + 5)
+		var b := Vector2(a.x + span, right.y - 2)
+		view.draw_line(a, b, Color("2a3c56"), 2)
+		view.draw_line(Vector2(a.x, b.y), Vector2(b.x, a.y), Color("2a3c56"), 2)
+	for x in [left.x + 7, right.x - 7]:
+		view.tile_y("gantry-leg", x, left.y + 4, ground)
+	view.draw_rect(Rect2(left.x, left.y + 6, 2, ground - left.y - 6), LIFT)
+	view.tile_x("catwalk", left.x, right.x, left.y)
+	view.prop("yard-console", view.m2p(Vector2(float(world.console_x), 0.0)), view.kit_t())
+	view.prop("release-lever", view.m2p(Vector2(float(gantry.release_x), float(gantry.h))), view.kit_t())
+
+	# the drop shaft: two guide rails, the hanger beam, the block, the lock
+	var shaft := float(world.shaft_x)
+	var suspension := LOCK_TOP + float(p.drop_height) + 0.68
+	var rail_top: Vector2 = view.m2p(Vector2(shaft, suspension))
+	var rail_bot: Vector2 = view.m2p(Vector2(shaft, LOCK_TOP))
+	for offset in [-0.52, 0.52]:
+		view.tile_y("guide-rail", rail_top.x + view.mlen(float(offset)), rail_top.y, rail_bot.y)
+	view.tile_x("gantry-beam", view.m2p(Vector2(shaft - 0.64, 0)).x, view.m2p(Vector2(shaft + 0.64, 0)).x, rail_top.y - 4)
+	view.prop("counterweight", view.m2p(Vector2(shaft, LOCK_TOP + block_height)))
+	var broken := bool(outcome.get("win", false))
+	var lock_left: Vector2 = view.m2p(Vector2(shaft - 0.56, 0.0))
+	view.prop("lock-clamp", lock_left)
+	view.draw_rect(Rect2(lock_left.x + 13, lock_left.y - 13, 10, 2), OPEN if broken else DROP)
+
+	var gate_x := float(world.wall.x)
+	var gate_h := float(world.wall.h) if is_nan(view.wall_h) else float(view.wall_h)
+	if gate_h > 0.0:
+		var top_left: Vector2 = view.m2p(Vector2(gate_x, gate_h))
+		var cx := roundf(top_left.x + view.mlen(float(world.wall.thick)) * 0.5)
+		view.tile_y("shutter-gate", cx, top_left.y, ground)
+		view.draw_rect(Rect2(cx - 10, top_left.y - 3, 20, 3), ink)
+		view.draw_rect(Rect2(cx - 10, top_left.y - 3, 20, 1), OPEN if broken else DROP)
+	# the two field zones, as light strips set into the deck
+	_rect(view, float(world.console_x) - 0.6, -0.12, float(world.zone_boundary) - float(world.console_x) + 0.6, 0.06, LIFT.darkened(0.2))
+	_rect(view, float(world.zone_boundary), -0.12, gate_x - float(world.zone_boundary), 0.06, DROP.darkened(0.2))
 
 
 func _draw_observation_bay(view) -> void:

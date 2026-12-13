@@ -153,6 +153,9 @@ func solids(ledge: float, wall_h: float, open: bool) -> Array:
 
 
 func draw(view, running: bool) -> void:
+	if view.has_sheet("plant-floor"):
+		_draw_kit(view, running)
+		return
 	var ground: float = view.m2p(Vector2.ZERO).y
 	view.draw_rect(Rect2(view.area.position.x, ground, view.area.size.x, view.area.end.y - ground), COL_GROUND)
 
@@ -181,6 +184,56 @@ func draw(view, running: bool) -> void:
 	if height > 0.0:
 		var top_left: Vector2 = view.m2p(Vector2(float(wall.x), height))
 		view.draw_rect(Rect2(top_left, Vector2(view.mlen(float(wall.thick)), ground - top_left.y)), FLOOR_COLOR)
+
+
+## the same layout in the pixelfx kit: plant floor, a ribbed chute on legs, a roller track with its brake run and
+## pressure plate, a banded crate, the console and a roll-up shutter
+func _draw_kit(view, running: bool) -> void:
+	var ground: float = view.m2p(Vector2.ZERO).y
+	view.tile_x("plant-floor", view.area.position.x, view.area.end.x, ground)
+	var ink := Color("0c0f16")
+	var leg := Color("3d4859")
+
+	var ramp_start: Vector2 = view.m2p(_top - _tangent * (CRATE.x * 0.5))
+	var ramp_end: Vector2 = view.m2p(Vector2(_ramp_end_x, _track_height))
+	var brake_start: Vector2 = view.m2p(Vector2(_brake_x, _track_height))
+	var bumper: Vector2 = view.m2p(Vector2(_track_end + CRATE.x * 0.5, _track_height))
+	var plate_a: Vector2 = view.m2p(Vector2(_plate_start, _track_height))
+	var plate_b: Vector2 = view.m2p(Vector2(_plate_end, _track_height))
+	# legs first, so the decks sit on them
+	for i in 4:
+		var q := ramp_start.lerp(ramp_end, 0.12 + i * 0.27)
+		view.draw_rect(Rect2(q.x - 2, q.y + 3, 5, ground - q.y - 3), ink)
+		view.draw_rect(Rect2(q.x - 1, q.y + 3, 2, ground - q.y - 3), leg)
+	var x := ramp_end.x + 8
+	while x < bumper.x:
+		view.draw_rect(Rect2(x - 2, ramp_end.y + 6, 5, ground - ramp_end.y - 6), ink)
+		view.draw_rect(Rect2(x - 1, ramp_end.y + 6, 2, ground - ramp_end.y - 6), leg)
+		x += 28
+	view.tile_line("ramp-deck", ramp_start, ramp_end)
+	# the pusher stroke at the top of the chute, lit while it runs
+	view.draw_line(view.m2p(_top), view.m2p(_position_at(_push_distance)), PLATE_COLOR, 2.0)
+	view.tile_x("track-floor", ramp_end.x, brake_start.x, ramp_end.y)
+	view.tile_x("brake-pad", brake_start.x, bumper.x, ramp_end.y)
+	var active := bool(outcome.get("win", false))
+	view.tile_x("pressure-plate-on" if active else "pressure-plate", plate_a.x, plate_b.x, ramp_end.y)
+	view.draw_rect(Rect2(bumper.x - 1, bumper.y - 9, 4, 16), ink)
+	view.draw_rect(Rect2(bumper.x, bumper.y - 8, 2, 14), Color("a86434"))
+
+	view.prop("yard-console-armed" if active else "yard-console", view.m2p(feet()), view.kit_t())
+
+	draw_trail(view, running)
+	var tilt := -_slope_angle if _distance < _slope_length else 0.0
+	view.prop_turned("crate", view.m2p(pos), -tilt)
+
+	var wall: Dictionary = world.wall
+	var height: float = float(wall.h) if is_nan(view.wall_h) else view.wall_h
+	if height > 0.0:
+		var top_left: Vector2 = view.m2p(Vector2(float(wall.x), height))
+		var cx := roundf(top_left.x + view.mlen(float(wall.thick)) * 0.5)
+		view.tile_y("shutter-gate", cx, top_left.y, ground)
+		view.draw_rect(Rect2(cx - 10, top_left.y - 3, 20, 3), ink)
+		view.draw_rect(Rect2(cx - 10, top_left.y - 3, 20, 1), Color("80e68c") if active else PLATE_COLOR)
 
 
 func draw_captions(layer: Node2D, view) -> void:
