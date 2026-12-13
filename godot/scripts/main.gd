@@ -21,6 +21,7 @@ const LevelData := preload("res://scripts/level_data.gd")
 const WorldView := preload("res://scripts/world_view.gd")
 const SimBase := preload("res://scripts/sims/sim_base.gd")
 const Hero := preload("res://scripts/hero.gd")
+const Menu := preload("res://scripts/menu.gd")
 
 const WRIST := Vector2(15, -24)          # px from his feet to the terminal's screen at the press (throw cell 2, facing right)
 const DEFAULT_BG := "floodplain"       # a level without "background" in its JSON gets this one (art/bg/<name>)
@@ -68,6 +69,7 @@ var _ui := {}                       # named controls
 var _rows: Array = []               # [{ id, slider, value_label }]
 var save_path := SAVE_PATH
 var _layer: CanvasLayer             # the interface
+var _menu: Control                  # the title screen and the pause menu (scripts/menu.gd)
 var _brief_t := 0.0                  # s left before the briefing fades by itself
 var _brief_tween: Tween
 var _loc_label: Label
@@ -129,12 +131,15 @@ func _ready() -> void:
 		back.add_child(c)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
-	if get_tree().current_scene == self:     # the game itself (not a test script): full screen, F11 for a window
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	var game := get_tree().current_scene == self or "--menu" in OS.get_cmdline_user_args()   # not a test script
+	if get_tree().current_scene == self:
+		_menu.load_settings()                # the volumes and full screen (on unless the player turned it off)
 	if levels.is_empty():
 		_ui.title.text = UI.tx("No levels in res://levels")
 		return
 	_open_level(clampi(int(progress.reached), 0, levels.size() - 1))
+	if game:
+		_open_menu("title")                  # the game opens on its title, over the live field
 
 
 # ---------------------------------------------------------------- levels and runs
@@ -286,6 +291,8 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_fill_desk.color = WorldView.DESK_EDGE if view.desk_drawn else _ground_fill
+	if _menu.visible:
+		return                               # paused: the HUD waits, a running try holds still
 	_tray_tick(delta)
 	if state != State.RUNNING:
 		return
@@ -389,7 +396,23 @@ func _hero_tick(delta: float) -> void:
 
 
 func _can_move() -> bool:
-	return (state == State.EDIT or state == State.RESULT or state == State.SOLVED) and not _ui.journal.visible
+	return (state == State.EDIT or state == State.RESULT or state == State.SOLVED) and not _ui.journal.visible \
+		and not _menu.visible
+
+
+## the title or the pause menu over the field; the HUD steps aside, held keys let go, a running try waits
+func _open_menu(m: String) -> void:
+	_held.clear()
+	_pressed.clear()
+	_ui.root.visible = false
+	var started: bool = int(progress.reached) > 0 or not progress.notes.is_empty()
+	_menu.open(m, "Continue" if started else "Play")
+
+
+func _on_menu_closed(from_title: bool) -> void:
+	_ui.root.visible = true
+	if from_title:
+		_show_brief()                        # the page's briefing once the player is in
 
 
 func _ctl() -> Dictionary:
@@ -448,6 +471,8 @@ func _input(event: InputEvent) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		get_viewport().set_input_as_handled()
 		return
+	if _menu.visible:
+		return                               # the menu reads its own keys
 	var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode   # by place on the keyboard: E, R, N, WASD work in any layout (Russian, Kazakh)
 	if code in MOVE_KEYS:
 		# held keys move him; the sliders never see the arrows
@@ -463,6 +488,11 @@ func _input(event: InputEvent) -> void:
 		return
 	var journal_open: bool = _ui.journal.visible
 	match code:
+		KEY_ESCAPE:
+			if journal_open:
+				_toggle_journal()
+			elif state != State.NOTE and state != State.WON:
+				_open_menu("pause")
 		KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			if state == State.NOTE:
 				_on_note_next()
@@ -533,7 +563,7 @@ func _build_ui() -> void:
 	_ui.intro = _hud_label(bbox, 20, HUD_TEXT, true)
 	_ui.goal = _hud_label(bbox, 20, HUD_GOAL, true)
 	var more := _hud_label(bbox, 16, HUD_SOFT, true)
-	more.text = UI.tx("Tab  briefing      N  notes      R  reset")
+	more.text = UI.tx("Tab  briefing      N  notes      R  reset      Esc  menu")
 	for l in [_ui.section, _ui.title, _ui.intro, _ui.goal, more]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.custom_minimum_size.x = 800
@@ -575,6 +605,7 @@ func _build_ui() -> void:
 	_ui.level = _hud_label(tr, 16, HUD_SOFT)
 	_ui.reset = _hud_button(tr, "R  Reset", _reset)
 	_hud_button(tr, "N  Notes", _toggle_journal)
+	_hud_button(tr, "Esc  Menu", func(): _open_menu("pause"))
 
 	# what the last try did, the hint, why a throw was refused: a dark strip above the tray, centred
 	_ui.status = PanelContainer.new()
@@ -642,6 +673,13 @@ func _build_ui() -> void:
 	_ui.journal_text = _label(jbox, 16, UI.TEXT, true)
 	var close := _button(jbox, "Close  N", _toggle_journal)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_ui.root = root
+
+	# over everything: the title screen and the pause menu (Esc)
+	_menu = Menu.new()
+	_menu.size = Vector2(1280, 720)
+	layer.add_child(_menu)
+	_menu.closed.connect(_on_menu_closed)
 
 
 ## HUD text straight on the field: light, with a hard 2 px shadow so it reads over any backdrop
