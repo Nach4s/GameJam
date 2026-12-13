@@ -101,7 +101,8 @@ func _bot_step(dir: int) -> void:
 func _run() -> void:
 	await _frames(5)
 	var S: Dictionary = main.get_script().State
-	var lv: Dictionary = main.levels[0]
+	main._open_level(main._level_index("kin_01"))
+	var lv: Dictionary = main.levels[main.index]
 	_check(main.state == S.EDIT, "opens in EDIT")
 	_check(main._rows.size() == 5, "5 slider rows")
 	var locked := 0

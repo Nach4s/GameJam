@@ -56,6 +56,8 @@ func _set_values(v: float, a: float) -> void:
 func _run() -> void:
 	state = main.get_script().State
 	var index: int = main._level_index("freight_02")
+	if not main._standalone and index >= 0:
+		main._open_level(index)
 	_check(index >= 0 and main.index == index, "opens Freight Velocity")
 	if index < 0 or main.index != index:
 		_finish("FREIGHT")

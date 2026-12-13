@@ -99,7 +99,9 @@ func _run() -> void:
 	await _frames(10)
 	_check(cs.current == 2 and cs._pic != first, "frame 3: a new picture")
 	_check(cs._speaker.visible and cs._speaker.text != "", "a speaker over the line")
-	_check(cs._bottom.position.y == 720.0 - cs.BAR_H and cs._top.position.y == 0.0, "the letterbox bars are in")
+	# Godot 4.3 can leave a few thousandths of a pixel after the slide.
+	_check(absf(cs._bottom.position.y - (cs.FRAME.y - cs.BAR_H)) < 0.01
+		and absf(cs._top.position.y) < 0.01, "the letterbox bars are in")
 	await _save(ProjectSettings.globalize_path("res://").path_join("../builds/cutscene.png").simplify_path())
 	_check(is_equal_approx(main.hero.x_m, hero_x), "the game waits behind the cutscene")
 	var presses := 0
