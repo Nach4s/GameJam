@@ -18,6 +18,7 @@ const MANUAL_SUITES := {"bridge": "BRIDGE", "rocket": "ROCKET", "gravity_climb":
 
 
 func _init() -> void:
+	LevelData.include_demo = true   # the desk levels are out of the game but still checked
 	var levels := LevelData.load_all()
 	var bad := 0
 	if levels.is_empty():
