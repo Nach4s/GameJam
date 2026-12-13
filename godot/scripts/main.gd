@@ -39,6 +39,14 @@ const DEFAULT_FAIL := {
 	"timeout": "Nothing happened.",
 }
 
+# the HUD over the field: light text with a hard pixel shadow, no paper cards (the backdrops stay in view)
+const HUD_TEXT := Color("f4ecd8")
+const HUD_SOFT := Color("b8b0a0")
+const HUD_RED := Color("ff8a78")
+const HUD_GREEN := Color("8ae8a0")
+const HUD_GOAL := Color("f6d27a")
+const BRIEF_HOLD := 6.0              # s the page's briefing stays up before it fades (a step or a key sends it sooner)
+
 enum State { EDIT, RUNNING, RESULT, WON, NOTE, SOLVED }   # WON: the pause before the note; SOLVED: the way on is open
 
 var levels: Array = []
@@ -60,6 +68,8 @@ var _ui := {}                       # named controls
 var _rows: Array = []               # [{ id, slider, value_label }]
 var save_path := SAVE_PATH
 var _layer: CanvasLayer             # the interface
+var _brief_t := 0.0                  # s left before the briefing fades by itself
+var _brief_tween: Tween
 var _loc_label: Label
 var _loc_tween: Tween
 var bg_override := ""                # --bg=<location>: every level shows that location (to look at backdrops)
@@ -142,8 +152,11 @@ func _open_level(i: int) -> void:
 	_ui.title.text = UI.tx(String(lv.get("title", "")))
 	_ui.intro.text = UI.tx(String(lv.get("intro", "")))
 	_ui.goal.text = UI.tx("Goal: " + String(lv.get("goal", "")))
+	_ui.obj_title.text = UI.tx(String(lv.get("title", "")))
+	_ui.obj_goal.text = UI.tx(String(lv.get("goal", "")))
 	_ui.result.text = ""
-	_ui.level.text = UI.tx("Page %d of %d" % [index + 1, levels.size()])
+	_ui.level.text = UI.tx("%d / %d" % [index + 1, levels.size()])
+	_show_brief()
 	_fill_rows(lv)
 	hero.mu = float(lv.get("shoe_mu", Hero.SHOE_MU))   # the floor's grip for this page: ice 0.1, rubber 1.0
 	_set_state(State.EDIT)
@@ -230,7 +243,7 @@ func _try_launch() -> void:
 		return
 	if hero.visible and not _at_throw_spot():
 		_ui.result.text = UI.tx("You can only throw from the stack of books. Walk up to it and hold Up to climb it.")
-		_ui.result.add_theme_color_override("font_color", UI.INK)
+		_ui.result.add_theme_color_override("font_color", HUD_TEXT)
 		return
 	_launch()
 
@@ -299,7 +312,7 @@ func _on_run_end(outcome: Dictionary) -> void:
 		Fx.spawn(view, "collect-burst" if outcome.get("win", false) else "poof", view.m2p(sim.pos))
 	if outcome.get("win", false):
 		_ui.result.text = UI.tx(String(lv.get("win_text", "Done!")))
-		_ui.result.add_theme_color_override("font_color", UI.GREEN)
+		_ui.result.add_theme_color_override("font_color", HUD_GREEN)
 		var note := String(lv.get("note", ""))
 		if not progress.notes.has(note):
 			progress.notes.append(note)
@@ -317,7 +330,7 @@ func _on_run_end(outcome: Dictionary) -> void:
 	if fails >= HINT_AFTER and lv.has("hint"):
 		text += "\nHint: " + String(lv["hint"])
 	_ui.result.text = UI.tx(text)
-	_ui.result.add_theme_color_override("font_color", UI.RED)
+	_ui.result.add_theme_color_override("font_color", HUD_RED)
 	_set_state(State.RESULT)
 	Sfx.play("fail")
 
@@ -338,7 +351,7 @@ func _on_note_next() -> void:
 		_set_state(State.SOLVED)
 		Sfx.play("wall")
 		_ui.result.text = UI.tx("The way is open: the ruler has sunk. Climb over it and walk off to the right.")
-		_ui.result.add_theme_color_override("font_color", UI.GREEN)
+		_ui.result.add_theme_color_override("font_color", HUD_GREEN)
 		return
 	_next_level()
 
@@ -438,6 +451,8 @@ func _input(event: InputEvent) -> void:
 	var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode   # by place on the keyboard: E, R, N, WASD work in any layout (Russian, Kazakh)
 	if code in MOVE_KEYS:
 		# held keys move him; the sliders never see the arrows
+		if key.pressed and _ui.brief.visible:
+			_hide_brief()
 		if key.pressed:
 			_held[code] = true
 			_pressed[code] = true
@@ -460,6 +475,11 @@ func _input(event: InputEvent) -> void:
 			_toggle_journal()
 		KEY_B:
 			_cycle_location()
+		KEY_TAB:
+			if _ui.brief.visible:
+				_hide_brief()
+			else:
+				_show_brief()
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -479,31 +499,99 @@ func _build_ui() -> void:
 	root.clip_contents = true            # the tray slides off the frame's bottom edge: off-frame stays hidden in a taller window
 	layer.add_child(root)
 
-	# top left: the page's heading, a paper card over the sky of the field
-	var head := _card(root, Vector2(16, 14), 560)
-	var hbox: VBoxContainer = head.get_child(0)
-	_ui.section = _label(hbox, 16, UI.INK_SOFT)
-	_ui.title = _label(hbox, 32, UI.INK)
-	_ui.intro = _label(hbox, 16, UI.TEXT, true)
-	_ui.goal = _label(hbox, 16, UI.RED, true)
+	# the page's briefing, as games open a mission: centred on a dark band over the field, no card; it fades after
+	# BRIEF_HOLD s or at his first step, and Tab brings it back
+	_ui.brief = Control.new()
+	_ui.brief.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.brief.size = Vector2(1280, 720)
+	root.add_child(_ui.brief)
+	var band := TextureRect.new()
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.28, 0.72, 1.0])
+	grad.colors = PackedColorArray([Color(0.02, 0.02, 0.04, 0.0), Color(0.02, 0.02, 0.04, 0.72), Color(0.02, 0.02, 0.04, 0.72), Color(0.02, 0.02, 0.04, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	gt.width = 4
+	gt.height = 64
+	band.texture = gt
+	band.stretch_mode = TextureRect.STRETCH_SCALE
+	band.position = Vector2(0, 170)
+	band.size = Vector2(1280, 330)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.brief.add_child(band)
+	var bbox := VBoxContainer.new()
+	bbox.add_theme_constant_override("separation", 8)
+	bbox.position = Vector2(240, 214)
+	bbox.size = Vector2(800, 240)
+	bbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	bbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.brief.add_child(bbox)
+	_ui.section = _hud_label(bbox, 16, HUD_SOFT, true)
+	_ui.title = _hud_label(bbox, 48, HUD_TEXT, true)
+	_ui.intro = _hud_label(bbox, 20, HUD_TEXT, true)
+	_ui.goal = _hud_label(bbox, 20, HUD_GOAL, true)
+	var more := _hud_label(bbox, 16, HUD_SOFT, true)
+	more.text = UI.tx("Tab  briefing      N  notes      R  reset")
+	for l in [_ui.section, _ui.title, _ui.intro, _ui.goal, more]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size.x = 800
 
-	# top right: the level counter and the buttons that work anywhere
+	# top left, while playing: the page's name and its goal, one line each, straight on the field
+	var objw := Control.new()
+	objw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(objw)
+	_ui.obj = objw
+	var shade := TextureRect.new()          # a soft dark wash behind it, fading to the right, so it reads over any sky
+	var sg := Gradient.new()
+	sg.colors = PackedColorArray([Color(0.02, 0.02, 0.04, 0.62), Color(0.02, 0.02, 0.04, 0.0)])
+	var st := GradientTexture2D.new()
+	st.gradient = sg
+	st.width = 64
+	st.height = 4
+	shade.texture = st
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.position = Vector2(0, 6)
+	shade.size = Vector2(760, 60)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	objw.add_child(shade)
+	var obj := VBoxContainer.new()
+	obj.add_theme_constant_override("separation", 0)
+	obj.position = Vector2(24, 12)
+	obj.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	objw.add_child(obj)
+	_ui.obj_title = _hud_label(obj, 16, HUD_SOFT)
+	_ui.obj_goal = _hud_label(obj, 16, HUD_GOAL, true)
+	_ui.obj_goal.custom_minimum_size.x = 620
+
+	# top right: the page count and the keys that work anywhere, as quiet text buttons
 	var tr := HBoxContainer.new()
-	tr.add_theme_constant_override("separation", 10)
-	tr.position = Vector2(860, 16)
-	tr.size = Vector2(404, 40)
+	tr.add_theme_constant_override("separation", 20)
+	tr.position = Vector2(760, 14)
+	tr.size = Vector2(496, 30)
 	tr.alignment = BoxContainer.ALIGNMENT_END
 	root.add_child(tr)
-	var lvbox := PanelContainer.new()
-	lvbox.add_theme_stylebox_override("panel", UI.card(UI.PAPER, Vector4(10, 6, 10, 6)))
-	tr.add_child(lvbox)
-	_ui.level = _label(lvbox, 16, UI.INK_SOFT)
-	_ui.reset = _button(tr, "Reset  R", _reset)
-	_button(tr, "Notes  N", _toggle_journal)
+	_ui.level = _hud_label(tr, 16, HUD_SOFT)
+	_ui.reset = _hud_button(tr, "R  Reset", _reset)
+	_hud_button(tr, "N  Notes", _toggle_journal)
 
-	# under them: what the last try did, the hint, why a throw was refused (long texts wrap here)
-	_ui.status = _card(root, Vector2(824, 68), 440)
-	_ui.result = _label(_ui.status.get_child(0), 16, UI.RED, true)
+	# what the last try did, the hint, why a throw was refused: a dark strip above the tray, centred
+	_ui.status = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.02, 0.02, 0.04, 0.68)
+	sb.set_content_margin_all(10)
+	sb.content_margin_left = 20
+	sb.content_margin_right = 20
+	_ui.status.add_theme_stylebox_override("panel", sb)
+	_ui.status.position = Vector2(290, 548)
+	_ui.status.custom_minimum_size = Vector2(700, 0)
+	_ui.status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_ui.status)
+	var sv := VBoxContainer.new()
+	_ui.status.add_child(sv)
+	_ui.result = _hud_label(sv, 16, HUD_RED, true)
+	_ui.result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ui.status.visible = false
 
 	# bottom: the tray of the five parameters and the throw; it slides up while the hero stands at the throw spot
@@ -556,6 +644,56 @@ func _build_ui() -> void:
 	close.size_flags_horizontal = Control.SIZE_SHRINK_END
 
 
+## HUD text straight on the field: light, with a hard 2 px shadow so it reads over any backdrop
+func _hud_label(parent: Node, size: int, color: Color, wrap := false) -> Label:
+	var l := _label(parent, size, color, wrap)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("shadow_offset_x", 2)
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+## a quiet text button for the HUD: no plate, light text that warms on hover
+func _hud_button(parent: Node, text: String, cb: Callable) -> Button:
+	var b := _button(parent, text, cb)
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	b.add_theme_color_override("font_color", HUD_SOFT)
+	b.add_theme_color_override("font_hover_color", HUD_GOAL)
+	b.add_theme_color_override("font_pressed_color", HUD_TEXT)
+	b.add_theme_color_override("font_disabled_color", Color(HUD_SOFT, 0.4))
+	b.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	b.add_theme_constant_override("shadow_offset_x", 2)
+	b.add_theme_constant_override("shadow_offset_y", 2)
+	return b
+
+
+## the briefing in (a short fade) and out; while it is up the one-line objective steps aside
+func _show_brief() -> void:
+	_brief_t = BRIEF_HOLD
+	_fade_brief(true)
+
+
+func _hide_brief() -> void:
+	_brief_t = 0.0
+	_fade_brief(false)
+
+
+func _fade_brief(on: bool) -> void:
+	if _brief_tween != null:
+		_brief_tween.kill()
+	_brief_tween = create_tween().set_parallel()
+	if on:
+		_ui.brief.visible = true
+		_brief_tween.tween_property(_ui.brief, "modulate:a", 1.0, 0.35).from(0.0)
+		_brief_tween.tween_property(_ui.obj, "modulate:a", 0.0, 0.2)
+	else:
+		_brief_tween.tween_property(_ui.brief, "modulate:a", 0.0, 0.5)
+		_brief_tween.tween_property(_ui.obj, "modulate:a", 1.0, 0.5)
+		_brief_tween.chain().tween_callback(func(): _ui.brief.visible = false)
+
+
 ## a paper card at pos holding a VBox; text in it wraps at width
 func _card(root: Control, pos: Vector2, width: float) -> PanelContainer:
 	var c := PanelContainer.new()
@@ -579,8 +717,14 @@ func _tray_tick(delta: float) -> void:
 	var y: float = _ui.tray.position.y
 	if y != target:
 		_ui.tray.position.y = move_toward(y, target, 900.0 * delta)
-	_ui.keys.visible = not up and state != State.NOTE
+	_ui.keys.visible = not up and state != State.NOTE and index == 0 and not _ui.brief.visible
 	_ui.status.visible = _ui.result.text != ""
+	if _brief_t > 0.0 and state != State.NOTE and not _ui.journal.visible:
+		_brief_t -= delta
+		if _brief_t <= 0.0:
+			_hide_brief()
+	if (state == State.NOTE or _ui.journal.visible) and _ui.brief.visible and _brief_t > 0.0:
+		_hide_brief()
 
 
 func _overlay(root: Control, kind: String) -> Control:
