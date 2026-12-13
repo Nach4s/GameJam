@@ -15,7 +15,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var lv: Dictionary = LevelData.load_file("res://levels/" + a[0])
-	if lv.get("sim") in ["gravity_climb", "rocket"]:
+	if lv.get("sim") in ["origin", "gravity_climb", "rocket"]:
 		print("Use --fixed-fps 60 --script res://tools/test_%s.gd -- --level=%s to replay the listed solutions with keyboard controls." % [lv.sim, lv.id])
 		quit(0)
 		return

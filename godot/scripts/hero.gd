@@ -158,6 +158,10 @@ func face_ahead() -> Dictionary:
 	for s in solids:
 		if not s.climb or y_m >= float(s.top) - 0.3:
 			continue
+		if s.has("ladder"):
+			if mode == "ground" and absf(x_m - s.x0) <= 0.45 and absf(y_m - s.base) < 0.02:
+				return {s = s, side = -1}
+			continue
 		if facing > 0 and absf(x_m + HALF_W - float(s.x0)) < TOUCH:
 			return { s = s, side = -1 }
 		if facing < 0 and absf(x_m - HALF_W - float(s.x1)) < TOUCH:
@@ -223,7 +227,9 @@ func _ground(delta: float, ctl: Dictionary) -> void:
 		vy = 0.0
 		on = ""
 		return
-	on = _support_id(x_m, y_m)
+	on = _support_id(x_m, f)
+	if on != "":
+		y_m = f
 	_land = maxf(0.0, _land - delta)
 	if _land > 0.0 and ix != 0.0 and _land_full - _land >= LAND_CANCEL:
 		_land = 0.0                         # he steps out of the squash: the walk shows on this tick
@@ -305,6 +311,13 @@ func _start_climb(g: Dictionary) -> void:
 	on = ""
 	_last_press = NEVER                    # the press that caught the wall is spent
 	_last_ground = NEVER
+	if s.has("ladder"):
+		x_m = s.x0
+		_face_to(1)
+		_climb_y0 = y_m
+		_hold("climb", 0)
+		grabbed.emit()
+		return
 	if int(g.side) < 0:
 		x_m = float(s.x0) - CLIMB_FACE
 		_face_to(1)
@@ -327,6 +340,8 @@ func _climb(delta: float, ctl: Dictionary) -> void:
 		return
 	_grip.s = s
 	if bool(ctl.get("jump", false)):         # let go
+		if s.has("ladder"):
+			x_m = minf(x_m, float(s.x1) - HALF_W)
 		mode = "air"
 		vy = 0.0
 		_grip = {}
@@ -335,6 +350,17 @@ func _climb(delta: float, ctl: Dictionary) -> void:
 		y_m += CLIMB_SPEED * delta
 	elif bool(ctl.get("down", false)):
 		y_m -= CLIMB_SPEED * delta
+	if s.has("ladder"):
+		y_m = clampf(y_m, s.base, s.top)
+		x_m = lerpf(s.x0, s.x1, inverse_lerp(s.base, s.top, y_m))
+		if y_m == s.top or y_m == s.base:
+			on = _support_id(x_m, y_m)
+			_grip = {}
+			_last_press = NEVER
+			_stand()
+		else:
+			_hold("climb", posmod(floori((y_m - _climb_y0) / CLIMB_STEP * 6.0), 6))
+		return
 	var floor_y := _support(x_m, y_m + 0.01)
 	if y_m <= floor_y:                       # back down on the floor
 		y_m = floor_y
@@ -407,12 +433,27 @@ func _mantle_pose() -> void:
 
 # ---------------------------------------------------------------- the solids
 
-## the highest top under his feet at x that is not above `below` (the desk is 0)
+## A joined walkway meets its neighbours at the foot centre, without the
+## usual half-foot edge overlap. Ladders are grips, never floors or walls.
+func _surface(s: Dictionary, x: float) -> float:
+	if s.has("ladder"):
+		return -INF
+	if s.has("joined"):
+		if x < float(s.x0) or x >= float(s.x1):
+			return -INF
+	elif x + HALF_W <= float(s.x0) or x - HALF_W >= float(s.x1):
+		return -INF
+	if s.has("end_y"):
+		return lerpf(s.top, s.end_y, inverse_lerp(s.x0, s.x1, x))
+	return float(s.top)
+
+
+## The highest top under his feet at x that is not above `below`.
 func _support(x: float, below: float) -> float:
 	var f := 0.0
 	for s in solids:
-		var t := float(s.top)
-		if x + HALF_W > float(s.x0) and x - HALF_W < float(s.x1) and t <= below + 0.02 and t > f:
+		var t := _surface(s, x)
+		if t <= below + 0.02 and t > f:
 			f = t
 	return f
 
@@ -421,7 +462,7 @@ func _support_id(x: float, f: float) -> String:
 	if f <= 0.0:
 		return ""
 	for s in solids:
-		if x + HALF_W > float(s.x0) and x - HALF_W < float(s.x1) and absf(float(s.top) - f) < 0.03:
+		if absf(_surface(s, x) - f) < 0.03:
 			return String(s.id)
 	return ""
 
@@ -432,11 +473,20 @@ func _move_x(x: float, dx: float) -> float:
 		return x
 	var nx := clampf(x + dx, min_x, max_x)
 	for s in solids:
+		if s.has("ladder") or s.has("end_y"):
+			continue
 		if y_m >= float(s.top) - 0.02:
 			continue
 		var a := float(s.x0)
 		var b := float(s.x1)
-		if dx > 0.0 and x + HALF_W <= a + 0.001 and nx + HALF_W > a:
+		if s.has("joined"):
+			if dx > 0 and x < a and nx + HALF_W > a:
+				nx = a - HALF_W
+				blocked = true
+			elif dx < 0 and x >= b and nx < b:
+				nx = b
+				blocked = true
+		elif dx > 0.0 and x + HALF_W <= a + 0.001 and nx + HALF_W > a:
 			nx = a - HALF_W
 			blocked = true
 		elif dx < 0.0 and x - HALF_W >= b - 0.001 and nx - HALF_W < b:
@@ -455,7 +505,7 @@ func _ride() -> void:
 	if s.is_empty():
 		on = ""
 		return
-	y_m = float(s.top)
+	y_m = _surface(s, x_m) if s.has("end_y") else float(s.top)
 
 
 func _find(id: String) -> Dictionary:

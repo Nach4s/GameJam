@@ -1,0 +1,36 @@
+{
+	"id": "origin_01",
+	"number": 1,
+	"section": "Act I · Floodplain",
+	"title": "Origin Point",
+	"background": "floodplain",
+	"sim": "origin",
+	"intro": "An endpoint is the origin plus the vector. At the console, move each start until its tip meets the marked ledge. Press E to build.",
+	"goal": "Climb with W or Up, then walk across the bridge.",
+	"world": {
+		"width": 12, "height": 7, "spawn_x": -3.2, "console_x": -1.5, "exit_x": 14.6,
+		"cliff": 4, "summit": 5, "lip": 6.5, "bank": 12, "landing": 4,
+		"ladder": [4, 5], "bridge": [6, -1]
+	},
+	"params": [
+		{"id":"ladder_x","name":"Ladder X","min":-1,"max":1,"step":0.5,"start":-0.5},
+		{"id":"ladder_y","name":"Ladder Y","min":0,"max":2,"step":1,"start":1},
+		{"id":"bridge_x","name":"Bridge X","min":5,"max":7,"step":0.5,"start":5.5},
+		{"id":"bridge_y","name":"Bridge Y","min":3,"max":6,"step":1,"start":4}
+	],
+	"solutions": [
+		{"ladder_x":0,"ladder_y":0,"bridge_x":6,"bridge_y":5},
+		{"ladder_x":0,"ladder_y":0,"bridge_x":6.5,"bridge_y":5}
+	],
+	"fail": {
+		"base":"The ladder floats above the ground. Set its starting Y to ground level.",
+		"cliff":"The tip is at X = {tip}. It must touch X = 4. Subtract 4 from the target X.",
+		"height":"The bridge ends at Y = {tip}. The far bank is at 4. Remember the bridge drops by 1.",
+		"short":"The bridge ends at X = {tip}. Move its start right to reach X = 12.",
+		"over":"The bridge starts beyond the ledge. Move its start left onto the marked strip."
+	},
+	"hint":"Origin = target - vector. Try ladder (0, 0) and bridge (6, 5).",
+	"win_text":"Both crossings clear. Walk right to the exit.",
+	"complete_text":"Level 1 complete. Press R to replay.",
+	"note":""
+}

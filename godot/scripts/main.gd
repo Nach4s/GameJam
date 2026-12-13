@@ -23,6 +23,7 @@ const SimBase := preload("res://scripts/sims/sim_base.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Menu := preload("res://scripts/menu.gd")
 const Bridge := preload("res://scripts/sims/bridge.gd")
+const Origin := preload("res://scripts/sims/origin.gd")
 const Rocket := preload("res://scripts/sims/rocket.gd")
 
 const WRIST := Vector2(15, -24)          # px from his feet to the terminal's screen at the press (throw cell 2, facing right)
@@ -205,6 +206,9 @@ func _open_level(i: int) -> void:
 	if sim.has_method("at_release"):
 		_ui.launch.text = UI.tx("Apply  E")
 		_ui.launch_keys.text = UI.tx(" console / release")
+	elif sim is Origin:
+		_ui.launch.text = UI.tx("Build  E")
+		_ui.launch_keys.text = UI.tx(" place / adjust")
 	elif sim is Bridge:
 		_ui.launch.text = UI.tx("Rig  E")
 		_ui.launch_keys.text = UI.tx(" lock / adjust anchors")
@@ -288,7 +292,7 @@ func _on_landed(impact: float) -> void:
 		# A buffered jump may immediately take off again on this same tick.
 		sim.update_crossing(hero.x_m, true)
 		_captions.queue_redraw()
-	elif state == State.TRAVERSE:
+	elif state == State.TRAVERSE and sim.has_method("at_release"):
 		var gantry: Dictionary = sim.world.gantry
 		if hero.on == "gantry":
 			_status("Walk to the release lever and press E.", HUD_TEXT)
@@ -315,6 +319,27 @@ func _update_solids() -> void:
 
 ## E / Enter / the button: a throw, only from the throw spot (on the stack of books)
 func _try_launch() -> void:
+	if sim is Origin:
+		if state not in [State.EDIT, State.RESULT, State.TRAVERSE]:
+			return
+		if not _at_throw_spot():
+			_status("Walk to the blue console to adjust the origins.", HUD_TEXT)
+			return
+		var editing := state == State.TRAVERSE
+		_preview()
+		_ui.result.text = ""
+		if editing:
+			_set_state(State.EDIT)
+		else:
+			sim.place()
+			if sim.done:
+				_on_run_end(sim.outcome)
+			else:
+				Sfx.play("launch")
+				_set_state(State.TRAVERSE)
+				_status("Walk to the blue ladder and hold Up to climb.", HUD_TEXT)
+		_update_solids()
+		return
 	if sim is Rocket:
 		if state == State.SOLVED and not level_finished:
 			_next_level()
@@ -602,9 +627,19 @@ func _hero_tick(delta: float) -> void:
 	hero.gravity_mps2 = sim.gravity_at(hero.x_m) if state != State.EDIT and sim.has_method("gravity_at") else Hero.GRAVITY
 	if state == State.TRAVERSE and sim.has_method("at_release") and hero.mode == "ground":
 		_jumped_from_floor = hero.on == ""
+	var previous_surface: String = hero.on
 	hero.tick(delta, _ctl() if _can_move() else {})
 	_pressed.clear()
 	_place_hero()
+	if sim is Origin and state == State.TRAVERSE:
+		if hero.mode == "ground":
+			sim.contact(hero.on)
+		if sim.done:
+			_on_run_end(sim.outcome)
+		elif hero.on == "cliff" and previous_surface != hero.on:
+			_status("Walk right across the gold bridge.", HUD_TEXT)
+		elif hero.mode == "climb" and not _ui.result.text.is_empty():
+			_ui.result.text = ""
 	if sim is Bridge and sim.armed:
 		var previous_load: float = sim.load_kg
 		sim.update_crossing(hero.x_m, hero.mode == "ground")
@@ -1121,7 +1156,7 @@ func _on_slider(v: float, r: Dictionary) -> void:
 	params[r.id] = v
 	Sfx.play("tick")
 	_show_value(r)
-	if sim is Rocket:
+	if sim is Rocket or sim is Origin:
 		# The instruments now show this setup, not the previous flight.
 		_ui.result.text = ""
 	if state == State.RESULT:
@@ -1189,7 +1224,7 @@ func _load_progress() -> void:
 	if data is Dictionary:
 		# Before the bridge was inserted, saves only held a zero-based position.
 		var slot := int(data.get("reached", 0))
-		var legacy_ids := {5: "resistance_04", 6: "gravity_06"}
+		var legacy_ids := {0: "kin_01", 1: "dyn_02", 2: "nrg_03", 3: "mom_04", 4: "osc_05", 5: "resistance_04", 6: "gravity_06"}
 		var saved := _level_index(String(data.get("reached_id", legacy_ids.get(slot, ""))))
 		progress.reached = saved if saved >= 0 else clampi(slot, 0, maxi(levels.size() - 1, 0))
 		progress.notes = data.get("notes", [])

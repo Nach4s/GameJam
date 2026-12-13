@@ -7,6 +7,7 @@ const LEVEL_DIR := "res://levels"
 
 ## sim name in the JSON -> its script. Register every new kind of obstacle here.
 const SIMS := {
+	"origin": preload("res://scripts/sims/origin.gd"),
 	"projectile": preload("res://scripts/sims/projectile.gd"),
 	"ramp": preload("res://scripts/sims/ramp.gd"),
 	"spring": preload("res://scripts/sims/spring.gd"),
@@ -87,8 +88,8 @@ static func validate(lv: Dictionary) -> Array:
 	if not SIMS.has(lv.get("sim", "")):
 		e.append("%s: unknown sim \"%s\" (known: %s)" % [where, lv.get("sim", ""), ", ".join(SIMS.keys())])
 	var params: Array = lv.get("params", [])
-	if params.size() != PARAM_COUNT:
-		e.append("%s: %d params, the game shows %d" % [where, params.size(), PARAM_COUNT])
+	if params.is_empty() or params.size() > PARAM_COUNT:
+		e.append("%s: expected 1 to %d parameters" % [where, PARAM_COUNT])
 	var ids := {}
 	for pr in params:
 		for key in ["id", "name", "min", "max", "step", "start"]:
