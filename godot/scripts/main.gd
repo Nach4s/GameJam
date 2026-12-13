@@ -24,6 +24,7 @@ const Hero := preload("res://scripts/hero.gd")
 const Menu := preload("res://scripts/menu.gd")
 const Bridge := preload("res://scripts/sims/bridge.gd")
 const Freight := preload("res://scripts/sims/freight.gd")
+const Orbit := preload("res://scripts/sims/orbit.gd")
 const Origin := preload("res://scripts/sims/origin.gd")
 const Rocket := preload("res://scripts/sims/rocket.gd")
 const Route := preload("res://scripts/route.gd")
@@ -238,7 +239,7 @@ func _open_level(i: int) -> void:
 	elif sim is Bridge:
 		_ui.launch.text = UI.tx("Крепить  E")
 		_ui.launch_keys.text = UI.tx(" крепить анкеры")
-	elif sim is Rocket:
+	elif sim is Rocket or sim is Orbit:
 		_ui.launch.text = UI.tx("Старт  E")
 		_ui.launch_keys.text = UI.tx(" старт у пульта")
 	if hero.visible:
@@ -406,7 +407,11 @@ func _try_launch() -> void:
 				_status("Подойди к синей лестнице и удерживай W для подъёма.", HUD_TEXT)
 		_update_solids()
 		return
-	if sim is Freight or sim is Rocket:
+	if sim is Orbit and state == State.SOLVED:
+		if sim.inside and not _standalone and not _fading:
+			_end_game()
+		return
+	if sim is Freight or sim is Rocket or sim is Orbit:
 		if state == State.SOLVED and not level_finished:
 			if sim is Freight:
 				_fade_to(_next_level, "Уровень пройден")
@@ -501,7 +506,7 @@ func _launch() -> void:
 		_pressed.clear()
 		_sync_freight()
 		return
-	if sim is Rocket:
+	if sim is Rocket or sim is Orbit:
 		hero.visible = false
 		_pressed.clear()
 		sim.launch()
@@ -573,9 +578,12 @@ func _process(delta: float) -> void:
 	if hero.visible and not _console_level and not hero.released():
 		return                              # the wind-up: the body leaves the hand on the release frame
 	view.hide_body = false
-	if sim is Freight and _ui.journal.visible:
+	if (sim is Freight or sim is Orbit) and _ui.journal.visible:
 		return
 	var speed := PLAY_SPEED
+	if sim is Orbit:
+		speed = sim.time_scale()
+		_captions.queue_redraw()
 	if sim is Rocket:
 		if _ui.journal.visible:
 			return
@@ -611,6 +619,10 @@ func _on_run_end(outcome: Dictionary) -> void:
 			progress.notes.append(note)
 		progress.reached = maxi(int(progress.reached), mini(index + 1, levels.size() - 1))
 		_save_progress()
+		if sim is Orbit:
+			_set_state(State.SOLVED)
+			_fade_to(_enter_station.bind(sim), "Шлюз открыт")
+			return
 		if (sim is Rocket or sim is Freight) and (_standalone or index == levels.size() - 1):
 			level_finished = true
 			_status(String(lv.complete_text).format(outcome.details), HUD_GREEN)
@@ -628,7 +640,7 @@ func _on_run_end(outcome: Dictionary) -> void:
 		text = text.format(outcome.details)
 	_fail_attempt(text)
 	_set_state(State.FALLING if sim is Bridge else State.RESULT)
-	if sim is Rocket or sim is Freight:
+	if sim is Rocket or sim is Freight or sim is Orbit:
 		# Briefly keep the contact point visible, then restore the same settings.
 		_retry_delay = 0.65
 
@@ -774,7 +786,22 @@ func _hero_tick(delta: float) -> void:
 			_fade_to(_next_level, "Уровень пройден")
 
 
-## the game is through: the final cutscene (cutscenes/final.json), then the title; without one, a fade to it
+## Bring Leo through the airlock before enabling the narrative trigger.
+func _enter_station(flight: Orbit) -> void:
+	if sim != flight:
+		return  # reset during the fade
+	flight.inside = true
+	level_finished = true
+	hero.visible = true
+	_held.clear()
+	_pressed.clear()
+	_stand_on_floor(6.0)
+	view.queue_redraw()
+	_captions.queue_redraw()
+	_status(levels[index].complete_text if _standalone else "Лео на станции. E — открыть финал.", HUD_GREEN)
+
+
+## The same narrative hook serves the campaign and the fallback fade.
 func _end_game() -> void:
 	if _story and Cutscene.exists("final"):
 		_play_cutscenes(["final"], func(): _open_menu("title"))
@@ -817,6 +844,8 @@ func _open_menu(m: String) -> void:
 func _on_menu_closed(from_title: bool) -> void:
 	_ui.root.visible = true
 	if from_title:
+		if sim is Orbit and sim.inside:
+			_open_level(index)
 		# a new game opens on the intro film, then the first level's own cutscene; the briefing once the player is in
 		var ids := [String(levels[index].get("cutscene_before", ""))]
 		if int(progress.reached) == 0 and progress.notes.is_empty():
@@ -937,6 +966,9 @@ func _input(event: InputEvent) -> void:
 		KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			if state == State.NOTE:
 				_on_note_next()
+			elif code == KEY_SPACE and state == State.RUNNING and sim is Orbit and not journal_open:
+				if sim.impulse():
+					Sfx.play("launch")
 			elif code == KEY_SPACE and state == State.RUNNING and sim is Rocket and not journal_open:
 				sim.cut_engine()
 			elif code != KEY_SPACE and not journal_open:
@@ -1227,7 +1259,8 @@ func _card(root: Control, pos: Vector2, width: float) -> PanelContainer:
 ## the tray up at the throw spot while the parameters can be set, the key help while it is down
 func _tray_tick(delta: float) -> void:
 	var in_ship: bool = sim is Rocket and sim.launched
-	_ui.obj.visible = not in_ship
+	var orbital: bool = sim is Orbit and sim.launched
+	_ui.obj.visible = not in_ship and not orbital
 	_ui.flight_keys.visible = in_ship and state == State.RUNNING
 	var up: bool = (state == State.EDIT or state == State.RESULT) and hero.visible and hero.mode != "auto" \
 		and _at_throw_spot() and not _ui.journal.visible and _retry_delay <= 0
@@ -1237,7 +1270,8 @@ func _tray_tick(delta: float) -> void:
 	var y: float = _ui.tray.position.y
 	if y != target:
 		_ui.tray.position.y = move_toward(y, target, 900.0 * delta)
-	_ui.keys.visible = not up and state != State.NOTE and not level_finished and not in_ship and not _ui.brief.visible and (index == 0 or _console_level) and not (sim is Freight and view.running)
+	_ui.keys.visible = not up and state != State.NOTE and not level_finished and not in_ship and not orbital \
+		and not _ui.brief.visible and (index == 0 or _console_level) and not (sim is Freight and view.running)
 	_ui.status.visible = _ui.result.text != ""
 	if _brief_t > 0.0 and state != State.NOTE and not _ui.journal.visible:
 		_brief_t -= delta
@@ -1326,7 +1360,7 @@ func _on_slider(v: float, r: Dictionary) -> void:
 	params[r.id] = v
 	Sfx.play("tick")
 	_show_value(r)
-	if sim is Rocket or sim is Freight or sim is Origin:
+	if sim is Rocket or sim is Freight or sim is Origin or sim is Orbit:
 		# The instruments now show this setup, not the previous flight.
 		_ui.result.text = ""
 	if state == State.RESULT:

@@ -73,10 +73,14 @@ func _run() -> void:
 		_check(solved and main.sim.outcome.get("win", false), "release with g_jump=%s, g_drop=%s breaks the lock" % [
 			solution.g_jump, solution.g_drop])
 		if solved:
-			var finished := await _walk(KEY_RIGHT, func() -> bool: return main.level_finished)
-			_check(finished and main.hero.x_m > float(level.world.exit_x), "walk through the gate to finish")
-			_check(is_equal_approx(main.hero.gravity_mps2, float(solution.g_drop)),
-				"the shaft's field also acts on Leo after crossing the boundary")
+			var finished := await _walk(KEY_RIGHT, func() -> bool: return main.level_finished or main.index != level_index)
+			if main._standalone:
+				_check(finished and main.hero.x_m > float(level.world.exit_x), "walk through the gate to finish")
+				_check(is_equal_approx(main.hero.gravity_mps2, float(solution.g_drop)),
+					"the shaft's field also acts on Leo after crossing the boundary")
+			else:
+				_check(finished and main.levels[main.index].id == "orbit_07", "the lift leads to Closed Orbit")
+				main._open_level(level_index)
 	_key(KEY_R)
 	_check(not main.level_finished and main.state == state.EDIT and is_nan(main.shown_wall)
 		and is_equal_approx(main.hero.x_m, float(level.world.spawn_x)), "reset restores the player and gate")

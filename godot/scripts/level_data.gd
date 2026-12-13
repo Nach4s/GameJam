@@ -9,6 +9,7 @@ static var include_demo := false        # a test sets this before main loads to 
 
 ## sim name in the JSON -> its script. Register every new kind of obstacle here.
 const SIMS := {
+	"orbit": preload("res://scripts/sims/orbit.gd"),
 	"origin": preload("res://scripts/sims/origin.gd"),
 	"projectile": preload("res://scripts/sims/projectile.gd"),
 	"ramp": preload("res://scripts/sims/ramp.gd"),
