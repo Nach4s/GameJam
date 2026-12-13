@@ -23,6 +23,7 @@ func _physics() -> void:
 		error = maxf(error, absf(s.ship.r.length() - 10))
 	_check(not s.done and error < 0.001 and absf(s.energy() - e) < 0.002
 		and absf(s.ship.r.cross(s.ship.v) - h) < 0.002, "circular orbit, energy and angular momentum")
+	_check(s.missed_window and s.remaining == 2, "a missed signal spends no fuel")
 	_check(s.run_to_end().code == "unused", "coasting alone does not dock")
 	for row in [[10, 7, "planet"], [10, 15, "escape"], [10, 12, "lost"], [9, 9.4, "debris"], [11, 10.4, "impact"]]:
 		s = _flight(row[0], row[1])
@@ -77,16 +78,18 @@ func _run() -> void:
 	_check(failed and main.hero.visible and main._at_throw_spot() and not main._ui.result.text.is_empty(), "impact, feedback and retry")
 	_key(KEY_E)
 	_key(KEY_SPACE)
+	_check(main.sim.remaining == 2 and main.sim.early_until > main.sim.t, "early Space shows feedback without spending fuel")
 	_key(KEY_N)
 	var time: float = main.sim.t
 	for i in 20:
 		await physics_frame
 	_key(KEY_SPACE)
-	_check(main.sim.t == time and main.sim.remaining == 1, "journal pauses orbit and blocks impulses")
+	_check(main.sim.t == time and main.sim.remaining == 2, "journal pauses orbit and blocks impulses")
 	_key(KEY_N)
 	_key(KEY_R)
 	_check(main.params == defaults and main.sim.t == 0 and main.sim.remaining == 2 and not main.sim.launched
 		and main.hero.visible and main.fails == 0 and main.hero.x_m == level.world.spawn_x, "reset mid-flight")
+	_check(defaults == level.solutions[0], "reset offers a guided route")
 	for sol in level.solutions:
 		_key(KEY_R)
 		await _launch(sol)
@@ -95,11 +98,13 @@ func _run() -> void:
 			await _wait_until(func(): return flight.ready_now or flight.done, 1500)
 			if flight.done:
 				break
-			# Give a human 0.30 seconds at 60 physics ticks per second.
-			for i in 18:
+			# Wait a full second before responding, including at low render rates.
+			for i in 60:
 				await physics_frame
 			_check(flight.ready_now, "readable burn window")
 			_key(KEY_SPACE)
+			_key(KEY_SPACE)
+			_check(flight.remaining == 1 - burn, "one impulse per cue even on a double tap")
 		var inside := await _wait_until(func(): return flight.inside or main.sim != flight, 350)
 		_check(inside and main.level_finished and main.hero.visible and main.state == state.SOLVED
 			and flight.remaining == 0 and flight.ship.r.is_equal_approx(flight.station(flight.t))
