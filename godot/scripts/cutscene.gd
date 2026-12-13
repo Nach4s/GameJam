@@ -76,7 +76,7 @@ func _ready() -> void:
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint.text = UI.tx("Пробел  дальше      Esc  пропустить")
 	var words := VBoxContainer.new()
-	words.add_theme_constant_override("separation", 8)
+	words.add_theme_constant_override("separation", 6)
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.position = Vector2(TEXT_X, 0)
 	words.size = Vector2(FRAME.x - TEXT_X * 2, BAR_H)
@@ -86,7 +86,7 @@ func _ready() -> void:
 	_line = _label(words, TEXT)
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.custom_minimum_size.x = words.size.x
-	_line.add_theme_constant_override("line_spacing", 8)
+	_line.add_theme_constant_override("line_spacing", 4)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	# the bars slide in over the first picture

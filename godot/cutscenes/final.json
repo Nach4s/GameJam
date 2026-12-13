@@ -1,0 +1,13 @@
+{
+  "id": "final",
+  "frames": [
+    { "image": "res://art/cutscenes/final/00_siphon.png", "speaker": "ГОЛОС",
+      "text": "Обнаружена привязка к норме." },
+    { "image": "res://art/cutscenes/final/00_siphon.png", "speaker": "",
+      "text": "Лео срывает жилет. Две тени сливаются в одну. Он опускает рубильник сифона." },
+    { "image": "res://art/cutscenes/final/01_dawn.png", "speaker": "ТЕРМИНАЛ",
+      "text": "Норма: отменена. Вектор: не задан." },
+    { "image": "res://art/cutscenes/final/01_dawn.png", "speaker": "ЛЕО",
+      "text": "Нас убедили, что наверх можно только по головам друг друга. Сразу это не исправить… но мои координаты больше никому не принадлежат." }
+  ]
+}

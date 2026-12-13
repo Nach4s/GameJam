@@ -1,0 +1,9 @@
+{
+  "id": "act5",
+  "frames": [
+    { "image": "res://art/cutscenes/act5/00_previous_iteration.png", "speaker": "",
+      "text": "Под панелью нацарапано: „НЕ ВЕРЬ ТЕРМИНАЛУ. ТЫ УЖЕ ДВАЖДЫ ЧИНИЛ ЭТУ ШАХТУ. — ЛЕО“." },
+    { "image": "res://art/cutscenes/act5/00_previous_iteration.png", "speaker": "ЛЕО",
+      "text": "…Это мой почерк." }
+  ]
+}

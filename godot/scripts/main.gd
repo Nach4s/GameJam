@@ -626,9 +626,17 @@ func _hero_tick(delta: float) -> void:
 		if (_standalone or index + 1 == levels.size()) and not complete.is_empty():
 			_ui.result.text = UI.tx(complete)
 			if not _standalone and DisplayServer.get_name() != "headless":
-				get_tree().create_timer(3.0).timeout.connect(func(): _fade_to(func(): _open_menu("title"), "Конец"))
+				get_tree().create_timer(3.0).timeout.connect(_end_game)
 		else:
 			_fade_to(_next_level, "Уровень пройден")
+
+
+## the game is through: the final cutscene (cutscenes/final.json), then the title; without one, a fade to it
+func _end_game() -> void:
+	if _story and Cutscene.exists("final"):
+		_play_cutscenes(["final"], func(): _open_menu("title"))
+	else:
+		_fade_to(func(): _open_menu("title"), "Конец")
 
 
 func _bridge_fall(delta: float) -> void:

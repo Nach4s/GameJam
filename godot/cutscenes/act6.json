@@ -1,0 +1,9 @@
+{
+  "id": "act6",
+  "frames": [
+    { "image": "res://art/cutscenes/act6/00_blackout_below.png", "speaker": "",
+      "text": "Внизу квартал за кварталом гаснут огни долины. Наверху всё ярче горит кольцо." },
+    { "image": "res://art/cutscenes/act6/00_blackout_below.png", "speaker": "ЛЕО",
+      "text": "Каждый новый бальный зал здесь, наверху, — это чья-то выключенная батарея внизу." }
+  ]
+}

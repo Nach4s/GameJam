@@ -57,7 +57,7 @@ func _run() -> void:
 	_check(DisplayServer.get_name() != "headless", "a window (cutscenes are off headless)")
 	_check(main._menu.visible, "the game opens on its title")
 	_check(main._menu.play_text == "Играть", "a fresh save: \"Играть\"")
-	for ch in "«»:.%":
+	for ch in "«»„“—…:.%":
 		if not main.UI.font().has_char(ch.unicode_at(0)):
 			print("note  Press Start 2P has no " + ch)
 	await _key(KEY_ENTER)
@@ -125,6 +125,16 @@ func _run() -> void:
 		await process_frame
 	main._open_level(1)
 	_check(main._cutscene == null, "reopening the same level does not replay it")
+	# the end of the game: the final cutscene, then the title
+	main._end_game()
+	await _frames(2)
+	_check(main._cutscene != null, "the final cutscene plays at the end")
+	await _key(KEY_ESCAPE)
+	for i in 600:
+		if main._cutscene == null:
+			break
+		await process_frame
+	_check(main._menu.visible and main._menu.mode == "title", "then the title")
 	_done()
 
 
