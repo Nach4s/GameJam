@@ -146,7 +146,7 @@ func set_volume(bus: String, v01: float) -> void:
 	var i := AudioServer.get_bus_index(bus)
 	var g := clampf(v01, 0.0, 1.0)
 	AudioServer.set_bus_mute(i, g <= 0.0)
-	AudioServer.set_bus_volume_linear(i, g * g)
+	AudioServer.set_bus_volume_db(i, linear_to_db(g * g) if g > 0.0 else -80.0)
 
 
 func attach_hero(hero: Node) -> void:

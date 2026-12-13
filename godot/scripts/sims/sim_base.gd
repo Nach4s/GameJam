@@ -57,6 +57,14 @@ func draw(_view, _running: bool) -> void:
 	pass
 
 
+## World labels share the 2× HUD layer so their glyphs render at screen resolution.
+func _caption(layer: Node2D, view, at: Vector2, caption: String, color: Color) -> void:
+	var baseline: Vector2 = view.m2p(at) * 2.0
+	var font := ThemeDB.fallback_font
+	layer.draw_string_outline(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, 5, Color("111622"))
+	layer.draw_string(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, color)
+
+
 ## The world box the view must fit, in metres: Rect2(x, y, w, h) with y up. Override if needed.
 func bounds() -> Rect2:
 	return Rect2(0, 0, float(world.get("width", 12.0)), float(world.get("height", 7.0)))

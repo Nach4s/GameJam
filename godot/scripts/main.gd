@@ -22,6 +22,8 @@ const WorldView := preload("res://scripts/world_view.gd")
 const SimBase := preload("res://scripts/sims/sim_base.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Menu := preload("res://scripts/menu.gd")
+const Bridge := preload("res://scripts/sims/bridge.gd")
+const Rocket := preload("res://scripts/sims/rocket.gd")
 
 const WRIST := Vector2(15, -24)          # px from his feet to the terminal's screen at the press (throw cell 2, facing right)
 const DEFAULT_BG := "floodplain"       # a level without "background" in its JSON gets this one (art/bg/<name>)
@@ -48,7 +50,7 @@ const HUD_GREEN := Color("8ae8a0")
 const HUD_GOAL := Color("f6d27a")
 const BRIEF_HOLD := 6.0              # s the page's briefing stays up before it fades (a step or a key sends it sooner)
 
-enum State { EDIT, RUNNING, RESULT, WON, NOTE, SOLVED }   # WON: the pause before the note; SOLVED: the way on is open
+enum State { EDIT, RUNNING, RESULT, WON, NOTE, SOLVED, TRAVERSE, FALLING }
 
 var levels: Array = []
 var index := 0
@@ -56,6 +58,7 @@ var state := State.EDIT
 var params := {}                    # id -> value the player has set
 var sim = null                      # the sim being shown (preview or run)
 var fails := 0
+var level_finished := false
 var progress := {"reached": 0, "notes": []}
 
 var view: Node2D
@@ -65,6 +68,11 @@ var shown_wall := NAN               # the wall height as shown, metres: sinks on
 var _held := {}                     # movement keys held down
 var _pressed := {}                  # movement keys pressed since the last frame
 var _acc := 0.0
+var _captions := Node2D.new()
+var _console_level := false
+var _standalone := false
+var _jumped_from_floor := false
+var _retry_delay := 0.0
 var _ui := {}                       # named controls
 var _rows: Array = []               # [{ id, slider, value_label }]
 var save_path := SAVE_PATH
@@ -88,11 +96,14 @@ func _ready() -> void:
 			problems += 1
 	if problems > 0:
 		push_warning("levels: %d problem(s), run tools/test_levels.gd" % problems)
+	var requested_level := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--save="):
 			save_path = a.substr(7)
 		elif a.begins_with("--bg="):
 			bg_override = a.substr(5)          # try a location on every level:  -- --bg=freightyard
+		elif a.begins_with("--level="):
+			requested_level = a.substr(8)
 	_load_progress()
 	# the field: a small art-px viewport shown x2 with nearest filtering, so the art stays on its grid
 	var box := SubViewportContainer.new()
@@ -137,17 +148,38 @@ func _ready() -> void:
 	if levels.is_empty():
 		_ui.title.text = UI.tx("No levels in res://levels")
 		return
-	_open_level(clampi(int(progress.reached), 0, levels.size() - 1))
-	if game:
+	var start := clampi(int(progress.reached), 0, levels.size() - 1)
+	if not requested_level.is_empty():
+		var found := _level_index(requested_level)
+		if found >= 0:
+			start = found
+			_standalone = true
+		else:
+			push_warning("Unknown level ID: " + requested_level)
+	_open_level(start)
+	if game and not _standalone:
 		_open_menu("title")                  # the game opens on its title, over the live field
 
 
 # ---------------------------------------------------------------- levels and runs
 
+func _level_index(id: String) -> int:
+	for i in levels.size():
+		if levels[i].get("id") == id:
+			return i
+	return -1
+
+
 func _open_level(i: int) -> void:
 	index = i
 	var lv: Dictionary = levels[index]
 	fails = 0
+	level_finished = false
+	_jumped_from_floor = false
+	_retry_delay = 0.0
+	_pressed.clear()
+	_console_level = lv.get("world", {}).has("console_x")
+	_ui.status.position.y = 88 if _console_level else 548
 	params = LevelData.start_params(lv)
 	view.ghost = PackedVector2Array()
 	shown_h = NAN
@@ -160,13 +192,27 @@ func _open_level(i: int) -> void:
 	_ui.obj_title.text = UI.tx(String(lv.get("title", "")))
 	_ui.obj_goal.text = UI.tx(String(lv.get("goal", "")))
 	_ui.result.text = ""
-	_ui.level.text = UI.tx("%d / %d" % [index + 1, levels.size()])
 	_show_brief()
+	_ui.level.text = UI.tx("Level %d" % int(lv.number) if lv.has("number") else "Page %d of %d" % [index + 1, levels.size()])
+	_ui.launch.text = UI.tx("Run  E" if _console_level else "Throw  E")
+	_ui.launch_keys.text = UI.tx(" use console" if _console_level else " throw (from the books)")
 	_fill_rows(lv)
 	hero.mu = float(lv.get("shoe_mu", Hero.SHOE_MU))   # the floor's grip for this page: ice 0.1, rubber 1.0
 	_set_state(State.EDIT)
 	_preview()
+	if sim.has_method("at_release"):
+		_ui.launch.text = UI.tx("Apply  E")
+		_ui.launch_keys.text = UI.tx(" console / release")
+	elif sim is Bridge:
+		_ui.launch.text = UI.tx("Rig  E")
+		_ui.launch_keys.text = UI.tx(" lock / adjust anchors")
+	elif sim is Rocket:
+		_ui.launch.text = UI.tx("Launch  E")
+		_ui.launch_keys.text = UI.tx(" launch at console")
 	if hero.visible:
+		if _console_level:
+			_stand_on_floor(float(sim.world.spawn_x))
+			return
 		# in from the page edge along the desk: up to the stack (the player climbs it), or to the throw spot without one
 		var to: float = sim.feet().x
 		if sim.feet().y > 0.0:
@@ -175,13 +221,22 @@ func _open_level(i: int) -> void:
 		_place_hero(true)
 
 
+func _stand_on_floor(x: float) -> void:
+	hero.on = ""
+	hero.target_m = x
+	hero.y_m = 0.0
+	hero.arrive()
+	_place_hero(true)
+
+
 func _preview() -> void:
 	sim = LevelData.make_sim(levels[index])
 	sim.setup(levels[index], params)
 	_apply_location(bg_override if bg_override != "" else String(levels[index].get("background", DEFAULT_BG)))
 	view.show_sim(sim, false)
+	_captions.queue_redraw()
 	hero.visible = sim.has_method("feet")
-	view.hide_body = hero.visible          # the body is still in his hand
+	view.hide_body = hero.visible and not _console_level
 	if hero.visible:
 		hero.target_m = sim.feet().x
 		if is_nan(shown_h):
@@ -227,6 +282,20 @@ func _snap_ledge() -> void:
 ## teleport: a jump in place (a level opens, a throw starts), not a step of the tick: no in-between frames
 ## a landing from high up: water and mist slap out from his feet (no screen shake: it made him feel a ton)
 func _on_landed(impact: float) -> void:
+	if state == State.TRAVERSE and sim is Bridge:
+		# A buffered jump may immediately take off again on this same tick.
+		sim.update_crossing(hero.x_m, true)
+		_captions.queue_redraw()
+	elif state == State.TRAVERSE:
+		var gantry: Dictionary = sim.world.gantry
+		if hero.on == "gantry":
+			_status("Walk to the release lever and press E.", HUD_TEXT)
+		elif _jumped_from_floor and hero.on == "" and absf(hero.x_m - float(gantry.x0)) < 1.2:
+			var apex: float = Hero.GRAVITY * Hero.JUMP_H / hero.gravity_mps2
+			var message := "Hold Jump and move right to land on the gantry."
+			if apex < float(gantry.h):
+				message = "Full jump %.1f m. Gantry %.1f m. Lower climb gravity at the console." % [apex, float(gantry.h)]
+			_fail_attempt(message)
 	if impact <= Hero.HARD_LANDING or not _wet:
 		return
 	Fx.spawn(view, "soft-landing", view.m2p_exact(Vector2(hero.x_m, hero.y_m)))
@@ -244,18 +313,74 @@ func _update_solids() -> void:
 
 ## E / Enter / the button: a throw, only from the throw spot (on the stack of books)
 func _try_launch() -> void:
+	if sim is Rocket:
+		if state == State.SOLVED and not level_finished:
+			_next_level()
+		elif state in [State.EDIT, State.RESULT] and hero.visible:
+			if _at_throw_spot():
+				_launch()
+			else:
+				_status("Walk to the blue console to launch.", HUD_TEXT)
+		return
+	if sim is Bridge:
+		_use_rig()
+		return
+	if sim != null and sim.has_method("at_release"):
+		_use_gravity_station()
+		return
 	if state != State.EDIT and state != State.RESULT:
 		return
 	if hero.visible and not _at_throw_spot():
-		_ui.result.text = UI.tx("You can only throw from the stack of books. Walk up to it and hold Up to climb it.")
+		var message := "Walk to the console before starting the pusher." if _console_level else \
+			"You can only throw from the stack of books. Walk up to it and hold Up to climb it."
+		_ui.result.text = UI.tx(message)
 		_ui.result.add_theme_color_override("font_color", HUD_TEXT)
 		return
 	_launch()
 
 
+func _use_rig() -> void:
+	if state not in [State.EDIT, State.RESULT, State.TRAVERSE]:
+		return
+	if not _at_throw_spot():
+		_status("Move to the blue console to adjust the anchors.", HUD_TEXT)
+		return
+	if state == State.TRAVERSE:
+		_set_state(State.EDIT)
+		_status("Adjust the anchors and press E to lock them.", HUD_TEXT)
+	else:
+		_set_state(State.TRAVERSE)
+		_status("Anchors locked. Walk right across the deck.", HUD_TEXT)
+	_preview()
+	sim.armed = state == State.TRAVERSE
+	_update_solids()
+
+
+func _use_gravity_station() -> void:
+	if state == State.TRAVERSE:
+		if hero.mode == "ground" and sim.at_release(hero.x_m, hero.y_m, hero.on):
+			sim.begin_drop()
+			_acc = 0.0
+			_set_state(State.RUNNING)
+			view.show_sim(sim, true)
+			_status("Weight released.", HUD_TEXT)
+		elif _at_throw_spot():
+			_set_state(State.EDIT)
+			_status("Adjust both fields, then press E to apply.", HUD_TEXT)
+		else:
+			_status("Use the release lever on the gantry, or return to the field console.", HUD_TEXT)
+	elif state == State.EDIT or state == State.RESULT:
+		if not _at_throw_spot():
+			_status("Return to the ground console to set the gravity fields.", HUD_TEXT)
+			return
+		_preview()
+		_set_state(State.TRAVERSE)
+		_status("Fields active. Jump onto the gantry and use the release lever.", HUD_TEXT)
+
+
 func _at_throw_spot() -> bool:
 	if hero.mode == "auto":
-		return true
+		return not _console_level
 	if hero.mode != "ground":
 		return false
 	var f: Vector2 = sim.feet()
@@ -272,10 +397,18 @@ func _launch() -> void:
 	_acc = 0.0
 	_ui.result.text = ""
 	_set_state(State.RUNNING)
-	if not hero.visible:
+	if not hero.visible or _console_level:
 		Sfx.play("launch")                 # with the hero, his press plays it
 	view.show_sim(sim, true)
-	if hero.visible:
+	if sim is Rocket:
+		hero.visible = false
+		_pressed.clear()
+		sim.launch()
+		_captions.queue_redraw()
+		return
+	if _console_level:
+		view.hide_body = false
+	elif hero.visible:
 		_snap_ledge()
 		hero.target_m = sim.feet().x       # he throws from the throw spot on the stack
 		hero.y_m = sim.feet().y
@@ -285,7 +418,7 @@ func _launch() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if hero.visible:
+	if hero.visible and not _menu.visible:
 		_hero_tick(delta)              # the hero runs on the fixed tick: his jump windows count ticks
 
 
@@ -294,12 +427,27 @@ func _process(delta: float) -> void:
 	if _menu.visible:
 		return                               # paused: the HUD waits, a running try holds still
 	_tray_tick(delta)
+	if _retry_delay > 0.0:
+		_retry_delay = maxf(0.0, _retry_delay - delta)
+		if _retry_delay == 0.0:
+			_held.clear()
+			_pressed.clear()
+			_preview()
+			_stand_on_floor(sim.feet().x)
+			_set_state(State.RESULT)
 	if state != State.RUNNING:
 		return
-	if hero.visible and not hero.released():
+	if hero.visible and not _console_level and not hero.released():
 		return                              # the wind-up: the body leaves the hand on the release frame
 	view.hide_body = false
-	_acc += delta * PLAY_SPEED
+	var speed := PLAY_SPEED
+	if sim is Rocket:
+		if _ui.journal.visible:
+			return
+		sim.steer = _ctl().x
+		speed = sim.time_scale()
+		_captions.queue_redraw()
+	_acc += delta * speed
 	while _acc >= SimBase.DT and not sim.done:
 		sim.step()
 		_acc -= SimBase.DT
@@ -311,6 +459,7 @@ func _process(delta: float) -> void:
 
 
 func _on_run_end(outcome: Dictionary) -> void:
+	_captions.queue_redraw()
 	var lv: Dictionary = levels[index]
 	if sim.has_method("ghost"):
 		view.ghost = sim.ghost()
@@ -318,28 +467,46 @@ func _on_run_end(outcome: Dictionary) -> void:
 	if "pos" in sim:
 		Fx.spawn(view, "collect-burst" if outcome.get("win", false) else "poof", view.m2p(sim.pos))
 	if outcome.get("win", false):
-		_ui.result.text = UI.tx(String(lv.get("win_text", "Done!")))
-		_ui.result.add_theme_color_override("font_color", HUD_GREEN)
+		_status(String(lv.get("win_text", "Done!")).format(outcome.get("details", {})), HUD_GREEN)
+		Sfx.play("win")
 		var note := String(lv.get("note", ""))
-		if not progress.notes.has(note):
+		if not note.is_empty() and not progress.notes.has(note):
 			progress.notes.append(note)
 		progress.reached = maxi(int(progress.reached), mini(index + 1, levels.size() - 1))
 		_save_progress()
+		if sim is Rocket and (_standalone or index == levels.size() - 1):
+			level_finished = true
+			_status(String(lv.complete_text).format(outcome.details), HUD_GREEN)
+		if note.is_empty():
+			_set_state(State.SOLVED)
+			return
 		_set_state(State.WON)
-		Sfx.play("win")
 		await get_tree().create_timer(0.8).timeout
 		_show_note(note)
 		return
-	fails += 1
 	var code := String(outcome.get("code", ""))
 	var msgs: Dictionary = lv.get("fail", {})
 	var text := String(msgs.get(code, DEFAULT_FAIL.get(code, "Not this time.")))
-	if fails >= HINT_AFTER and lv.has("hint"):
-		text += "\nHint: " + String(lv["hint"])
-	_ui.result.text = UI.tx(text)
-	_ui.result.add_theme_color_override("font_color", HUD_RED)
-	_set_state(State.RESULT)
+	if outcome.has("details"):
+		text = text.format(outcome.details)
+	_fail_attempt(text)
+	_set_state(State.FALLING if sim is Bridge else State.RESULT)
+	if sim is Rocket:
+		# Briefly keep the contact point visible, then restore the same settings.
+		_retry_delay = 0.65
+
+
+func _fail_attempt(message: String) -> void:
+	fails += 1
 	Sfx.play("fail")
+	if fails >= HINT_AFTER and levels[index].has("hint"):
+		message += "\nHint: " + String(levels[index].hint)
+	_status(message, HUD_RED)
+
+
+func _status(message: String, color: Color) -> void:
+	_ui.result.text = UI.tx(message)
+	_ui.result.add_theme_color_override("font_color", color)
 
 
 func _show_note(note: String) -> void:
@@ -372,6 +539,9 @@ func _next_level() -> void:
 
 ## the hero each frame: the ledge eases to its height (he rides it), the ruler sinks once solved, the player moves him
 func _hero_tick(delta: float) -> void:
+	if state == State.FALLING:
+		_bridge_fall(delta)
+		return
 	var th: float = sim.feet().y
 	if shown_h != th:
 		shown_h = move_toward(shown_h, th, STACK_SPEED * delta)
@@ -381,23 +551,59 @@ func _hero_tick(delta: float) -> void:
 	if state == State.SOLVED and not w.is_empty():
 		if is_nan(shown_wall):
 			shown_wall = float(w.h)
-		if shown_wall != OPEN_WALL_H:
-			shown_wall = move_toward(shown_wall, minf(OPEN_WALL_H, float(w.h)), WALL_SINK * delta)
+		var open_h := minf(float(w.get("open_h", OPEN_WALL_H)), float(w.h))
+		if shown_wall != open_h:
+			shown_wall = move_toward(shown_wall, open_h, WALL_SINK * delta)
 			view.wall_h = shown_wall
 			view.queue_redraw()
 	_update_solids()
 	hero.min_x = view.left_m() + 0.25
 	hero.max_x = INF if state == State.SOLVED else view.right_m() - 0.25
+	hero.gravity_mps2 = sim.gravity_at(hero.x_m) if state != State.EDIT and sim.has_method("gravity_at") else Hero.GRAVITY
+	if state == State.TRAVERSE and sim.has_method("at_release") and hero.mode == "ground":
+		_jumped_from_floor = hero.on == ""
 	hero.tick(delta, _ctl() if _can_move() else {})
 	_pressed.clear()
 	_place_hero()
-	if state == State.SOLVED and hero.x_m - hero.HALF_W > view.right_m():
-		_next_level()
+	if sim is Bridge and sim.armed:
+		var previous_load: float = sim.load_kg
+		sim.update_crossing(hero.x_m, hero.mode == "ground")
+		if sim.load_kg != previous_load:
+			_captions.queue_redraw()
+		if state == State.TRAVERSE and sim.done:
+			_on_run_end(sim.outcome)
+			view.queue_redraw()
+	var exit_x := float(sim.world.get("exit_x", view.right_m()))
+	if state == State.SOLVED and not level_finished and hero.x_m - hero.HALF_W > exit_x:
+		var complete := String(levels[index].get("complete_text", ""))
+		if (_standalone or index + 1 == levels.size()) and not complete.is_empty():
+			level_finished = true
+			_ui.result.text = UI.tx(complete)
+		else:
+			_next_level()
+
+
+func _bridge_fall(delta: float) -> void:
+	sim.advance_fall(delta)
+	hero.y_m = -sim.fall_m
+	_place_hero()
+	view.queue_redraw()
+	if sim.fall_m >= 3.0:
+		sim.restore_deck()
+		_held.clear()
+		_pressed.clear()
+		_stand_on_floor(sim.feet().x)
+		_set_state(State.RESULT)
+		_update_solids()
+		_captions.queue_redraw()
 
 
 func _can_move() -> bool:
-	return (state == State.EDIT or state == State.RESULT or state == State.SOLVED) and not _ui.journal.visible \
-		and not _menu.visible
+	if level_finished or _menu.visible or _ui.journal.visible:
+		return false
+	if state == State.RUNNING:
+		return sim.has_method("at_release")
+	return state in [State.EDIT, State.RESULT, State.SOLVED, State.TRAVERSE]
 
 
 ## the title or the pause menu over the field; the HUD steps aside, held keys let go, a running try waits
@@ -427,6 +633,9 @@ func _ctl() -> Dictionary:
 
 
 func _reset() -> void:
+	if _console_level:
+		_open_level(index)
+		return
 	if state != State.EDIT and state != State.RESULT:
 		return
 	params = LevelData.start_params(levels[index])
@@ -442,7 +651,7 @@ func _set_state(s: State) -> void:
 	state = s
 	var editing := s == State.EDIT or s == State.RESULT
 	_ui.launch.disabled = not editing
-	_ui.reset.disabled = not editing
+	_ui.reset.disabled = not (editing or _console_level)
 	for r in _rows:
 		r.slider.editable = editing and not r.locked
 
@@ -496,6 +705,8 @@ func _input(event: InputEvent) -> void:
 		KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			if state == State.NOTE:
 				_on_note_next()
+			elif code == KEY_SPACE and state == State.RUNNING and sim is Rocket and not journal_open:
+				sim.cut_engine()
 			elif code != KEY_SPACE and not journal_open:
 				_try_launch()
 		KEY_R:
@@ -517,6 +728,11 @@ func _input(event: InputEvent) -> void:
 
 # ---------------------------------------------------------------- UI (built in code: no scene to keep in sync)
 
+func _draw_captions() -> void:
+	if sim != null and sim.has_method("draw_captions"):
+		sim.draw_captions(_captions, view)
+
+
 func _build_ui() -> void:
 	RenderingServer.set_default_clear_color(UI.COVER)
 	var layer := CanvasLayer.new()
@@ -528,6 +744,9 @@ func _build_ui() -> void:
 	root.size = Vector2(1280, 720)
 	root.clip_contents = true            # the tray slides off the frame's bottom edge: off-frame stays hidden in a taller window
 	layer.add_child(root)
+	root.add_child(_captions)
+	_captions.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_captions.draw.connect(_draw_captions)
 
 	# the page's briefing, as games open a mission: centred on a dark band over the field, no card; it fades after
 	# BRIEF_HOLD s or at his first step, and Tab brings it back
@@ -648,7 +867,7 @@ func _build_ui() -> void:
 	_ui.keys.add_theme_constant_override("separation", 6)
 	_ui.keys.position = Vector2(16, 676)
 	root.add_child(_ui.keys)
-	for part in [["left"], ["right"], " walk    ", ["up"], ["Space"], " jump    ", ["up"], " at an edge: climb    ", ["E"], " throw (from the books)"]:
+	for part in [["left"], ["right"], " walk    ", ["up"], ["Space"], " jump    ", ["up"], " at an edge: climb    ", ["E"]]:
 		if part is Array:
 			_ui.keys.add_child(UI.keycap(part[0]))
 		else:
@@ -657,6 +876,19 @@ func _build_ui() -> void:
 			l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 			l.add_theme_constant_override("shadow_offset_x", 2)
 			l.add_theme_constant_override("shadow_offset_y", 2)
+	_ui.launch_keys = _label(_ui.keys, 16, UI.PAPER_LIGHT)
+	_ui.launch_keys.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	_ui.launch_keys.add_theme_constant_override("shadow_offset_x", 2)
+	_ui.launch_keys.add_theme_constant_override("shadow_offset_y", 2)
+	_ui.flight_keys = HBoxContainer.new()
+	_ui.flight_keys.position = _ui.keys.position
+	_ui.flight_keys.add_theme_constant_override("separation", 6)
+	root.add_child(_ui.flight_keys)
+	for part in [["A"], ["D"], " steer    ", ["Space"], " cut engine"]:
+		if part is Array:
+			_ui.flight_keys.add_child(UI.keycap(part[0]))
+		else:
+			_label(_ui.flight_keys, 16, UI.PAPER_LIGHT).text = UI.tx(part)
 
 	# the note that a solved level gives: an old sheet taped over the field
 	_ui.note_layer = _overlay(root, "scrap")
@@ -747,15 +979,18 @@ func _card(root: Control, pos: Vector2, width: float) -> PanelContainer:
 
 ## the tray up at the throw spot while the parameters can be set, the key help while it is down
 func _tray_tick(delta: float) -> void:
+	var in_ship: bool = sim is Rocket and sim.launched
+	_ui.obj.visible = not in_ship
+	_ui.flight_keys.visible = in_ship and state == State.RUNNING
 	var up: bool = (state == State.EDIT or state == State.RESULT) and hero.visible and hero.mode != "auto" \
 		and _at_throw_spot() and not _ui.journal.visible
 	if not hero.visible:
-		up = state == State.EDIT or state == State.RESULT
+		up = not in_ship and (state == State.EDIT or state == State.RESULT)
 	var target := TRAY_UP if up else TRAY_DOWN
 	var y: float = _ui.tray.position.y
 	if y != target:
 		_ui.tray.position.y = move_toward(y, target, 900.0 * delta)
-	_ui.keys.visible = not up and state != State.NOTE and index == 0 and not _ui.brief.visible
+	_ui.keys.visible = not up and state != State.NOTE and not level_finished and not in_ship and not _ui.brief.visible and (index == 0 or _console_level)
 	_ui.status.visible = _ui.result.text != ""
 	if _brief_t > 0.0 and state != State.NOTE and not _ui.journal.visible:
 		_brief_t -= delta
@@ -843,6 +1078,9 @@ func _on_slider(v: float, r: Dictionary) -> void:
 	params[r.id] = v
 	Sfx.play("tick")
 	_show_value(r)
+	if sim is Rocket:
+		# The instruments now show this setup, not the previous flight.
+		_ui.result.text = ""
 	if state == State.RESULT:
 		_set_state(State.EDIT)
 	if state == State.EDIT:
@@ -855,7 +1093,11 @@ func _show_value(r: Dictionary) -> void:
 
 
 func _fmt(v: float, st: float) -> String:
-	var decimals := 0 if st >= 1.0 else (1 if st >= 0.1 else 2)
+	# step_decimals(0.25) gives one digit, but the anchors move in quarters.
+	var decimals := 0
+	while decimals < 6 and not is_equal_approx(st, roundf(st)):
+		st *= 10.0
+		decimals += 1
 	return ("%." + str(decimals) + "f") % v
 
 
@@ -902,7 +1144,11 @@ func _load_progress() -> void:
 		return
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if data is Dictionary:
-		progress.reached = int(data.get("reached", 0))
+		# Before the bridge was inserted, saves only held a zero-based position.
+		var slot := int(data.get("reached", 0))
+		var legacy_ids := {5: "resistance_04", 6: "gravity_06"}
+		var saved := _level_index(String(data.get("reached_id", legacy_ids.get(slot, ""))))
+		progress.reached = saved if saved >= 0 else clampi(slot, 0, maxi(levels.size() - 1, 0))
 		progress.notes = data.get("notes", [])
 
 
@@ -911,6 +1157,7 @@ func _save_progress() -> void:
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return
+	progress.reached_id = levels[progress.reached].id
 	f.store_string(JSON.stringify(progress))
 	f.close()
 	# write then swap: a crash while writing never leaves half a save

@@ -12,6 +12,10 @@ const SIMS := {
 	"spring": preload("res://scripts/sims/spring.gd"),
 	"coins": preload("res://scripts/sims/coins.gd"),
 	"pendulum": preload("res://scripts/sims/pendulum.gd"),
+	"bridge": preload("res://scripts/sims/bridge.gd"),
+	"resistance": preload("res://scripts/sims/resistance.gd"),
+	"rocket": preload("res://scripts/sims/rocket.gd"),
+	"gravity_climb": preload("res://scripts/sims/gravity_climb.gd"),
 }
 
 const PARAM_COUNT := 5

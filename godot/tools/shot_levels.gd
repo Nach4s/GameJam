@@ -60,6 +60,9 @@ func _run() -> void:
 			await physics_frame
 		_check(main.hero.mode != "auto", "%s %s: the hero walks in" % [tag, lv._file])
 		await _shot(tag + "_a_start")
+		if lv.sim in ["bridge", "rocket", "gravity_climb"]:
+			print("info  ", tag, ": initial frame only. test_%s.gd plays the manual route." % lv.sim)
+			continue
 		main._launch()
 		await _wait_run_end()
 		_check(main.state == S.RESULT, "%s: the start values fail (%s)" % [tag, main.sim.outcome.get("code", "?")])

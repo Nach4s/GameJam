@@ -61,6 +61,7 @@ signal grabbed                        # his hands catch a face to climb
 signal climb_stroke                   # a hand over hand
 signal mantled                        # he starts over a top
 signal pressed                        # the console press lands (RELEASE_FRAME of the press clip)
+var gravity_mps2 := GRAVITY           # local field; the initial jump impulse always stays the same
 signal landed(impact: float)          # he touched down, falling at impact m/s: main.gd raises dust after a high drop
 var mode := "ground"
 var target_m := 0.0                   # where the walk in ends, and the throw spot
@@ -205,7 +206,7 @@ func _ground(delta: float, ctl: Dictionary) -> void:
 	var ix := float(ctl.get("x", 0.0))
 	if ix != 0.0:
 		_face_to(ix)
-	vx = move_toward(vx, ix * WALK_SPEED * PACE, mu * GRAVITY * delta)   # the sole's friction speeds him up and stops him
+	vx = move_toward(vx, ix * WALK_SPEED * PACE, mu * gravity_mps2 * delta)
 	x_m = _move_x(x_m, vx * delta)
 	if blocked:
 		vx = 0.0
@@ -253,8 +254,8 @@ func _air(delta: float, ctl: Dictionary) -> void:
 	if _try_jump():                         # coyote: just off an edge, a jump still fires
 		return
 	var y0 := y_m
-	y_m += vy * delta - 0.5 * GRAVITY * delta * delta   # exact under constant g: the apex is JUMP_H
-	vy -= GRAVITY * delta
+	y_m += vy * delta - 0.5 * gravity_mps2 * delta * delta
+	vy -= gravity_mps2 * delta
 	if vy <= 0.0:
 		var f := _support(x_m, y0)
 		if y_m <= f:

@@ -1,0 +1,41 @@
+{
+	"id": "resistance_04",
+	"number": 4,
+	"section": "Act II · Sorting plant",
+	"title": "Resistance Coefficient",
+	"intro": "Walk to the console and set the friction of the 25° slope, floor and brake bed. The pusher acts along the first 0.5 m of the slope.",
+	"goal": "Stop the center of the crate on the pressure plate, then walk through the gate.",
+	"sim": "resistance",
+	"background": "sortingplant",
+	"world": {
+		"width": 12, "height": 7, "gravity": 9.8,
+		"spawn_x": -1.5, "console_x": 1.4, "exit_x": 12.3,
+		"slope": { "x": 3.0, "length": 3.0, "angle": 25, "push_distance": 0.5 },
+		"floor_length": 2.0, "track_height": 0.7, "track_end": 10.35,
+		"plate": { "from": 0.8, "to": 1.65 },
+		"wall": { "x": 10.9, "h": 3.4, "thick": 0.45, "open_h": 0 }
+	},
+	"params": [
+		{ "id": "mu_slope", "name": "Slope friction", "min": 0.10, "max": 0.85, "step": 0.05, "start": 0.85 },
+		{ "id": "mu_floor", "name": "Floor friction", "min": 0.10, "max": 0.65, "step": 0.05, "start": 0.35 },
+		{ "id": "mu_brake", "name": "Brake friction", "min": 0.15, "max": 0.80, "step": 0.05, "start": 0.45 },
+		{ "id": "mass", "name": "Crate mass", "unit": "kg", "min": 50, "max": 150, "step": 1, "start": 100, "locked": true },
+		{ "id": "push", "name": "Pusher", "unit": "N", "min": 100, "max": 500, "step": 1, "start": 350, "locked": true }
+	],
+	"solutions": [
+		{ "mu_slope": 0.20, "mu_floor": 0.20, "mu_brake": 0.40, "mass": 100, "push": 350 },
+		{ "mu_slope": 0.30, "mu_floor": 0.15, "mu_brake": 0.30, "mass": 100, "push": 350 },
+		{ "mu_slope": 0.25, "mu_floor": 0.20, "mu_brake": 0.30, "mass": 100, "push": 350 }
+	],
+	"fail": {
+		"stuck": "Static friction holds the crate: {static_force} N vs {drive_force} N downhill. Lower slope μ.",
+		"slope_stop": "The crate stopped on the slope after leaving the pusher. Lower slope μ.",
+		"floor_stop": "The crate stopped on the floor before the brake bed. Lower floor μ.",
+		"brake_short": "The crate stopped on the brake bed before the plate. Lower brake μ.",
+		"overshoot": "The crate went past the plate before stopping. Raise brake μ."
+	},
+	"hint": "On the slope, N = mg cos θ. Static friction uses μ + 0.05. Tune the slope first, then the floor, then the brake bed.",
+	"win_text": "Pressure plate held. Gate opening. Walk right to the exit.",
+	"complete_text": "Level 4 complete. Press R to replay.",
+	"note": ""
+}
