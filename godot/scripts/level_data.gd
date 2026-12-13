@@ -4,6 +4,8 @@ extends RefCounted
 ## start and tools/test_levels.gd fails on them.
 
 const LEVEL_DIR := "res://levels"
+const DEMO_DIR := "res://levels/demo"   # the old desk levels: out of the game, kept for the playtest and the checks
+static var include_demo := false        # a test sets this before main loads to get them back, first in order
 
 ## sim name in the JSON -> its script. Register every new kind of obstacle here.
 const SIMS := {
@@ -23,9 +25,17 @@ const PARAM_COUNT := 5
 
 static func load_all() -> Array:
 	var out: Array = []
-	var dir := DirAccess.open(LEVEL_DIR)
+	if include_demo:
+		out.append_array(_load_dir(DEMO_DIR))
+	out.append_array(_load_dir(LEVEL_DIR))
+	return out
+
+
+static func _load_dir(path: String) -> Array:
+	var out: Array = []
+	var dir := DirAccess.open(path)
 	if dir == null:
-		push_error("levels: cannot open %s" % LEVEL_DIR)
+		push_error("levels: cannot open %s" % path)
 		return out
 	var names: Array = []
 	for f in dir.get_files():
@@ -35,7 +45,7 @@ static func load_all() -> Array:
 			names.append(fname)
 	names.sort()
 	for f in names:
-		var lv: Variant = load_file(LEVEL_DIR + "/" + f)
+		var lv: Variant = load_file(path + "/" + f)
 		if lv is Dictionary:
 			lv["_file"] = f
 			out.append(lv)

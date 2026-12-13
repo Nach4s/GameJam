@@ -18,6 +18,7 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
 			shots = a.substr(8)
+	preload("res://scripts/level_data.gd").include_demo = true   # this walk-through plays the old desk level
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	_run.call_deferred()
