@@ -23,6 +23,7 @@ const SimBase := preload("res://scripts/sims/sim_base.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Menu := preload("res://scripts/menu.gd")
 const Bridge := preload("res://scripts/sims/bridge.gd")
+const Freight := preload("res://scripts/sims/freight.gd")
 const Rocket := preload("res://scripts/sims/rocket.gd")
 const Route := preload("res://scripts/route.gd")
 ## the camera of a wide level (art px of the field; one-screen levels never move it)
@@ -300,6 +301,7 @@ func _preview() -> void:
 	view.show_sim(sim, false)
 	_captions.queue_redraw()
 	hero.visible = sim.has_method("feet")
+	hero.scale = Vector2.ONE * (view.mlen(1.0) / WorldView.PPM if sim is Freight else 1.0)
 	view.hide_body = hero.visible and not _console_level
 	if hero.visible:
 		hero.target_m = sim.feet().x
@@ -379,10 +381,13 @@ func _update_solids() -> void:
 
 ## E / Enter / the button: a throw, only from the throw spot (on the stack of books)
 func _try_launch() -> void:
-	if sim is Rocket:
+	if sim is Freight or sim is Rocket:
 		if state == State.SOLVED and not level_finished:
-			_next_level()
-		elif state in [State.EDIT, State.RESULT] and hero.visible:
+			if sim is Freight:
+				_fade_to(_next_level, "Уровень пройден")
+			else:
+				_next_level()
+		elif state in [State.EDIT, State.RESULT] and hero.visible and _retry_delay <= 0:
 			if _at_throw_spot():
 				_launch()
 			else:
@@ -466,6 +471,11 @@ func _launch() -> void:
 	if not hero.visible or _console_level:
 		Sfx.play("launch")                 # with the hero, his press plays it
 	view.show_sim(sim, true)
+	if sim is Freight:
+		_stand_on_floor(sim.feet().x)
+		_pressed.clear()
+		_sync_freight()
+		return
 	if sim is Rocket:
 		hero.visible = false
 		_pressed.clear()
@@ -483,7 +493,35 @@ func _launch() -> void:
 		_place_hero(true)
 
 
+func _sync_freight() -> void:
+	hero.x_m = sim.pos.x
+	hero.y_m = sim.pos.y
+	hero.vx = sim.vel.x
+	hero.vy = sim.vel.y
+	_place_hero()
+	if sim.aboard:
+		if hero.mode == "air":
+			hero.mode = "ground"
+			hero.landed.emit(absf(sim.p.kick - sim.world.gravity * (sim.landing_time - sim.rail_time)))
+		if sim.t < sim.landing_time + 0.14:
+			hero._hold("jump", 4)
+		else:
+			hero.speed_scale = 1.0
+			hero.play("idle")
+	elif sim.airborne:
+		if hero.mode != "air":
+			hero.mode = "air"
+			hero.jumped.emit()
+		hero._hold("jump", 1 if hero.vy > 1.2 else (3 if hero.vy < -1.2 else 2))
+	else:
+		hero.speed_scale = clampf(hero.vx / Hero.WALK_SPEED, 0.5, 2.5)
+		hero.play("walk")
+	_captions.queue_redraw()
+
+
 func _physics_process(delta: float) -> void:
+	if sim is Freight and view.running:
+		return
 	if hero.visible and not _menu.visible and _cutscene == null:
 		_hero_tick(delta)              # the hero runs on the fixed tick: his jump windows count ticks
 		_cam_tick(delta)
@@ -510,6 +548,8 @@ func _process(delta: float) -> void:
 	if hero.visible and not _console_level and not hero.released():
 		return                              # the wind-up: the body leaves the hand on the release frame
 	view.hide_body = false
+	if sim is Freight and _ui.journal.visible:
+		return
 	var speed := PLAY_SPEED
 	if sim is Rocket:
 		if _ui.journal.visible:
@@ -521,6 +561,8 @@ func _process(delta: float) -> void:
 	while _acc >= SimBase.DT and not sim.done:
 		sim.step()
 		_acc -= SimBase.DT
+	if sim is Freight:
+		_sync_freight()
 	if not sim.done and sim.t >= SimBase.MAX_TIME:
 		sim.finish(false, "timeout")
 	view.queue_redraw()
@@ -544,7 +586,7 @@ func _on_run_end(outcome: Dictionary) -> void:
 			progress.notes.append(note)
 		progress.reached = maxi(int(progress.reached), mini(index + 1, levels.size() - 1))
 		_save_progress()
-		if sim is Rocket and (_standalone or index == levels.size() - 1):
+		if (sim is Rocket or sim is Freight) and (_standalone or index == levels.size() - 1):
 			level_finished = true
 			_status(String(lv.complete_text).format(outcome.details), HUD_GREEN)
 		if note.is_empty():
@@ -561,7 +603,7 @@ func _on_run_end(outcome: Dictionary) -> void:
 		text = text.format(outcome.details)
 	_fail_attempt(text)
 	_set_state(State.FALLING if sim is Bridge else State.RESULT)
-	if sim is Rocket:
+	if sim is Rocket or sim is Freight:
 		# Briefly keep the contact point visible, then restore the same settings.
 		_retry_delay = 0.65
 
@@ -1153,14 +1195,14 @@ func _tray_tick(delta: float) -> void:
 	_ui.obj.visible = not in_ship
 	_ui.flight_keys.visible = in_ship and state == State.RUNNING
 	var up: bool = (state == State.EDIT or state == State.RESULT) and hero.visible and hero.mode != "auto" \
-		and _at_throw_spot() and not _ui.journal.visible
+		and _at_throw_spot() and not _ui.journal.visible and _retry_delay <= 0
 	if not hero.visible:
 		up = not in_ship and (state == State.EDIT or state == State.RESULT)
 	var target := TRAY_UP if up else TRAY_DOWN
 	var y: float = _ui.tray.position.y
 	if y != target:
 		_ui.tray.position.y = move_toward(y, target, 900.0 * delta)
-	_ui.keys.visible = not up and state != State.NOTE and not level_finished and not in_ship and not _ui.brief.visible and (index == 0 or _console_level)
+	_ui.keys.visible = not up and state != State.NOTE and not level_finished and not in_ship and not _ui.brief.visible and (index == 0 or _console_level) and not (sim is Freight and view.running)
 	_ui.status.visible = _ui.result.text != ""
 	if _brief_t > 0.0 and state != State.NOTE and not _ui.journal.visible:
 		_brief_t -= delta
@@ -1249,7 +1291,7 @@ func _on_slider(v: float, r: Dictionary) -> void:
 	params[r.id] = v
 	Sfx.play("tick")
 	_show_value(r)
-	if sim is Rocket:
+	if sim is Rocket or sim is Freight:
 		# The instruments now show this setup, not the previous flight.
 		_ui.result.text = ""
 	if state == State.RESULT:

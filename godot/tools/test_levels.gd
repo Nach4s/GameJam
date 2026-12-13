@@ -14,7 +14,7 @@ const WIN_MIN := 2.0                   # % of random settings that may win
 const WIN_MAX := 15.0
 const DEFAULT_FAIL := ["wall", "short", "long", "timeout"]   # codes main.gd has its own text for
 const OPEN_WALL_H := 2.0               # main.gd OPEN_WALL_H: the ruler sinks to this once the level is solved
-const MANUAL_SUITES := {"bridge": "BRIDGE", "rocket": "ROCKET", "gravity_climb": "GRAVITY CLIMB"}
+const MANUAL_SUITES := {"freight": "FREIGHT", "bridge": "BRIDGE", "rocket": "ROCKET", "gravity_climb": "GRAVITY CLIMB"}
 
 
 func _init() -> void:

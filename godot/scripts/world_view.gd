@@ -89,7 +89,7 @@ func _fit() -> void:
 	if sim == null:
 		return
 	var b: Rect2 = sim.bounds()
-	_scale = float(PPM)
+	_scale = float(sim.world.get("pixels_per_metre", PPM))
 	if b.size.y * _scale > SCREEN.size.y - GROUND_PX:
 		_scale = float(PPM / 2)       # a world too tall for the field: half scale, still whole px
 		push_warning("world %s m does not fit at %d px/m" % [b.size, PPM])

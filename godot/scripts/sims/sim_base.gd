@@ -60,12 +60,12 @@ func draw(_view, _running: bool) -> void:
 
 
 ## World labels share the 2× HUD layer so their glyphs render at screen resolution.
-func _caption(layer: Node2D, view, at: Vector2, caption: String, color: Color) -> void:
+func _caption(layer: Node2D, view, at: Vector2, caption: String, color: Color, size := 8) -> void:
 	var baseline: Vector2 = view.m2p(at) * 2.0
 	var font: Font = UI.font()                # the game's pixel font, with the HUD's hard 2 px shadow
 	baseline = baseline.round()
-	layer.draw_string(font, baseline + Vector2(2, 2), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0, 0, 0, 0.85))
-	layer.draw_string(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
+	layer.draw_string(font, baseline + Vector2(2, 2), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, 0.85))
+	layer.draw_string(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
 ## The world box the view must fit, in metres: Rect2(x, y, w, h) with y up. Override if needed.

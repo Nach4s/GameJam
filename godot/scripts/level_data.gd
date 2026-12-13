@@ -16,6 +16,7 @@ const SIMS := {
 	"pendulum": preload("res://scripts/sims/pendulum.gd"),
 	"bridge": preload("res://scripts/sims/bridge.gd"),
 	"resistance": preload("res://scripts/sims/resistance.gd"),
+	"freight": preload("res://scripts/sims/freight.gd"),
 	"rocket": preload("res://scripts/sims/rocket.gd"),
 	"gravity_climb": preload("res://scripts/sims/gravity_climb.gd"),
 }
