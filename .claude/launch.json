@@ -4,8 +4,26 @@
     {
       "name": "game",
       "runtimeExecutable": "node",
-      "runtimeArgs": [".claude/skills/pixelcore/scripts/serve.mjs", "--port", "8393", "--root", "game"],
+      "runtimeArgs": [
+        ".claude/skills/pixelcore/scripts/serve.mjs",
+        "--port",
+        "8393",
+        "--root",
+        "game"
+      ],
       "port": 8393
+    },
+    {
+      "name": "web-build",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        ".claude/skills/pixelcore/scripts/serve.mjs",
+        "--port",
+        "8394",
+        "--root",
+        "builds/export/web"
+      ],
+      "port": 8394
     }
   ]
 }

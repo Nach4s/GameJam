@@ -39,10 +39,18 @@ export function draw(p) {
       if ((lx - 8) * (lx - 8) + (cy + 1) * (cy + 1) * 2.2 < 12) return STEEL[3];
       return dstep(STEEL, 0.32 + (h(x, 3) > 0.9 ? 0.1 : 0), x, y);
     }
-    // packed scrap and dirt: dark clods, a few rusty shards and bolts, getting darker downward
-    const n = h(Math.floor(x / 3), Math.floor(y / 2)), deep = (y - 20) / 32;
-    if (n > 0.93) return RUST[3];
-    if (n > 0.88) return STEEL[4];
-    return dstep(RUST, 0.32 - deep * 0.28 + (n - 0.5) * 0.18, x, y, 0.6);
+    // packed fill: courses of rounded stones and buried scrap, each lit on its top edge and shaded under, dark
+    // mortar of earth between them, the courses darker with depth. Cells repeat every 32 px: seamless in x.
+    if (y <= 21) return y === 20 ? STEEL[0] : RUST[0];
+    const course = Math.floor((y - 22) / 5), cy = (y - 22) % 5, deep = (y - 22) / 30;
+    const off = (course % 2) * 4 + (course % 3) * 1, cw = 8;
+    const cx = ((x + off) % 32 + 32) % 32, cell = Math.floor(cx / cw), lx = cx % cw;
+    const k = h(cell, course, 5), w = k > 0.7 ? 7 : 6;                  // some stones run the whole cell
+    const inset = lx >= w || cy === 4 || ((lx === 0 || lx === w - 1) && (cy === 0 || cy === 3));
+    if (inset) return deep > 0.5 ? RUST[0] : (cy === 4 && lx < w ? RUST[0] : RUST[1]);
+    const lit = cy === 0 ? 0.16 : cy === 3 ? -0.12 : 0, side = lx === 0 ? 0.06 : lx === w - 1 ? -0.06 : 0;
+    if (k > 0.86) return dstep(STEEL, 0.42 + lit + side - deep * 0.25, x, y);           // a buried plate
+    if (k < 0.08) return dstep(RUST, 0.62 + lit, x, y);                                  // a rust shard
+    return dstep(RUST, 0.36 + lit + side - deep * 0.3 + (k - 0.5) * 0.12, x, y, 0.3);    // earth and stone
   });
 }

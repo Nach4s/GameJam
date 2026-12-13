@@ -5,6 +5,7 @@ const ICE := Color("8ceeff")
 const GREEN := Color("85efaf")
 const RED := Color("ff936e")
 const INK := Color("0b1322ea")
+const PAD_H := 10.0                  # px: the rocket's pedestal over the floor
 
 
 static func draw(v, p) -> void:
@@ -13,9 +14,14 @@ static func draw(v, p) -> void:
 	var clear: bool = p.phase == p.Phase.OPEN
 	var route: Dictionary = p.world.route
 	for gap in route.gaps:
-		for end in gap:
-			var lip: Vector2 = v.m2p(Vector2(end, 0))
-			v.draw_rect(Rect2(lip.x - 3, lip.y - 4, 6, 4), GOLD)
+		# a striped bollard on the deck at each edge of the gap, a small amber lamp on top
+		for k in 2:
+			var lip: Vector2 = v.m2p(Vector2(gap[k], 0)).floor()
+			var x := lip.x - 6.0 if k == 0 else lip.x + 3.0
+			for i in 4:
+				v.draw_rect(Rect2(x, lip.y - 3 - i * 2, 3, 2), Color("e0b030") if i % 2 == 0 else Color("15161b"))
+			v.draw_rect(Rect2(x, lip.y - 1, 3, 1), Color("0c0f16"))
+			v.draw_rect(Rect2(x, lip.y - 11, 3, 2), Color("ffb040"))
 	for ladder in route.ladders:
 		var foot: Vector2 = v.m2p(Vector2(ladder.x, 0))
 		v.draw_line(foot + Vector2(-9, -4), foot + Vector2(9, -4), ICE, 3)
@@ -30,10 +36,12 @@ static func draw(v, p) -> void:
 			v.tile_x("catwalk", gate.x, gate.x + v.mlen(0.9), gate.y - v.mlen(p.cfg.height))
 		return
 	v.tile_x("pressure-plate-on" if clear else "pressure-plate", start.x - 40, start.x + 40, start.y)
+	# the gate: a shutter under its roll housing, the housing's lamp red until the test is passed
+	var gate_top: float = gate.y - v.mlen(p.cfg.get("height", 2.5))
+	v.shutter_head(Vector2(gate.x + 17, gate_top), GREEN if clear else RED)
 	if not clear:
-		v.draw_rect(Rect2(start.x - 40, start.y - 3, 80, 3), GOLD)
+		v.draw_rect(Rect2(start.x - 40, start.y, 80, 1), Color(GOLD, 0.5 + 0.5 * absf(sin(v.kit_t() * 3.0))))
 		v.tile_y("shutter-gate", gate.x + 8, gate.y - v.mlen(p.cfg.get("height", 2.5)), gate.y)
-	v.draw_rect(Rect2(gate.x - 1, gate.y - 84, 18, 4), GREEN if clear else RED)
 	match p.kind:
 		"bridge":
 			var mid := start + Vector2(114, -94)
@@ -49,8 +57,7 @@ static func draw(v, p) -> void:
 			var angle := deg_to_rad(float(p.cfg.angle))
 			var top := Vector2(p.x + 1.8, 0.45 + p.cfg.length * sin(angle))
 			var base := Vector2(top.x + p.cfg.length * cos(angle), 0.45)
-			v.tile_line("ramp-deck", v.m2p(top), v.m2p(base))
-			v.tile_x("brake-pad", v.m2p(base).x, start.x + 240, v.m2p(base).y)
+			_friction_rig(v, v.m2p(top), v.m2p(base), start.x + 240, start.y)
 			v.tile_x("pressure-plate-on" if clear else "pressure-plate", v.m2p(base).x + v.mlen(2.25),
 				v.m2p(base).x + v.mlen(3), v.m2p(base).y)
 			if p.first_stop != 0:
@@ -59,12 +66,22 @@ static func draw(v, p) -> void:
 			var pos: Vector2 = p.sample.pos if p.sample else top
 			v.prop_turned("crate", v.m2p(pos), angle if pos.x < base.x else 0.0)
 		"rocket":
-			var pad := start + Vector2(108, -18)
+			# a launch pad: a blast grate sunk in the floor, a hazard-banded pedestal over it, the guide tower beside
+			# the rocket with a clamp arm that holds it until it lifts
+			var pad := start + Vector2(108, -18 - PAD_H)
+			var floor_y := start.y
 			var height: float = p.sample.altitude if p.sample else 0.0
-			v.tile_y("guide-rail", pad.x, pad.y - 110, pad.y)
-			v.tile_x("hazard-deck", pad.x - 28, pad.x + 28, pad.y + 18)
+			v.tile_x("hazard-deck", pad.x - 28, pad.x + 28, floor_y)
+			v.tile_y("guide-rail", pad.x + 16, floor_y - 120, floor_y)
+			v.tile_x("rig-skirt", pad.x - 16, pad.x + 16, floor_y - PAD_H)
+			for lx in [pad.x - 14, pad.x + 13]:
+				v.draw_rect(Rect2(lx, floor_y - PAD_H, 2, PAD_H), Color("0c0f16"))
+			if height <= 0.0:
+				v.tile_line("rig-brace", Vector2(pad.x + 16, pad.y - 4), Vector2(pad.x + 7, pad.y - 4))
+				v.draw_rect(Rect2(pad.x + 6, pad.y - 7, 3, 7), Color("4f5c6e"))
 			if p.sample and p.sample.engine_on:
 				v.draw_circle(pad + Vector2(0, 21 - v.mlen(height)), 7, GOLD)
+				v.draw_circle(pad + Vector2(0, 21 - v.mlen(height)), 4, Color("fff0b0"))
 			v.prop("shuttle-round", pad - Vector2(0, v.mlen(height)))
 
 
@@ -133,3 +150,42 @@ static func captions(layer, v, sim, p) -> void:
 	sim._caption(layer, v, at - Vector2(0, 1.1), action, GREEN if clear else GOLD, 16)
 	if clear:
 		sim._caption(layer, v, Vector2(p.x + 3, 2.2), "К ПУЛЬТУ  >", GREEN, 12)
+
+
+## a signal post beside a gate: a square-tube pole from the floor and a lamp box with its light and a glow
+static func _signal(v, foot: Vector2, tone: Color, h: float) -> void:
+	v.tile_y("rig-post", foot.x, foot.y - h, foot.y)
+	v.draw_rect(Rect2(foot.x - 5, foot.y - h - 8, 10, 8), Color("0c0f16"))
+	v.draw_rect(Rect2(foot.x - 4, foot.y - h - 7, 8, 1), Color("667487"))
+	v.draw_rect(Rect2(foot.x - 3, foot.y - h - 5, 6, 3), tone)
+	v.draw_circle(foot + Vector2(0, -h - 4), 9, Color(tone, 0.16))
+
+
+## the friction test rig: a ramp (its chute run on up past its top to carry the pusher) on legs and braces down to
+## the floor, a flat run on legs under a hazard-banded beam, the hydraulic pusher behind the crate, an end stop
+static func _friction_rig(v, top: Vector2, base: Vector2, end_x: float, floor_y: float) -> void:
+	var dir := (base - top).normalized()
+	var back := top - dir * 36.0
+	# legs under the ramp every 14 px, from its underside to the floor, X-braced between pairs
+	var legs: Array = []
+	var x := ceilf(back.x + 4)
+	while x < base.x - 2:
+		var y := top.y + (x - top.x) * dir.y / dir.x + 6
+		legs.append(Vector2(x, y))
+		x += 14
+	for i in legs.size():
+		v.tile_y("rig-post", legs[i].x, legs[i].y, floor_y)
+		if i > 0:
+			v.tile_line("rig-brace", legs[i - 1] + Vector2(0, 2), Vector2(legs[i].x, floor_y - 2))
+	v.tile_line("ramp-deck", back, base)
+	# the flat run: the deck, the beam under it, legs at both ends and every 40 px
+	v.tile_x("brake-pad", base.x, end_x, base.y)
+	v.tile_x("rig-skirt", base.x, end_x, base.y + 7)
+	var lx := base.x + 3
+	while lx < end_x - 2:
+		v.tile_y("rig-post", lx, base.y + 17, floor_y)
+		lx += 40
+	v.tile_y("rig-post", end_x - 3, base.y + 17, floor_y)
+	v.prop("rig-stop", Vector2(end_x - 10, base.y))
+	# the pusher, nose against the crate's back (its 20 px box, centred on the ramp's top)
+	v.prop_turned("rig-pusher", top - dir * 10.0, dir.angle())

@@ -151,12 +151,23 @@ func _draw_copy(c: Node2D) -> void:
 		return
 	c.draw_texture(backdrop, Vector2.ZERO)
 	if _amb != null and back_live:
+		# on the rocket level the copies further along hold the launch pad: the player's rocket stands there, so
+		# the picture's own cargo rocket stays out of them (the first screen keeps it, seen from the far end)
+		_amb.clear_pad = sim != null and String(sim.get_script().resource_path).ends_with("/rocket.gd")
 		_amb.draw_back(c, _amb_t)
+		_amb.clear_pad = false
 	if practice != null and back_repeat == "tile":
 		# Cover the join without reversing signs on the next backdrop.
-		c.draw_rect(Rect2(0, 0, 8, SCREEN.size.y), Color("172339"))
+		# a dark steel I-beam column: flanges lit on the left, a web in shade, a bolted plate every 32 px
+		c.draw_rect(Rect2(-1, 0, 10, SCREEN.size.y), Color("07090d"))
+		c.draw_rect(Rect2(0, 0, 2, SCREEN.size.y), Color("2a3140"))
+		c.draw_rect(Rect2(2, 0, 4, SCREEN.size.y), Color("11151d"))
+		c.draw_rect(Rect2(6, 0, 2, SCREEN.size.y), Color("1b212c"))
 		for y in range(8, int(SCREEN.size.y), 32):
-			c.draw_rect(Rect2(3, y, 2, 2), Color("516073"))
+			c.draw_rect(Rect2(1, y, 6, 4), Color("1b212c"))
+			c.draw_rect(Rect2(1, y, 6, 1), Color("3a4456"))
+			c.draw_rect(Rect2(2, y + 2, 1, 1), Color("4a566a"))
+			c.draw_rect(Rect2(5, y + 2, 1, 1), Color("4a566a"))
 
 
 ## a living backdrop from res://art/bg/<name>/ (its frames f_000.png, f_001.png, … at BACKDROP_FPS); "" or a name
@@ -301,6 +312,13 @@ func tile_x(name: String, x0: float, x1: float, y: float) -> void:
 		var w := minf(r.size.x, roundf(x1) - x)
 		draw_texture_rect_region(d["tex"], Rect2(x, top, w, r.size.y), Rect2(r.position, Vector2(w, r.size.y)))
 		x += r.size.x
+
+
+## the roll housing over a shutter gate (art/fx_src/kit/shutter-head.js), its bottom centre at `at`, and its status
+## lamp lit in `lamp`
+func shutter_head(at: Vector2, lamp: Color) -> void:
+	prop("shutter-head", at.round())
+	draw_rect(Rect2(roundf(at.x) - 1, roundf(at.y) - 7, 2, 2), lamp)
 
 
 ## the same, repeated down from y0 to y1, its pivot column on x

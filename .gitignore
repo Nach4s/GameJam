@@ -5,3 +5,6 @@ tools/godot_dl/
 godot/.godot/
 # pixelcore page servers' scratch
 **/node_modules/
+
+# exported game builds (the exe is over GitHub's 100 MB limit): upload them to itch, not git
+builds/export/

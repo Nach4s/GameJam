@@ -75,9 +75,11 @@ function globe(x, y, u, v, r2) {
   const land = noise2(su * 1.6 + 9, sv * 2.0, 33) * 0.7 + noise2(su * 5, sv * 6, 34) * 0.3;
   const clS = noise2((su + 0.06) * 1.4 + 2, (sv + 0.1) * 3.2, 31) * 0.6 + noise2((su + 0.06) * 4.5, (sv + 0.1) * 9, 32) * 0.4;
   const shadow = clS > 0.62 ? 0.72 : 1;
-  if (land > 0.53) return dstep(LAND, (0.05 + term * 0.85) * shadow * (0.8 + (land - 0.53) * 1.4) * (noise2(su * 14, sv * 14, 35) > 0.66 ? 0.75 : 1), x, y, 0.35);
+  // low in the window, behind the potted plants on the sill, the sea only: a continent there reads as a ghost bush
+  const sea = clamp((y - 205) / 30, 0, 1) * 0.4;
+  if (land > 0.53 + sea) return dstep(LAND, (0.05 + term * 0.85) * shadow * (0.8 + (land - 0.53) * 1.4) * (noise2(su * 14, sv * 14, 35) > 0.66 ? 0.75 : 1), x, y, 0.35);
   const spec = clamp((L - 0.82) / 0.18, 0, 1);               // the sun's highlight on the sea
-  return dstep(OCEAN, ((0.03 + term * 0.6 + (land > 0.49 ? 0.1 * term : 0)) + spec * spec * 0.35) * shadow, x, y, 0.4);
+  return dstep(OCEAN, ((0.03 + term * 0.6 + (land > 0.49 + sea ? 0.1 * term : 0)) + spec * spec * 0.35) * shadow, x, y, 0.4);
 }
 
 function ringArc(p) {
@@ -158,20 +160,44 @@ function plants(p) {
       if (Math.abs(n) > 1 - ly * 0.012) return;
       return surf(x, y, (0.5 + k * 0.9) * (ly === 0 || ly === 1 ? 1.3 : ly === 5 || ly === 13 ? 0.6 : 1), GOLD);
     });
-    // foliage: overlapping leaves, darker inside the bush, lit on its upper side
-    for (let k = 0; k < 260; k++) {
-      const a = h(i, k, 1) * Math.PI * 2, r = Math.sqrt(h(i, k, 2)) * 22;
-      const lx = px + Math.cos(a) * r * 1.1, ly = 244 + Math.sin(a) * r * 0.85 - (1 - r / 22) * 4;
-      const out = r / 22, up = -Math.sin(a), side = (lightLeft ? -1 : 1) * Math.cos(a);
-      const v = 0.25 + out * 0.35 + up * 0.18 + side * 0.1;
-      const ang = a + (h(i, k, 3) - 0.5) * 1.2, len = 3 + h(i, k, 4) * 3;
-      for (let s = 0; s < len; s++) {
-        const x = Math.round(lx + Math.cos(ang) * s), y = Math.round(ly + Math.sin(ang) * s * 0.7);
-        const c = dstep(LEAF, (v + (s === 0 ? 0.12 : 0)) * room(x, y) * 2.5, x, y);
-        p.px(x, y, c); if (s > 0 && s < len - 1) p.px(x, y + 1, dstep(LEAF, (v - 0.1) * room(x, y) * 2.5, x, y));
+    // a kentia palm: arching fronds from the soil, each a stalk with dense leaflets hanging from both sides;
+    // the fronds behind are darker, those in front catch the chandelier on their upper leaflets
+    const fronds = [];
+    for (let k = 0; k < 9; k++) {
+      const t = k / 8, back = k % 2 === 0;
+      fronds.push({ a: Math.PI * (1.17 + t * 0.66) + (h(i, k, 11) - 0.5) * 0.12, L: 36 + h(i, k, 12) * 10 - Math.abs(t - 0.5) * 12,
+        droop: 0.0035 + h(i, k, 13) * 0.003 + Math.abs(t - 0.5) * 0.008, back });
+    }
+    fronds.sort((m, n) => (n.back ? 1 : 0) - (m.back ? 1 : 0));          // back fronds first
+    const lightX = lightLeft ? -1 : 1;
+    for (const fr of fronds) {
+      const bx = px + Math.cos(fr.a) * 2, by = 260;
+      let ox = bx, oy = by;
+      const dim = fr.back ? 0.72 : 1;
+      for (let s = 0; s <= fr.L; s += 0.5) {
+        const x = bx + Math.cos(fr.a) * s, y = by + Math.sin(fr.a) * s * 0.95 + fr.droop * s * s;
+        const tx = x - ox, ty = y - oy, tl = Math.hypot(tx, ty) || 1;
+        ox = x; oy = y;
+        const X = Math.round(x), Y = Math.round(y);
+        p.px(X, Y, dstep(LEAF, 0.4 * dim * room(X, Y) * 2.5, X, Y, 0.2));     // the stalk
+        if (s < 8 || s % 2 !== 0) continue;               // a leaflet pair every 2 px: the feather shows
+        const left = fr.L - s, len = Math.min(10, 3 + left * 0.4) * (0.85 + h(Math.round(s), fr.a * 10, 14) * 0.3);
+        for (const side of [-1, 1]) {
+          // a leaflet: out from the stalk at ~60°, hanging down toward its tip
+          const ux = tx / tl, uy = ty / tl, nxp = -uy * side, nyp = ux * side;
+          const dx = ux * 0.5 + nxp * 0.85, dy = uy * 0.5 + nyp * 0.85;
+          const upper = dy < 0;
+          for (let q = 1; q <= len; q++) {
+            const lx = Math.round(x + dx * q), ly = Math.round(y + dy * q + q * q * 0.06);
+            let v = (upper ? 0.6 : 0.42) + (dx * lightX > 0 ? 0.06 : -0.03) - q / len * 0.08;
+            if (q === 1) v -= 0.06;
+            p.px(lx, ly, dstep(LEAF, v * dim * room(lx, ly) * 2.5, lx, ly, 0.2));
+          }
+        }
       }
     }
-    for (let k = 0; k < 4; k++) { const x = px - 6 + k * 4; p.line(x, 262, px - 3 + k * 2, 250, LEAF[2]); }
+    // the soil in the pot's mouth, the stalks rising from it
+    S(p, px - 10, 260, px + 10, 261, (x, y) => dstep(LEAF, 0.06, x, y));
   }
 }
 

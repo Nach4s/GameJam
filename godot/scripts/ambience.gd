@@ -266,6 +266,7 @@ static func _glow(c: CanvasItem, p: Vector2, r: float, col: Color) -> void:
 ## a looping pixelfx sheet from res://art/fx (its JSON gives frame rects, fps and pivot), drawn with its pivot
 ## on the given point, on the art grid; t picks the frame, so several copies can run out of step
 static var _sheets := {}
+var clear_pad := false      # the launch shaft: no cargo rocket on the pad (the player's own rocket stands there)
 var clear_ribbon := false   # the tether: no climbers or pulses on the ribbon (a level hangs its own hardware there)
 
 
@@ -312,7 +313,8 @@ func _launchshaft(c: CanvasItem, t: float) -> void:
 	for b in [[73.0, 86.0, 0.0], [566.0, 86.0, 0.6], [73.0, 187.0, 0.3], [566.0, 187.0, 0.9]]:
 		_prop(c, "warning-beacon", Vector2(b[0], b[1]), t + float(b[2]))
 	# the cargo rocket on its mount: a pixelfx sprite (art/fx_src/cargo-rocket.js): its hull, lights, vapour, frost
-	_prop(c, "cargo-rocket", Vector2(320, 308), t)
+	if not clear_pad:
+		_prop(c, "cargo-rocket", Vector2(320, 308), t)
 	# the lift on the left tower, a crate in it, climbing to the mouth and dropping back
 	var u := fposmod(t / 14.0, 1.0)
 	var cy := floorf(290.0 - (u / 0.8) * 270.0) if u < 0.8 else floorf(20.0 + (u - 0.8) / 0.2 * 270.0)
@@ -429,7 +431,7 @@ func _station(c: CanvasItem, t: float) -> void:
 			c.draw_rect(Rect2(floorf(p.x), floorf(p.y), 2, 2), Color("fff0b0"))
 			_glow(c, p, 4.0, Color(1.0, 0.9, 0.6, 0.15))
 	# shuttles passing outside (art/fx_src/shuttle.js): one leaving left, one coming in to dock
-	for sh in [[16.0, 140.0, 0.0, -1.0], [22.0, 200.0, 7.0, 1.0]]:
+	for sh in [[16.0, 118.0, 0.0, -1.0], [22.0, 150.0, 7.0, 1.0]]:   # both well above the potted plants on the sill
 		var q := fposmod((t + float(sh[2])) / float(sh[0]), 1.0)
 		var dir: float = sh[3]
 		var x := lerpf(680.0, -40.0, q) if dir < 0.0 else lerpf(-40.0, 680.0, q)

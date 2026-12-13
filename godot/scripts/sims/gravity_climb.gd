@@ -173,8 +173,7 @@ func _draw_kit(view) -> void:
 		var top_left: Vector2 = view.m2p(Vector2(gate_x, gate_h))
 		var cx := roundf(top_left.x + view.mlen(float(world.wall.thick)) * 0.5)
 		view.tile_y("shutter-gate", cx, top_left.y, ground)
-		view.draw_rect(Rect2(cx - 10, top_left.y - 3, 20, 3), ink)
-		view.draw_rect(Rect2(cx - 10, top_left.y - 3, 20, 1), OPEN if broken else DROP)
+		view.shutter_head(Vector2(cx + 9, top_left.y), OPEN if broken else DROP)
 	# the two field zones, as light strips set into the deck
 	_rect(view, float(world.console_x) - 0.6, -0.12, float(world.zone_boundary) - float(world.console_x) + 0.6, 0.06, LIFT.darkened(0.2))
 	_rect(view, float(world.zone_boundary), -0.12, gate_x - float(world.zone_boundary), 0.06, DROP.darkened(0.2))

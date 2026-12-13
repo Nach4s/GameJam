@@ -187,8 +187,7 @@ static func _gate(view, sim) -> void:
 	if view.has_sheet("shutter-gate"):
 		var cx := roundf(top.x + width * 0.5)
 		view.tile_y("shutter-gate", cx, top.y, top.y + size.y)
-		view.draw_rect(Rect2(cx - 10, top.y - 3, 20, 3), INK)
-		view.draw_rect(Rect2(cx - 10, top.y - 3, 20, 1), tint)
+		view.shutter_head(Vector2(cx + 9, top.y), tint)
 		return
 	view.draw_rect(Rect2(top, size), STEEL)
 	view.draw_rect(Rect2(top, Vector2(2, size.y)), tint)

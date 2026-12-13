@@ -245,8 +245,8 @@ func save_settings() -> void:
 
 
 func apply_settings() -> void:
-	Sfx.set_volume("Музыка", float(settings.music) / STEPS)
-	Sfx.set_volume("Атмосфера", float(settings.ambience) / STEPS)
+	Sfx.set_volume("Music", float(settings.music) / STEPS)
+	Sfx.set_volume("Ambience", float(settings.ambience) / STEPS)
 	Sfx.set_volume("SFX", float(settings.sounds) / STEPS)
 	Sfx.set_volume("UI", float(settings.sounds) / STEPS)
 	var full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]

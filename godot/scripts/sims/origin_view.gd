@@ -11,6 +11,10 @@ const STEEL_DARK := Color("3a4659")
 const DECK := Color("6b5236")
 const DECK_LIT := Color("b08a52")
 const DECK_SEAM := Color("3b2c1d")
+const PIER := Color("1d2838")
+const PIER_HI := Color("2b3a50")
+const PIER_LO := Color("111824")
+const PIER_LIT := Color("4a5d78")
 
 
 static func draw(view, sim) -> void:
@@ -28,9 +32,12 @@ static func draw(view, sim) -> void:
 			for j in range(0, 8):
 				var point: Vector2 = view.m2p(Vector2(i, j))
 				view.draw_rect(Rect2(point - Vector2.ONE, Vector2(3, 3)), Color("bdeaff3a"))
-		view.draw_rect(Rect2(crest - Vector2(6, 6), Vector2(12, 12)), GREEN, false, 2)
-		for at in [lip - Vector2(16, 0), bank]:
-			view.draw_rect(Rect2(at - Vector2(2, 3), Vector2(20, 6)), GREEN)
+		# where each vector must land, in its own card's colour, pulsing: the ladder's tip on the crest (sky), the
+		# bridge's two ends on the lip and the far bank (gold); each with a chevron pointing down at it
+		var pulse := 0.55 + 0.45 * absf(sin(view.kit_t() * 3.0))
+		_target(view, crest, Color(SKY, pulse))
+		for at in [lip - Vector2(8, 0), bank + Vector2(8, 0)]:
+			_target(view, at, Color(GOLD, pulse))
 	var a: Vector2 = view.m2p(sim.ladder)
 	var b: Vector2 = view.m2p(sim.tip)
 	var c: Vector2 = view.m2p(sim.bridge)
@@ -133,13 +140,48 @@ static func _ghost_bridge(view, c: Vector2, d: Vector2, time: float) -> void:
 	view.draw_dashed_line(c + up * 11.0, d + up * 11.0, Color(GOLD, alpha * 0.5), 1, 5)
 
 
+## a pier under a walkway: concrete columns 24 px apart in a dark frame. Each column lit on its left edge and shaded
+## on its right, lighter up top where the rain-wet sheen catches, darker toward the water through a checker step;
+## cast joints every 48 px with a bevel, two bolts per joint, dark wet streaks running down from the deck.
+## a landing mark: four corner brackets round the point and a chevron above it
+static func _target(view, at: Vector2, tone: Color) -> void:
+	var c := at.floor()
+	for sx in [-1, 1]:
+		for sy in [-1, 1]:
+			var corner := c + Vector2(sx * 6, sy * 6)
+			view.draw_rect(Rect2(corner.x - (3 if sx > 0 else 0), corner.y, 4, 1), tone)
+			view.draw_rect(Rect2(corner.x, corner.y - (3 if sy > 0 else 0), 1, 4), tone)
+	for i in 3:
+		view.draw_rect(Rect2(c.x - 3 + i, c.y - 14 + i, 7 - i * 2, 1), tone)
+
+
 static func _pier(view, start: Vector2, right: float) -> void:
-	view.draw_rect(Rect2(start, Vector2(right - start.x, 360 - start.y)), INK)
+	var y0 := floorf(start.y)
+	view.draw_rect(Rect2(start.x, y0, right - start.x, 360 - y0), INK)
+	var i := 0
 	for x in range(int(start.x), int(right) - 18, 24):
-		view.draw_rect(Rect2(x + 2, start.y, 21, 360 - start.y), Color("243247"))
-		view.draw_rect(Rect2(x + 2, start.y, 2, 360 - start.y), Color("3b4b60"))
-		for y in range(int(start.y) + 44, 360, 48):
-			view.draw_rect(Rect2(x, y, 24, 4), INK)
+		var cx := float(x + 2)
+		var mid := y0 + 60.0 + float(i % 3) * 8.0
+		view.draw_rect(Rect2(cx, y0, 21, mid - y0), PIER_HI)
+		view.draw_rect(Rect2(cx, mid, 21, 360 - mid), PIER)
+		for xx in range(0, 21, 2):
+			view.draw_rect(Rect2(cx + xx + (int(mid) & 1), mid, 1, 1), PIER_HI)
+		view.draw_rect(Rect2(cx, y0, 2, 360 - y0), PIER_LIT)
+		view.draw_rect(Rect2(cx + 19, y0, 2, 360 - y0), PIER_LO)
+		# wet streaks from the deck, their lengths from the column's place
+		for k in 3:
+			var sx := cx + 5.0 + float((i * 7 + k * 5) % 12)
+			var run := 14.0 + float((i * 13 + k * 29) % 40)
+			view.draw_rect(Rect2(sx, y0 + 4, 1, run), PIER_LO)
+			view.draw_rect(Rect2(sx, y0 + 4 + run, 1, 2), PIER)
+		# cast joints with a bevel and two bolts
+		for y in range(int(y0) + 44, 360, 48):
+			view.draw_rect(Rect2(x, y, 24, 3), INK)
+			view.draw_rect(Rect2(cx, y + 3, 21, 1), PIER_LIT)
+			for bx in [cx + 4, cx + 15]:
+				view.draw_rect(Rect2(bx, y + 6, 2, 2), PIER_LO)
+				view.draw_rect(Rect2(bx, y + 6, 1, 1), PIER_LIT)
+		i += 1
 	view.tile_x("yard-walkway", start.x, right, start.y)
 
 

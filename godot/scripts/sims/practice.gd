@@ -15,6 +15,7 @@ var x: float
 var phase := Phase.WAIT
 var elapsed := 0.0
 var sample
+const ROCKET_RATE := 3.0
 var sag := 0.0
 var rise := 0.0
 var first_stop := 0.0
@@ -120,7 +121,7 @@ func tick(hero, delta: float) -> void:
 		if u >= 1:
 			phase = Phase.OPEN if tension() <= cfg.limit else Phase.COMPARE
 		return
-	_acc += delta
+	_acc += delta * (ROCKET_RATE if kind == "rocket" else 1.0)   # the little test rocket plays fast: a quick hop
 	while _acc >= Base.DT and not sample.done:
 		sample.step()
 		_acc -= Base.DT

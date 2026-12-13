@@ -59,8 +59,8 @@ static var _font: FontFile = null
 
 static func font() -> FontFile:
 	if _font == null:
-		_font = FontFile.new()
-		_font.load_dynamic_font("res://fonts/PressStart2P-Regular.ttf")
+		# the imported font resource: an exported build has no raw .ttf to read, only what the importer made of it
+		_font = (load("res://fonts/PressStart2P-Regular.ttf") as FontFile).duplicate()
 		_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 		_font.hinting = TextServer.HINTING_NONE
 		_font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED

@@ -158,6 +158,13 @@ func controlled() -> bool:
 	return mode == "ground" or mode == "air" or mode == "climb" or mode == "mantle"
 
 
+## the slanted ladder he is on, or {}: the view leans him onto its rails
+func on_incline() -> Dictionary:
+	if mode == "climb" and not _grip.is_empty() and _grip.s.has("incline"):
+		return _grip.s
+	return {}
+
+
 ## a climbable face right in front of him, or {}
 func face_ahead() -> Dictionary:
 	for s in solids:
@@ -168,7 +175,8 @@ func face_ahead() -> Dictionary:
 				return { s = s, side = -1 if facing > 0 else 1 }
 			continue
 		if s.has("incline"):
-			if mode == "ground" and absf(x_m - s.x0) <= 0.45 and absf(y_m - s.base) < 0.02:
+			# a slanted ladder is caught from anywhere near its foot, even a step past it under the rails: he steps onto it
+			if mode == "ground" and x_m - s.x0 >= -0.9 and x_m - s.x0 <= 1.2 and absf(y_m - s.base) < 0.05:
 				return {s = s, side = -1}
 			continue
 		if facing > 0 and absf(x_m + HALF_W - float(s.x0)) < TOUCH:

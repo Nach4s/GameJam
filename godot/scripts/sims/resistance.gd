@@ -236,8 +236,7 @@ func _draw_kit(view, running: bool) -> void:
 		var top_left: Vector2 = view.m2p(Vector2(float(wall.x), height))
 		var cx := roundf(top_left.x + view.mlen(float(wall.thick)) * 0.5)
 		view.tile_y("shutter-gate", cx, top_left.y, ground)
-		view.draw_rect(Rect2(cx - 10, top_left.y - 3, 20, 3), ink)
-		view.draw_rect(Rect2(cx - 10, top_left.y - 3, 20, 1), Color("80e68c") if active else PLATE_COLOR)
+		view.shutter_head(Vector2(cx + 9, top_left.y), Color("80e68c") if active else Color("ff5a4a"))
 
 
 func draw_captions(layer: Node2D, view) -> void:

@@ -210,6 +210,115 @@ function wall() {
   return o;
 }
 
+// ---------------------------------------------------------------- level ambience and machines (13.12)
+
+/** stereo bed from a per-channel builder (c = 0, 1), baked to a T-second loop with a 1.5 s cross-fade */
+function bed(T, build) { const X = 1.5, n = N(T + X); return bakeLoop([0, 1].map((c) => build(n, c)), T, X); }
+function clink(o, at, f0, g) { const len = N(0.14); const d = osc(len, 'sine', f0); add(d, osc(len, 'sine', f0 * 2.76), 0, 0.4); mul(d, decay(len, 0.035)); add(o, d, at, g); }
+
+/** wind over a scrapyard: gusting band-passed noise, a low rumble, chains that clink now and then, a crane's creak */
+function yardwind() {
+  return bed(10, (n, c) => {
+    const r = rng(31 + c), o = new Float32Array(n);
+    const g = (i) => 0.55 + 0.3 * Math.sin(2 * Math.PI * i / N(5) + c * 1.3) + 0.15 * Math.sin(2 * Math.PI * i / N(2.5) + 0.7);
+    const w = biquad(pink(n, 400 + c), 'bp', (i) => 380 + 260 * g(i), 0.9);
+    for (let i = 0; i < n; i++) w[i] *= g(i);
+    add(o, w, 0, 1);
+    const low = biquad(biquad(noise(n, 410 + c), 'lp', 70), 'lp', 110); mul(low, 5); add(o, low, 0, 0.6);
+    for (let i = 0; i < n; i++) if (r() < 0.45 / SR) for (let k = 0; k < 3; k++) clink(o, i + N(0.07 * k + 0.03 * r()), 2200 + 1800 * r(), 0.1);
+    if (c === 0) { const len = N(1.4); const cr = osc(len, 'saw', (k) => 70 + 25 * Math.sin(k / N(0.35))); biquad(cr, 'bp', 900, 3); mul(cr, env(len, [[0, 0], [0.3, 1], [1.1, 0.6], [1.4, 0]])); add(o, cr, N(3.2), 0.16); }
+    return o;
+  });
+}
+
+/** a sorting hall: belts rumbling, rollers clacking in a steady 0.42 s beat, an air hiss, a far motor whine */
+function belts() {
+  return bed(8.4, (n, c) => {
+    const o = new Float32Array(n), r = rng(51 + c);
+    const rum = biquad(noise(n, 520 + c), 'lp', 160); mul(rum, 3); add(o, rum, 0, 0.7);
+    const whine = osc(n, 'saw', 220 + 3 * c); biquad(whine, 'bp', 660, 4); add(o, whine, 0, 0.05);
+    add(o, osc(n, 'sine', 50), 0, 0.12);
+    for (let t = 0.1 + 0.21 * c; t < 8.4 + 1.5; t += 0.42) {        // roller joints: a dull double clack
+      for (const dt of [0, 0.045]) { const len = N(0.05); const k = biquad(noise(len, Math.floor(t * 1000) + c), 'bp', 1100 + 300 * r(), 2); mul(k, decay(len, 0.012)); add(o, k, N(t + dt), 0.35 + 0.15 * r()); }
+    }
+    const hiss = biquad(noise(n, 560 + c), 'hp', 3000); for (let i = 0; i < n; i++) hiss[i] *= 0.4 + 0.6 * Math.max(0, Math.sin(2 * Math.PI * i / N(4.2))); add(o, hiss, 0, 0.08);
+    return o;
+  });
+}
+
+/** a launch shaft: a deep cavern rumble, a vent breathing, metal ticking as it cools, one far clang */
+function shaft() {
+  return bed(12, (n, c) => {
+    const o = new Float32Array(n), r = rng(71 + c);
+    const rum = biquad(biquad(pink(n, 700 + c), 'lp', 90), 'lp', 120); mul(rum, 4); add(o, rum, 0, 1);
+    const vent = biquad(noise(n, 720 + c), 'bp', 700, 0.7); for (let i = 0; i < n; i++) vent[i] *= 0.25 + 0.2 * Math.sin(2 * Math.PI * i / N(6) + c); add(o, vent, 0, 0.5);
+    for (let i = 0; i < n; i++) if (r() < 1.2 / SR) { const len = N(0.03); const t = biquad(noise(len, i), 'bp', 3500, 3); mul(t, decay(len, 0.006)); add(o, t, i, 0.15); }
+    if (c === 1) { const len = N(2.5); const cl = osc(len, 'sine', 180); add(cl, osc(len, 'sine', 497), 0, 0.5); add(cl, osc(len, 'sine', 1010), 0, 0.2); mul(cl, decay(len, 0.6)); const w = reverb(cl, { room: 0.92, damp: 0.5 }); add(o, w[0], N(5.5), 0.25); }
+    return o;
+  });
+}
+
+/** a station: life support air, a 60 Hz transformer, soft status chirps, a slow pump */
+function station() {
+  return bed(9, (n, c) => {
+    const o = new Float32Array(n);
+    const air = biquad(biquad(pink(n, 900 + c), 'lp', 2200), 'hp', 200); add(o, air, 0, 0.5);
+    add(o, osc(n, 'sine', 60), 0, 0.12); add(o, osc(n, 'sine', 120), 0, 0.06);
+    const pump = biquad(noise(n, 930 + c), 'lp', 300); for (let i = 0; i < n; i++) pump[i] *= 0.5 + 0.5 * Math.sin(2 * Math.PI * i / N(3)); add(o, pump, 0, 0.5);
+    if (c === 0) for (const [t, f] of [[1.2, 1568], [1.32, 2093], [6.1, 1318]]) { const len = N(0.09); const b = osc(len, 'sine', f); mul(b, decay(len, 0.03)); add(o, b, N(t), 0.05); }
+    return o;
+  });
+}
+
+/** loops for machines, mono, peak-normalized; audio.gd loops them and sets their level from the sim */
+function engine() {   // a rocket burning: roaring noise, a low throb, crackle
+  const T = 3, X = 0.5, n = N(T + X);
+  const o = biquad(biquad(pink(n, 1100), 'lp', 900), 'hp', 40); mul(o, 2);
+  const th = osc(n, 'saw', 38); biquad(th, 'lp', 160); add(o, th, 0, 0.35);
+  const cr = new Float32Array(n), r = rng(1101); for (let i = 0; i < n; i++) if (r() < 60 / SR) { const len = N(0.008); const k = noise(len, i); mul(k, decay(len, 0.002)); add(cr, k, i, 0.5 * r()); }
+  biquad(cr, 'hp', 1500); add(o, cr, 0, 0.6);
+  return bakeLoop([o], T, X)[0];
+}
+function slide() {    // a steel crate scraping: gritty band noise with a stick-slip judder
+  const T = 2, X = 0.4, n = N(T + X);
+  const o = biquad(noise(n, 1200), 'bp', 1400, 1.1);
+  add(o, biquad(noise(n, 1201), 'bp', 380, 1.5), 0, 0.8);
+  for (let i = 0; i < n; i++) o[i] *= 0.65 + 0.35 * Math.abs(Math.sin(2 * Math.PI * i / N(0.055)));
+  return bakeLoop([o], T, X)[0];
+}
+function roll() {     // a cart on rails: wheel rumble and the rail joints every 0.3 s
+  const T = 2.4, X = 0.4, n = N(T + X);
+  const o = biquad(noise(n, 1300), 'lp', 240); mul(o, 2.5);
+  for (let t = 0; t < T + X; t += 0.3) for (const dt of [0, 0.06]) { const len = N(0.04); const k = biquad(noise(len, Math.floor(t * 100)), 'bp', 900, 2); mul(k, decay(len, 0.01)); add(o, k, N(t + dt), 0.7); }
+  return bakeLoop([o], T, X)[0];
+}
+/** one-shots */
+function creak(seed) { // a loaded cable: a slow, rough, pitched groan
+  const r = rng(seed), len = 0.7 + 0.3 * r(), n = N(len);
+  const o = osc(n, 'saw', (k) => 55 + 20 * r() + 18 * Math.sin(k / N(0.12)));
+  biquad(o, 'bp', 700 + 500 * r(), 2.5);
+  for (let i = 0; i < n; i++) o[i] *= 0.6 + 0.4 * Math.abs(Math.sin(i / N(0.018)));
+  mul(o, env(n, [[0, 0], [0.12, 1], [len * 0.7, 0.7], [len, 0]]));
+  return o;
+}
+function snap() {     // a cable parting: a crack, a whip of steel, a ringing twang
+  const o = whoosh(0.5, 4000, 300, 1401, 1.2);
+  const crack = biquad(noise(N(0.04), 1402), 'hp', 1500); mul(crack, decay(N(0.04), 0.008)); add(o, crack, 0, 2);
+  const tw = osc(N(1.2), 'saw', (k) => 140 * (1 - 0.3 * k / N(1.2))); biquad(tw, 'bp', 700, 3); mul(tw, decay(N(1.2), 0.3)); add(o, tw, N(0.02), 0.5);
+  return o;
+}
+function thruster() { // an orbital burn: a short gas puff with a valve click
+  const o = whoosh(0.5, 2200, 500, 1501, 0.9);
+  const v = blip([880], 0.02, 'square'); add(o, v, 0, 0.3);
+  return o;
+}
+function clang() {    // a counterweight hitting a lock: a heavy metal impact that rings
+  const n = N(1.6), o = new Float32Array(n);
+  const hit = biquad(noise(N(0.06), 1601), 'lp', 2500); mul(hit, decay(N(0.06), 0.015)); add(o, hit, 0, 1.5);
+  for (const [f, g, t] of [[92, 1, 0.5], [233, 0.6, 0.35], [511, 0.4, 0.25], [1180, 0.25, 0.12]]) { const s = osc(n, 'sine', f); mul(s, decay(n, t)); add(o, s, 0, g); }
+  return o;
+}
+
 // ---------------------------------------------------------------- music
 
 /** "Overtime": a dark pad bed in D minor, 60 BPM, 8 bars, a sub, a quiet arpeggio of data, a long reverb */
@@ -272,6 +381,13 @@ sfx('tick', tick(), -14);
 sfx('click', click(), -10);
 sfx('page', page(), -10);
 sfx('wall', wall(), -4);
+save('amb', 'yardwind', yardwind(), { lufsTarget: -28 });
+save('amb', 'belts', belts(), { lufsTarget: -29 });
+save('amb', 'shaft', shaft(), { lufsTarget: -28 });
+save('amb', 'station', station(), { lufsTarget: -30 });
+sfx('engine', engine(), -4); sfx('slide', slide(), -6); sfx('roll', roll(), -6);
+for (let k = 1; k <= 3; k++) sfx('creak_' + k, creak(1700 + k), -6);
+sfx('snap', snap(), -3); sfx('thruster', thruster(), -5); sfx('clang', clang(), -3);
 if (!NO_MUSIC) save('music', 'overtime', music(), { lufsTarget: -18 });
 
 console.table(out);

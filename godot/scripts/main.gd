@@ -200,6 +200,7 @@ func _level_index(id: String) -> int:
 
 
 func _open_level(i: int) -> void:
+	_snd.clear()
 	if is_node_ready() and i != index:     # a level that names a cutscene opens behind it (not on R; at start the title plays it)
 		_play_cutscenes([String(levels[i].get("cutscene_before", ""))])
 	index = i
@@ -294,6 +295,39 @@ func _cam_tick(delta: float, snap := false) -> void:
 		_cam_prev = view.cam
 
 
+## the machines' sounds from what the level's sim is doing: loops that follow it, one-shots on its events
+var _snd := {}
+const LADDER_LEAN := 0.6          # of the ladder's slope from upright
+const LADDER_STEP_IN := 0.12      # m toward the rails
+func _machine_sounds(delta: float) -> void:
+	var live: bool = not _menu.visible and _cutscene == null and sim != null
+	var file := String(sim.get_script().resource_path.get_file()) if sim != null else ""
+	var running: bool = live and state == State.RUNNING and not sim.done
+	Sfx.machine("engine", 1.0 if running and sim.get("engine_on") == true else 0.0)
+	Sfx.machine("slide", 1.0 if running and file == "resistance.gd" else 0.0)
+	Sfx.machine("roll", 1.0 if live and sim is Freight and view.running and sim.get("airborne") != true else 0.0)
+	if not live:
+		return
+	_snd.creak_t = maxf(0.0, float(_snd.get("creak_t", 0.0)) - delta)
+	if file == "bridge.gd":
+		var load_kg := float(sim.load_kg)
+		if absf(load_kg - float(_snd.get("load", load_kg))) > 1.0 and _snd.creak_t == 0.0:
+			Sfx.play("creak")
+			_snd.creak_t = 0.7
+		_snd.load = load_kg
+		if String(sim.broken) != "" and String(_snd.get("broken", "")) == "":
+			Sfx.play("snap")
+		_snd.broken = String(sim.broken)
+	elif file == "orbit.gd":
+		if float(sim.last_burn) != float(_snd.get("burn", sim.last_burn)) and float(sim.last_burn) > -INF:
+			Sfx.play("thruster")
+		_snd.burn = float(sim.last_burn)
+	elif file == "gravity_climb.gd":
+		if float(sim.impact_speed) > 0.0 and float(_snd.get("impact", 0.0)) == 0.0:
+			Sfx.play("clang")
+		_snd.impact = float(sim.impact_speed)
+
+
 ## a fall into a pit of the route: back where he last stood, half a metre back from the edge
 func _respawn() -> void:
 	hero.on = ""
@@ -314,7 +348,11 @@ func _preview() -> void:
 	view.show_sim(sim, false)
 	_captions.queue_redraw()
 	hero.visible = sim.has_method("feet")
-	hero.scale = Vector2.ONE * (view.mlen(1.0) / WorldView.PPM if sim is Freight else 1.0)
+	# a zoomed-out level draws him at exactly half size, averaged 2 x 2: an odd scale under nearest filtering drops
+	# whole columns of his pixels and breaks him into blocks
+	var small: bool = sim is Freight and view.mlen(1.0) < WorldView.PPM
+	hero.scale = Vector2.ONE * (0.5 if small else 1.0)
+	hero.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if small else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	view.hide_body = hero.visible and not _console_level
 	if hero.visible:
 		hero.target_m = sim.feet().x
@@ -382,6 +420,12 @@ func _on_landed(impact: float) -> void:
 
 func _place_hero(teleport := false) -> void:
 	hero.position = view.m2p_exact(Vector2(hero.x_m, hero.y_m))
+	# on a slanted ladder his climb pose (made for a wall) leans forward about his feet and steps in under the
+	# rails, so his hands land on the rungs instead of on the air beside them
+	var inc: Dictionary = hero.on_incline()
+	hero.rotation = atan2(float(inc.x1) - float(inc.x0), float(inc.top) - float(inc.base)) * LADDER_LEAN if not inc.is_empty() else 0.0
+	if not inc.is_empty():
+		hero.position = view.m2p_exact(Vector2(hero.x_m + LADDER_STEP_IN, hero.y_m))
 	if teleport:
 		hero.reset_physics_interpolation()
 
@@ -585,6 +629,7 @@ func _process(delta: float) -> void:
 	# the field's captions go with the camera, on the pixel the viewport puts the field (it interpolates between ticks)
 	var cam := lerpf(_cam_prev, view.cam, Engine.get_physics_interpolation_fraction()) if view.is_wide() else 0.0
 	_captions.position.x = floorf(0.5 - cam) * 2.0
+	_machine_sounds(delta)
 	if _menu.visible or _cutscene != null:
 		return                               # paused: the HUD waits, a running try holds still
 	_tray_tick(delta)
@@ -1027,8 +1072,6 @@ func _input(event: InputEvent) -> void:
 				_reset()
 		KEY_N:
 			_toggle_journal()
-		KEY_B:
-			_cycle_location()
 		KEY_TAB:
 			if _ui.brief.visible:
 				_hide_brief()

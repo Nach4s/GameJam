@@ -1,0 +1,61 @@
+{
+ "frames": [
+  {
+   "filename": "shutter-head 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 11
+   },
+   "duration": 1000
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "shutter-head.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 26,
+   "h": 11
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "shutter-head",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "kit/shutter-head",
+   "name": "Shutter head",
+   "fps": 1,
+   "loop": true,
+   "frames": 1,
+   "frameSize": [
+    26,
+    11
+   ],
+   "pivot": [
+    13,
+    11
+   ],
+   "columns": 1
+  }
+ }
+}

@@ -27,7 +27,13 @@ const CUES := {
 	"tick": [["tick"], "UI", -14.0, 1.5],
 	"click": [["click"], "UI", -10.0, 0.3],
 	"page": [["page"], "UI", -10.0, 0.0],
+	"creak": [["creak_1", "creak_2", "creak_3"], "SFX", -12.0, 1.0],
+	"snap": [["snap"], "SFX", -4.0, 0.0],
+	"thruster": [["thruster"], "SFX", -8.0, 0.8],
+	"clang": [["clang"], "SFX", -5.0, 0.5],
 }
+## machine loops (audio/sfx/<name>.wav), their dB at full level: machine() fades each in and out with what drives it
+const MACHINES := { "engine": -6.0, "slide": -12.0, "roll": -11.0 }
 ## background -> its beds: [file, dB]
 const SCENES := {
 	"floodplain": [["rain", 0.0], ["hum", -4.0], ["drone", -6.0]],
@@ -43,6 +49,7 @@ const MUSIC_GAP := Vector2(10.0, 20.0) # s of rain only between two passes of th
 const MUSIC_IN := 2.5                  # s: the fade-in when it comes back (the track opens on a hit)
 const TICK_GAP := 0.05                 # s: a dragged slider ticks at most this often
 
+var _machines := {}                    # name -> AudioStreamPlayer (looped), faded by machine()
 var _cues := {}                        # cue -> AudioStreamPlayer (its stream an AudioStreamRandomizer)
 var _beds := {}                        # file -> AudioStreamPlayer
 var _music: AudioStreamPlayer
@@ -89,6 +96,26 @@ func _ready() -> void:
 	_music.set_meta("db", MUSIC_DB + trim)
 	add_child(_music)
 	_music.finished.connect(func() -> void: _gap = randf_range(MUSIC_GAP.x, MUSIC_GAP.y))
+
+
+## a machine loop at a level 0..1 (0: silent, stopped once faded); called every frame by the game
+func machine(name: String, level: float) -> void:
+	var p: AudioStreamPlayer = _machines.get(name)
+	if p == null:
+		if level <= 0.0:
+			return
+		p = AudioStreamPlayer.new()
+		p.stream = _looped(load("res://audio/sfx/%s.wav" % name))
+		p.bus = "SFX"
+		p.volume_db = -60.0
+		add_child(p)
+		_machines[name] = p
+	var target := -60.0 if level <= 0.0 else float(MACHINES[name]) + linear_to_db(clampf(level, 0.05, 1.0))
+	p.volume_db = move_toward(p.volume_db, target, 120.0 * get_process_delta_time())
+	if level > 0.0 and not p.playing:
+		p.play(randf() * p.stream.get_length())
+	elif level <= 0.0 and p.playing and p.volume_db <= -59.0:
+		p.stop()
 
 
 ## a WAV loops in Godot only with its loop set: the whole file, start to end (the files are baked seamless)
