@@ -66,7 +66,7 @@ var params := {}                    # id -> value the player has set
 var sim = null                      # the sim being shown (preview or run)
 var fails := 0
 var level_finished := false
-var progress := {"reached": 0, "notes": []}
+var progress := {"reached": 0, "notes": [], "seen": []}   # seen: the cutscenes already played, never shown twice from the title
 
 var view: Node2D
 var hero = null                     # the thrower (scripts/hero.gd); shown when the sim has feet()
@@ -744,6 +744,8 @@ func _on_menu_closed(from_title: bool) -> void:
 		var ids := [String(levels[index].get("cutscene_before", ""))]
 		if int(progress.reached) == 0 and progress.notes.is_empty():
 			ids.push_front("intro")
+		# a continued save does not replay what the player has already watched (after the final: the last act)
+		ids = ids.filter(func(id): return not progress.seen.has(String(id)))
 		_play_cutscenes(ids, _show_brief)
 
 
@@ -768,6 +770,10 @@ func _play_cutscenes(ids: Array, then := Callable()) -> void:
 		if then.is_valid():
 			then.call())
 	_cutscene.play(todo)
+	for id in todo:
+		if not progress.seen.has(String(id)):
+			progress.seen.append(String(id))
+	_save_progress()
 
 
 func _ctl() -> Dictionary:
@@ -1315,6 +1321,7 @@ func _load_progress() -> void:
 		var saved := _level_index(String(data.get("reached_id", legacy_ids.get(slot, ""))))
 		progress.reached = saved if saved >= 0 else clampi(slot, 0, maxi(levels.size() - 1, 0))
 		progress.notes = data.get("notes", [])
+		progress.seen = data.get("seen", [])
 
 
 func _save_progress() -> void:
