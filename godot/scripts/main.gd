@@ -148,7 +148,6 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	var game := get_tree().current_scene == self or "--menu" in OS.get_cmdline_user_args()   # not a test script
-	_story = game and requested_level.is_empty() and DisplayServer.get_name() != "headless"
 	if get_tree().current_scene == self:
 		_menu.load_settings()                # the volumes and full screen (on unless the player turned it off)
 	if levels.is_empty():
@@ -163,6 +162,7 @@ func _ready() -> void:
 		else:
 			push_warning("Unknown level ID: " + requested_level)
 	_open_level(start)
+	_story = game and requested_level.is_empty() and DisplayServer.get_name() != "headless"   # after the first open: the title plays its cutscene
 	if game and not _standalone:
 		_open_menu("title")                  # the game opens on its title, over the live field
 

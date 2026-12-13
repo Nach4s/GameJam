@@ -285,9 +285,14 @@ func _build(p: Dictionary, rect: Rect2) -> Control:
 	if image != "" and ResourceLoader.exists(path):
 		tex = load(path)
 	var size := box
+	var cropped := false
 	if tex != null:
 		var s := maxi(1, int(floor(minf(box.x / tex.get_width(), box.y / tex.get_height()))))
 		size = Vector2(tex.get_size() * s)
+		if size.x > box.x or size.y > box.y:   # bigger than its slot even at x1: shown 1:1, cropped round its middle
+			push_warning("cutscene: %s is %dx%d, its slot \"%s\" holds %dx%d" % [path, size.x, size.y, p.get("slot", "full"), box.x, box.y])
+			size = size.min(box)
+			cropped = true
 	var panel := Control.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.position = rect.position + Vector2(floorf((box.x - size.x) / 4.0) * 2.0, 0)
@@ -303,8 +308,9 @@ func _build(p: Dictionary, rect: Rect2) -> Control:
 		var r := TextureRect.new()
 		r.texture = tex
 		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		r.stretch_mode = TextureRect.STRETCH_SCALE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED if cropped else TextureRect.STRETCH_SCALE
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.clip_contents = cropped
 		r.size = size
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_child(r)
