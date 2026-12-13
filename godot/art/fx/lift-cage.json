@@ -1,0 +1,259 @@
+{
+ "frames": [
+  {
+   "filename": "lift-cage 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "lift-cage 1",
+   "frame": {
+    "x": 28,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "lift-cage 2",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "lift-cage 3",
+   "frame": {
+    "x": 84,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "lift-cage 4",
+   "frame": {
+    "x": 0,
+    "y": 30,
+    "w": 28,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "lift-cage 5",
+   "frame": {
+    "x": 28,
+    "y": 30,
+    "w": 28,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "lift-cage 6",
+   "frame": {
+    "x": 56,
+    "y": 30,
+    "w": 28,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "lift-cage 7",
+   "frame": {
+    "x": 84,
+    "y": 30,
+    "w": 28,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "lift-cage 8",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 28,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "lift-cage 9",
+   "frame": {
+    "x": 28,
+    "y": 60,
+    "w": 28,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 30
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "lift-cage.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 112,
+   "h": 90
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "lift-cage",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "shaft/lift-cage",
+   "name": "Lift cage",
+   "fps": 10,
+   "loop": true,
+   "frames": 10,
+   "frameSize": [
+    28,
+    30
+   ],
+   "pivot": [
+    14,
+    3
+   ],
+   "columns": 4
+  }
+ }
+}

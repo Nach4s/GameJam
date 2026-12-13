@@ -136,6 +136,8 @@ func _freightyard(c: CanvasItem, t: float) -> void:
 		var a := t * (1.6 + _h(i) * 1.4) + _h(i + 3) * TAU
 		var r := 9.0 + _h(i + 6) * 10.0
 		c.draw_rect(Rect2(floorf(cx + cos(a) * r), floorf(cy + 6.0 + sin(a * 1.7) * r * 0.45), 1, 1), Color(1.0, 0.86, 0.6, 0.8))
+	# smoke from the stack's mouth, leaning right in the wind: pixelfx sprite (art/fx_src/stack-smoke.js)
+	_prop(c, "stack-smoke", Vector2(138, 62), t)
 	# the stack's aviation lamp: a slow blink
 	if fposmod(t, 2.0) > 1.0:
 		c.draw_rect(Rect2(135, 68, 6, 4), Color("2a2026"))
@@ -314,18 +316,17 @@ func _launchshaft(c: CanvasItem, t: float) -> void:
 	var u := fposmod(t / 14.0, 1.0)
 	var cy := floorf(290.0 - (u / 0.8) * 270.0) if u < 0.8 else floorf(20.0 + (u - 0.8) / 0.2 * 270.0)
 	c.draw_line(Vector2(74, 18), Vector2(74, cy), Color("161012"), 1.0)
-	c.draw_rect(Rect2(66, cy, 17, 20), Color("4a3a36"))
-	c.draw_rect(Rect2(67, cy + 2, 15, 7), Color("ffb060"))
-	if u < 0.8:
-		c.draw_rect(Rect2(69, cy + 10, 11, 9), Color("8a6a40"))
-		c.draw_rect(Rect2(69, cy + 10, 11, 1), Color("c89a5a"))
-	# two workers on the arms: one walks the left upper arm, one checks the right arm with a torch
+	_prop(c, "lift-cage", Vector2(74, cy - 2), t)
+	# two workers on the arms: one walks the left upper arm, one checks the right arm, stopping to shine his lamp
+	# (pixelfx sprites, art/fx_src/shaft-worker.js, turned to the way they walk)
 	var wx := 110.0 + (0.5 - 0.5 * cos(t / 12.0 * TAU)) * 150.0
-	_worker(c, wx, 107.0, t, true, Color("1a1416"), Color("ffb060"))
+	_prop(c, "shaft-worker", Vector2(wx, 108), t, sin(t / 12.0 * TAU) < 0.0)
 	var wx2 := 470.0 + sin(t / 7.0 * TAU) * 30.0
-	_worker(c, wx2, 150.0, t, absf(cos(t / 7.0 * TAU)) > 0.3, Color("1a1416"), Color("ffd8b0"))
-	if fposmod(t, 2.0) < 1.6:
-		c.draw_colored_polygon(PackedVector2Array([Vector2(wx2 + 3, 143), Vector2(wx2 + 30, 136), Vector2(wx2 + 30, 152)]), Color(1.0, 0.95, 0.7, 0.12))
+	var moving := absf(cos(t / 7.0 * TAU)) > 0.3
+	var facing := 1.0 if cos(t / 7.0 * TAU) >= 0.0 else -1.0
+	_prop(c, "shaft-worker", Vector2(wx2, 151), t if moving else 0.0, facing < 0.0)
+	if not moving and fposmod(t, 2.0) < 1.6:
+		c.draw_colored_polygon(PackedVector2Array([Vector2(wx2 + 4 * facing, 136), Vector2(wx2 + 34 * facing, 128), Vector2(wx2 + 34 * facing, 146)]), Color(1.0, 0.95, 0.7, 0.12))
 	# a welder at the lower left arm by the rocket: pixelfx sprite (art/fx_src/weld-sparks.js)
 	_prop(c, "weld-sparks", Vector2(276, 208), t)
 	# the countdown by the fins, holding at T-00:10 then starting over (a launch that is always about to happen)
@@ -361,14 +362,14 @@ func _tether(c: CanvasItem, t: float) -> void:
 	# the ring's lights chasing round it
 	for k in 10:
 		var a := t * 0.5 + k * TAU / 10.0
-		var p := Vector2(500.0 + cos(a) * 96.0, 92.0 + sin(a) * 16.0)
+		var p := Vector2(284.0 + cos(a) * 70.0, 78.0 + sin(a) * 11.0)
 		c.draw_rect(Rect2(floorf(p.x), floorf(p.y), 2, 2), Color("fff0b0") if sin(a) > 0.0 else Color("a08850"))
-	# a shuttle (art/fx_src/shuttle.js) coming in from the right to dock at the ring
+	# a shuttle (art/fx_src/shuttle.js) coming in from the left to dock at the ring
 	var s := fposmod(t / 12.0, 1.0)
 	if s < 0.85:
 		var q := s / 0.85
 		var e := q * q * (3.0 - 2.0 * q)
-		_prop(c, "shuttle", Vector2(lerpf(700.0, 590.0, e), lerpf(170.0, 104.0, e)), t, true)
+		_prop(c, "shuttle", Vector2(lerpf(-40.0, 189.0, e), lerpf(128.0, 82.0, e)), t)
 	# the solar wing: a glint sweeping across the cells
 	var g := fposmod(t / 6.0, 1.0)
 	if g < 0.4:
@@ -377,8 +378,8 @@ func _tether(c: CanvasItem, t: float) -> void:
 			c.draw_rect(Rect2(floorf(gx + (y - 44) * 0.12), y, 3, 2), Color(0.8, 0.9, 1.0, 0.35))
 	# the dish's beacon
 	if fposmod(t, 1.5) < 0.2:
-		_glow(c, Vector2(569, 53), 4.0, Color(1.0, 0.3, 0.3, 0.4))
-		c.draw_rect(Rect2(568, 52, 3, 3), Color("ff5050"))
+		_glow(c, Vector2(572, 58), 4.0, Color(1.0, 0.3, 0.3, 0.4))
+		c.draw_rect(Rect2(571, 57, 3, 3), Color("ff5050"))
 	# the valley's lights on the night side: they go out one by one, then come back
 	var gone := int(fposmod(t / 1.5, 24.0))
 	for i in 24:

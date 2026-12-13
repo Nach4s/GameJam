@@ -27,3 +27,8 @@ toolkit (sources in `art/fx_src/`, rendered from `pixelfx/src/fx/shaft/`). They 
 `gravity-field`, `climber-pod`, `shuttle`, `energy-beam` and `cleaning-drone` are our own as well, written with the
 same method (sources in `art/fx_src/`, rendered from `pixelfx/src/fx/space/`) and played by `_prop` in
 `scripts/ambience.gd`.
+
+## Whole backdrops and the shaft crew
+
+The backdrops of all seven locations (the floodplain, the freight yard, the scrapyard, the sorting plant, the launch shaft, the tether and the station) (`art/bg/<name>/f_000.png`) are painted by our own
+pixelfx effects too (`art/fx_src/bg/`), as are `shaft-worker`, `lift-cage` and the freight yard's `stack-smoke`.

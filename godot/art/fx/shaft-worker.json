@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "shaft-worker 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "shaft-worker 1",
+   "frame": {
+    "x": 24,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "shaft-worker 2",
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "shaft-worker 3",
+   "frame": {
+    "x": 72,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "shaft-worker 4",
+   "frame": {
+    "x": 0,
+    "y": 30,
+    "w": 24,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "shaft-worker 5",
+   "frame": {
+    "x": 24,
+    "y": 30,
+    "w": 24,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "shaft-worker 6",
+   "frame": {
+    "x": 48,
+    "y": 30,
+    "w": 24,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 30
+   },
+   "duration": 100
+  },
+  {
+   "filename": "shaft-worker 7",
+   "frame": {
+    "x": 72,
+    "y": 30,
+    "w": 24,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 30
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "shaft-worker.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 96,
+   "h": 60
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "shaft-worker",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "shaft/shaft-worker",
+   "name": "Shaft worker",
+   "fps": 10,
+   "loop": true,
+   "frames": 8,
+   "frameSize": [
+    24,
+    30
+   ],
+   "pivot": [
+    12,
+    28
+   ],
+   "columns": 4
+  }
+ }
+}
