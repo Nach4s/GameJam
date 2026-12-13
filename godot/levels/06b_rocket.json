@@ -1,10 +1,10 @@
 {
 	"id": "rocket_05",
 	"number": 5,
-	"section": "Act II · Launch shaft",
-	"title": "Escape Budget",
-	"intro": "Set fuel, flow and nose drag at the console. Press E to launch. Steer through the gaps with A and D.",
-	"goal": "Cut the engine with Space and dock at 14 m/s or less.",
+	"section": "Акт II · Пусковая шахта",
+	"title": "Бюджет взлёта",
+	"intro": "На пульте задай топливо, расход и сопротивление носа. E — старт. Проводи корабль через проёмы клавишами A и D.",
+	"goal": "Выключи двигатель пробелом и пристыкуйся на скорости не больше 14 м/с.",
 	"sim": "rocket",
 	"background": "launchshaft",
 	"world": {
@@ -24,11 +24,11 @@
 		]
 	},
 	"params": [
-		{ "id": "fuel", "name": "Fuel", "unit": "kg", "min": 16, "max": 56, "step": 2, "start": 48 },
-		{ "id": "flow", "name": "Flow", "unit": "kg/s", "min": 3, "max": 5.5, "step": 0.25, "start": 3.5 },
-		{ "id": "nose", "name": "Nose drag Cd", "min": 0.2, "max": 1.0, "step": 0.1, "start": 0.8 },
-		{ "id": "dry_mass", "name": "Dry mass", "unit": "kg", "min": 100, "max": 300, "step": 1, "start": 200, "locked": true },
-		{ "id": "exhaust", "name": "Exhaust", "unit": "m/s", "min": 400, "max": 800, "step": 10, "start": 650, "locked": true }
+		{ "id": "fuel", "name": "Топливо", "unit": "кг", "min": 16, "max": 56, "step": 2, "start": 48 },
+		{ "id": "flow", "name": "Расход", "unit": "кг/с", "min": 3, "max": 5.5, "step": 0.25, "start": 3.5 },
+		{ "id": "nose", "name": "Сопротивление Cx", "min": 0.2, "max": 1.0, "step": 0.1, "start": 0.8 },
+		{ "id": "dry_mass", "name": "Сухая масса", "unit": "кг", "min": 100, "max": 300, "step": 1, "start": 200, "locked": true },
+		{ "id": "exhaust", "name": "Скорость струи", "unit": "м/с", "min": 400, "max": 800, "step": 10, "start": 650, "locked": true }
 	],
 	"solutions": [
 		{ "fuel": 52, "flow": 5, "nose": 0.6, "dry_mass": 200, "exhaust": 650 },
@@ -36,16 +36,16 @@
 		{ "fuel": 48, "flow": 5, "nose": 0.8, "dry_mass": 200, "exhaust": 650 }
 	],
 	"fail": {
-		"heavy": "Thrust {thrust} N cannot lift {weight} N. Raise flow or carry less fuel.",
-		"gate": "Hit gate {gate}. Steer {side} and keep the fins inside the gap until they clear.",
-		"wall": "Hit the shaft wall at {height} m. Release the steering key sooner.",
-		"short": "Reached {height} m of 120 m. {advice}",
-		"fast": "Docking speed {speed} m/s exceeds 14 m/s. Press Space earlier, while the cut signal is green.",
-		"miss": "Missed the docking collar. Steer back to the center after gate 3.",
-		"timeout": "Climb too slow. Increase fuel flow."
+		"heavy": "Тяга {thrust} Н не поднимет {weight} Н. Увеличь расход или возьми меньше топлива.",
+		"gate": "Удар о шлюз {gate}. Уводи {side} и держи стабилизаторы в проёме, пока не пройдёшь.",
+		"wall": "Удар о стену шахты на {height} м. Отпускай клавишу руля раньше.",
+		"short": "Набрано {height} м из 120 м. {advice}",
+		"fast": "Скорость стыковки {speed} м/с больше 14 м/с. Жми пробел раньше, пока сигнал зелёный.",
+		"miss": "Мимо стыковочного узла. После шлюза 3 вернись к центру.",
+		"timeout": "Подъём слишком медленный. Увеличь расход топлива."
 	},
-	"hint": "Thrust = flow × 650. Try 5 kg/s and about 48 kg of fuel.",
-	"win_text": "Docked at {speed} m/s. Press E to enter the orbital tether.",
-	"complete_text": "Docked at {speed} m/s. Level 5 complete. Press R to replay.",
+	"hint": "Тяга = расход × 650. Попробуй 5 кг/с и около 48 кг топлива.",
+	"win_text": "Стыковка на {speed} м/с. Нажми E, чтобы войти в орбитальный лифт.",
+	"complete_text": "Стыковка на {speed} м/с. Уровень 5 пройден. R — сыграть ещё раз.",
 	"note": ""
 }

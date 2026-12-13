@@ -17,33 +17,33 @@ static func draw(layer: Node2D, sim) -> void:
 	if not sim.launched:
 		_preflight(layer, sim)
 		return
-	_panel(layer, LEFT, "ASCENT", Art.CYAN)
-	_row(layer, LEFT, 74, "Height", "%.1f m" % sim.altitude)
-	_row(layer, LEFT, 110, "Speed", "%.1f m/s" % sim.speed)
-	_row(layer, LEFT, 146, "Fuel", "%.1f kg" % sim.fuel)
+	_panel(layer, LEFT, "ПОДЪЁМ", Art.CYAN)
+	_row(layer, LEFT, 74, "Высота", "%.1f м" % sim.altitude)
+	_row(layer, LEFT, 110, "Скор.", "%.1f м/с" % sim.speed)
+	_row(layer, LEFT, 146, "Топливо", "%.1f кг" % sim.fuel)
 	_bar(layer, LEFT, 166, sim.fuel / sim.p.fuel, Art.AMBER)
-	_row(layer, LEFT, 214, "Air", "%.2f kg/m³" % sim.density())
+	_row(layer, LEFT, 214, "ρ", "%.2f кг/м³" % sim.density())
 
 	var tone := Art.GREEN if sim.cut_ready else Art.AMBER
-	var title := "POWER ON" if sim.engine_on else "COASTING"
-	var prompt := "Keep burning"
+	var title := "ТЯГА" if sim.engine_on else "ИНЕРЦИЯ"
+	var prompt := "Держи тягу"
 	if sim.done:
 		var won: bool = sim.outcome.get("win", false)
-		title = "DOCKED" if won else "FLIGHT ENDED"
+		title = "СТЫКОВКА" if won else "ПОЛЁТ ОКОНЧЕН"
 		tone = Art.GREEN if won else Art.RED
-		prompt = "Dock secured" if won else "Retry at console"
+		prompt = "Стыковка есть" if won else "Снова у пульта"
 	elif not sim.engine_on:
 		tone = Art.CYAN
-		prompt = "Engine off"
+		prompt = "Двигатель выкл"
 	elif sim.cut_ready:
-		prompt = "SPACE   CUT NOW"
+		prompt = "ПРОБЕЛ — ГЛУШИ"
 	elif sim.coast_apex > sim.world.dock_height + 1:
 		tone = Art.RED
-		prompt = "Too fast"
+		prompt = "Слишком быстро"
 	_panel(layer, RIGHT, title, tone)
-	_row(layer, RIGHT, 74, "Dock", "%d m" % sim.world.dock_height)
-	_row(layer, RIGHT, 110, "Limit", "%d m/s" % sim.world.dock_speed)
-	_row(layer, RIGHT, 146, "Peak if cut" if sim.engine_on else "Peak", "%.1f m" % sim.coast_apex)
+	_row(layer, RIGHT, 74, "Стыковка", "%d м" % sim.world.dock_height)
+	_row(layer, RIGHT, 110, "Предел", "%d м/с" % sim.world.dock_speed)
+	_row(layer, RIGHT, 146, "Пик", "%.1f м" % sim.coast_apex)
 	_bar(layer, RIGHT, 166, sim.coast_apex / sim.world.dock_height, tone)
 	_text(layer, RIGHT + 16, TOP + 214, prompt, tone, 24)
 	if not sim.done:
@@ -53,30 +53,30 @@ static func draw(layer: Node2D, sim) -> void:
 static func _preflight(layer: Node2D, sim) -> void:
 	var lift: bool = sim.thrust() > sim.weight()
 	var tint := Art.GREEN if lift else Art.AMBER
-	_panel(layer, LEFT, "LIFT CHECK", tint)
-	_row(layer, LEFT, 74, "Thrust", "%.0f N" % sim.thrust())
-	_row(layer, LEFT, 110, "Weight", "%.0f N" % sim.weight())
-	_row(layer, LEFT, 146, "Burn time", "%.1f s" % (sim.fuel / sim.p.flow))
+	_panel(layer, LEFT, "ПРОВЕРКА ТЯГИ", tint)
+	_row(layer, LEFT, 74, "Тяга", "%.0f Н" % sim.thrust())
+	_row(layer, LEFT, 110, "Вес", "%.0f Н" % sim.weight())
+	_row(layer, LEFT, 146, "Работа", "%.1f с" % (sim.fuel / sim.p.flow))
 	_bar(layer, LEFT, 166, sim.thrust() / sim.weight(), tint)
-	_text(layer, LEFT + 16, TOP + 214, "Ready for liftoff" if lift else "Need more thrust", tint, 23)
-	_panel(layer, RIGHT, "FLIGHT PLAN", Art.CYAN)
-	var nose := "Pointed" if sim.p.nose < 0.4 else ("Rounded" if sim.p.nose < 0.75 else "Blunt")
-	_row(layer, RIGHT, 74, "Nose", nose)
-	_row(layer, RIGHT, 110, "Drag Cd", "%.1f" % sim.p.nose)
-	_row(layer, RIGHT, 146, "Dock", "%d m" % sim.world.dock_height)
-	_row(layer, RIGHT, 202, "Speed limit", "%d m/s" % sim.world.dock_speed)
+	_text(layer, LEFT + 16, TOP + 214, "Готов к старту" if lift else "Мало тяги", tint, 23)
+	_panel(layer, RIGHT, "ПЛАН ПОЛЁТА", Art.CYAN)
+	var nose := "Острый" if sim.p.nose < 0.4 else ("Круглый" if sim.p.nose < 0.75 else "Тупой")
+	_row(layer, RIGHT, 74, "Нос", nose)
+	_row(layer, RIGHT, 110, "Cx", "%.1f" % sim.p.nose)
+	_row(layer, RIGHT, 146, "Стыковка", "%d м" % sim.world.dock_height)
+	_row(layer, RIGHT, 202, "Предел", "%d м/с" % sim.world.dock_speed)
 
 
 static func _guidance(layer: Node2D, sim) -> void:
-	var message := "Center on dock"
+	var message := "К центру"
 	if sim.gate_index < sim.world.gates.size():
 		var gate: Dictionary = sim.world.gates[sim.gate_index]
-		message = "Gate %02d   %s" % [sim.gate_index + 1, "LEFT" if gate.x < 0 else "RIGHT"]
+		message = "Шлюз %02d %s" % [sim.gate_index + 1, "ВЛЕВО" if gate.x < 0 else "ВПРАВО"]
 	_text(layer, LEFT + 16, 198, message, Art.CYAN, 24)
 	# The prompt remains near the pilot's line of sight when the window opens.
 	if sim.cut_ready:
 		layer.draw_rect(Rect2(514, 606, 252, 50), Art.GREEN)
-		_text(layer, 532, 640, "SPACE   CUT NOW", Art.INK, 25)
+		_text(layer, 532, 640, "ПРОБЕЛ — ГЛУШИ", Art.INK, 25)
 
 
 static func _panel(layer: Node2D, x: int, title: String, color: Color) -> void:
@@ -93,7 +93,7 @@ static func _row(layer: Node2D, x: int, y: int, label: String, value: String) ->
 
 
 static func _text(layer: Node2D, x: int, y: int, label: String, color: Color, size := 16) -> void:
-	size = 16 if size < 22 else 24          # the pixel font reads at whole steps
+	size = 16                               # Press Start 2P reads at multiples of 8; 16 keeps every line inside its panel
 	layer.draw_string(UI.font(), Vector2(x, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 

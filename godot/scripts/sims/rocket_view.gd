@@ -64,7 +64,7 @@ static func draw(view, sim) -> void:
 
 static func draw_captions(layer: Node2D, view, sim) -> void:
 	if not sim.launched:
-		sim._caption(layer, view, sim.feet() + Vector2(-0.82, 1.27), "E  LAUNCH", CYAN)
+		sim._caption(layer, view, sim.feet() + Vector2(-0.82, 1.27), "E  СТАРТ", CYAN)
 	# Labels are in the full-resolution viewport. Convert art pixels to the
 	# stationary walker's metres so the same outlined type is used everywhere.
 	for i in sim.world.gates.size():
@@ -73,7 +73,7 @@ static func draw_captions(layer: Node2D, view, sim) -> void:
 			sim._caption(layer, view, Vector2(2, (316 - y) / 32.0), "%02d" % (i + 1), EDGE)
 	var dock := roundi(sim.screen_y(sim.world.dock_height)) - 18
 	if dock > 44:
-		sim._caption(layer, view, Vector2(5.53, (333 - dock) / 32.0), "DOCK", GREEN)
+		sim._caption(layer, view, Vector2(5.53, (333 - dock) / 32.0), "СТЫКОВКА", GREEN)
 
 
 static func _box(view, x: int, y: int, w: int, h: int, color: Color) -> void:

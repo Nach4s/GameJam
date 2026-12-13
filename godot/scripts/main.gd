@@ -36,10 +36,10 @@ const WALL_SINK := 1.5               # m/s
 const MOVE_KEYS := [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_A, KEY_D, KEY_W, KEY_S, KEY_SPACE]
 
 const DEFAULT_FAIL := {
-	"wall": "It hit the wall.",
-	"short": "Too short.",
-	"long": "Too far.",
-	"timeout": "Nothing happened.",
+	"wall": "Попал в стену.",
+	"short": "Недолёт.",
+	"long": "Перелёт.",
+	"timeout": "Ничего не произошло.",
 }
 
 # the HUD over the field: light text with a hard pixel shadow, no paper cards (the backdrops stay in view)
@@ -190,27 +190,27 @@ func _open_level(i: int) -> void:
 	_ui.section.text = UI.tx(String(lv.get("section", "")))
 	_ui.title.text = UI.tx(String(lv.get("title", "")))
 	_ui.intro.text = UI.tx(String(lv.get("intro", "")))
-	_ui.goal.text = UI.tx("Goal: " + String(lv.get("goal", "")))
+	_ui.goal.text = UI.tx("Цель: " + String(lv.get("goal", "")))
 	_ui.obj_title.text = UI.tx(String(lv.get("title", "")))
 	_ui.obj_goal.text = UI.tx(String(lv.get("goal", "")))
 	_ui.result.text = ""
 	_show_brief()
-	_ui.level.text = UI.tx("Level %d" % int(lv.number) if lv.has("number") else "Page %d of %d" % [index + 1, levels.size()])
-	_ui.launch.text = UI.tx("Run  E" if _console_level else "Throw  E")
-	_ui.launch_keys.text = UI.tx(" use console" if _console_level else " throw (from the books)")
+	_ui.level.text = UI.tx("Уровень %d" % int(lv.number) if lv.has("number") else "Стр. %d/%d" % [index + 1, levels.size()])
+	_ui.launch.text = UI.tx("Пуск  E" if _console_level else "Бросок  E")
+	_ui.launch_keys.text = UI.tx(" пульт" if _console_level else " бросок (со стопки книг)")
 	_fill_rows(lv)
 	hero.mu = float(lv.get("shoe_mu", Hero.SHOE_MU))   # the floor's grip for this page: ice 0.1, rubber 1.0
 	_set_state(State.EDIT)
 	_preview()
 	if sim.has_method("at_release"):
-		_ui.launch.text = UI.tx("Apply  E")
-		_ui.launch_keys.text = UI.tx(" console / release")
+		_ui.launch.text = UI.tx("Включить  E")
+		_ui.launch_keys.text = UI.tx(" пульт / сброс")
 	elif sim is Bridge:
-		_ui.launch.text = UI.tx("Rig  E")
-		_ui.launch_keys.text = UI.tx(" lock / adjust anchors")
+		_ui.launch.text = UI.tx("Крепить  E")
+		_ui.launch_keys.text = UI.tx(" крепить анкеры")
 	elif sim is Rocket:
-		_ui.launch.text = UI.tx("Launch  E")
-		_ui.launch_keys.text = UI.tx(" launch at console")
+		_ui.launch.text = UI.tx("Старт  E")
+		_ui.launch_keys.text = UI.tx(" старт у пульта")
 	if hero.visible:
 		if _console_level:
 			_stand_on_floor(float(sim.world.spawn_x))
@@ -291,12 +291,12 @@ func _on_landed(impact: float) -> void:
 	elif state == State.TRAVERSE:
 		var gantry: Dictionary = sim.world.gantry
 		if hero.on == "gantry":
-			_status("Walk to the release lever and press E.", HUD_TEXT)
+			_status("Подойди к рычагу сброса и нажми E.", HUD_TEXT)
 		elif _jumped_from_floor and hero.on == "" and absf(hero.x_m - float(gantry.x0)) < 1.2:
 			var apex: float = Hero.GRAVITY * Hero.JUMP_H / hero.gravity_mps2
-			var message := "Hold Jump and move right to land on the gantry."
+			var message := "Держи прыжок и двигайся вправо, чтобы запрыгнуть на вышку."
 			if apex < float(gantry.h):
-				message = "Full jump %.1f m. Gantry %.1f m. Lower climb gravity at the console." % [apex, float(gantry.h)]
+				message = "Полный прыжок %.1f м. Вышка %.1f м. Уменьши гравитацию подъёма на пульте." % [apex, float(gantry.h)]
 			_fail_attempt(message)
 	if impact <= Hero.HARD_LANDING or not _wet:
 		return
@@ -322,7 +322,7 @@ func _try_launch() -> void:
 			if _at_throw_spot():
 				_launch()
 			else:
-				_status("Walk to the blue console to launch.", HUD_TEXT)
+				_status("Подойди к синему пульту, чтобы стартовать.", HUD_TEXT)
 		return
 	if sim is Bridge:
 		_use_rig()
@@ -333,8 +333,8 @@ func _try_launch() -> void:
 	if state != State.EDIT and state != State.RESULT:
 		return
 	if hero.visible and not _at_throw_spot():
-		var message := "Walk to the console before starting the pusher." if _console_level else \
-			"You can only throw from the stack of books. Walk up to it and hold Up to climb it."
+		var message := "Сначала подойди к пульту, потом запускай толкатель." if _console_level else \
+			"Бросать можно только со стопки книг. Подойди к ней и держи «вверх», чтобы залезть."
 		_ui.result.text = UI.tx(message)
 		_ui.result.add_theme_color_override("font_color", HUD_TEXT)
 		return
@@ -345,14 +345,14 @@ func _use_rig() -> void:
 	if state not in [State.EDIT, State.RESULT, State.TRAVERSE]:
 		return
 	if not _at_throw_spot():
-		_status("Move to the blue console to adjust the anchors.", HUD_TEXT)
+		_status("Подойди к синему пульту, чтобы двигать анкеры.", HUD_TEXT)
 		return
 	if state == State.TRAVERSE:
 		_set_state(State.EDIT)
-		_status("Adjust the anchors and press E to lock them.", HUD_TEXT)
+		_status("Настрой анкеры и нажми E, чтобы закрепить.", HUD_TEXT)
 	else:
 		_set_state(State.TRAVERSE)
-		_status("Anchors locked. Walk right across the deck.", HUD_TEXT)
+		_status("Анкеры закреплены. Иди направо по настилу.", HUD_TEXT)
 	_preview()
 	sim.armed = state == State.TRAVERSE
 	_update_solids()
@@ -365,19 +365,19 @@ func _use_gravity_station() -> void:
 			_acc = 0.0
 			_set_state(State.RUNNING)
 			view.show_sim(sim, true)
-			_status("Weight released.", HUD_TEXT)
+			_status("Груз сброшен.", HUD_TEXT)
 		elif _at_throw_spot():
 			_set_state(State.EDIT)
-			_status("Adjust both fields, then press E to apply.", HUD_TEXT)
+			_status("Настрой оба поля и нажми E, чтобы включить.", HUD_TEXT)
 		else:
-			_status("Use the release lever on the gantry, or return to the field console.", HUD_TEXT)
+			_status("Нажми рычаг сброса на вышке или вернись к пульту полей.", HUD_TEXT)
 	elif state == State.EDIT or state == State.RESULT:
 		if not _at_throw_spot():
-			_status("Return to the ground console to set the gravity fields.", HUD_TEXT)
+			_status("Вернись к нижнему пульту, чтобы задать поля гравитации.", HUD_TEXT)
 			return
 		_preview()
 		_set_state(State.TRAVERSE)
-		_status("Fields active. Jump onto the gantry and use the release lever.", HUD_TEXT)
+		_status("Поля включены. Запрыгни на вышку и нажми рычаг сброса.", HUD_TEXT)
 
 
 func _at_throw_spot() -> bool:
@@ -469,7 +469,7 @@ func _on_run_end(outcome: Dictionary) -> void:
 	if "pos" in sim:
 		Fx.spawn(view, "collect-burst" if outcome.get("win", false) else "poof", view.m2p(sim.pos))
 	if outcome.get("win", false):
-		_status(String(lv.get("win_text", "Done!")).format(outcome.get("details", {})), HUD_GREEN)
+		_status(String(lv.get("win_text", "Готово!")).format(outcome.get("details", {})), HUD_GREEN)
 		Sfx.play("win")
 		var note := String(lv.get("note", ""))
 		if not note.is_empty() and not progress.notes.has(note):
@@ -488,7 +488,7 @@ func _on_run_end(outcome: Dictionary) -> void:
 		return
 	var code := String(outcome.get("code", ""))
 	var msgs: Dictionary = lv.get("fail", {})
-	var text := String(msgs.get(code, DEFAULT_FAIL.get(code, "Not this time.")))
+	var text := String(msgs.get(code, DEFAULT_FAIL.get(code, "Не в этот раз.")))
 	if outcome.has("details"):
 		text = text.format(outcome.details)
 	_fail_attempt(text)
@@ -502,7 +502,7 @@ func _fail_attempt(message: String) -> void:
 	fails += 1
 	Sfx.play("fail")
 	if fails >= HINT_AFTER and levels[index].has("hint"):
-		message += "\nHint: " + String(levels[index].hint)
+		message += "\nПодсказка: " + String(levels[index].hint)
 	_status(message, HUD_RED)
 
 
@@ -513,9 +513,9 @@ func _status(message: String, color: Color) -> void:
 
 func _show_note(note: String) -> void:
 	_set_state(State.NOTE)
-	_ui.note_title.text = UI.tx("Note %d" % (progress.notes.find(note) + 1))
+	_ui.note_title.text = UI.tx("Заметка %d" % (progress.notes.find(note) + 1))
 	_ui.note_text.text = UI.tx(note)
-	_ui.note_next.text = UI.tx("Next  [Space]" if index + 1 < levels.size() else "End of demo  [Space]")
+	_ui.note_next.text = UI.tx("Дальше  [Пробел]" if index + 1 < levels.size() else "Конец демо  [Пробел]")
 	_ui.note_layer.visible = true
 
 
@@ -526,7 +526,7 @@ func _on_note_next() -> void:
 		# the way on opens: the ruler sinks, and the player takes him over it and off the right edge of the page
 		_set_state(State.SOLVED)
 		Sfx.play("wall")
-		_ui.result.text = UI.tx("The way is open: the ruler has sunk. Climb over it and walk off to the right.")
+		_ui.result.text = UI.tx("Путь открыт: линейка опустилась. Перелезь через неё и уходи направо.")
 		_ui.result.add_theme_color_override("font_color", HUD_GREEN)
 		return
 	_next_level()
@@ -620,9 +620,9 @@ func _hero_tick(delta: float) -> void:
 		if (_standalone or index + 1 == levels.size()) and not complete.is_empty():
 			_ui.result.text = UI.tx(complete)
 			if not _standalone and DisplayServer.get_name() != "headless":
-				get_tree().create_timer(3.0).timeout.connect(func(): _fade_to(func(): _open_menu("title"), "The End"))
+				get_tree().create_timer(3.0).timeout.connect(func(): _fade_to(func(): _open_menu("title"), "Конец"))
 		else:
-			_fade_to(_next_level, "Level complete")
+			_fade_to(_next_level, "Уровень пройден")
 
 
 func _bridge_fall(delta: float) -> void:
@@ -654,7 +654,7 @@ func _open_menu(m: String) -> void:
 	_pressed.clear()
 	_ui.root.visible = false
 	var started: bool = int(progress.reached) > 0 or not progress.notes.is_empty()
-	_menu.open(m, "Continue" if started else "Play")
+	_menu.open(m, "Продолжить" if started else "Играть")
 
 
 func _on_menu_closed(from_title: bool) -> void:
@@ -824,7 +824,7 @@ func _build_ui() -> void:
 	_ui.intro = _hud_label(bbox, 20, HUD_TEXT, true)
 	_ui.goal = _hud_label(bbox, 20, HUD_GOAL, true)
 	var more := _hud_label(bbox, 16, HUD_SOFT, true)
-	more.text = UI.tx("Tab  briefing      N  notes      R  reset      Esc  menu")
+	more.text = UI.tx("Tab  брифинг      R  заново      Esc  меню")
 	for l in [_ui.section, _ui.title, _ui.intro, _ui.goal, more]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.custom_minimum_size.x = 800
@@ -864,9 +864,9 @@ func _build_ui() -> void:
 	tr.alignment = BoxContainer.ALIGNMENT_END
 	root.add_child(tr)
 	_ui.level = _hud_label(tr, 16, HUD_SOFT)
-	_ui.reset = _hud_button(tr, "R  Reset", _reset)
-	_hud_button(tr, "N  Notes", _toggle_journal)
-	_hud_button(tr, "Esc  Menu", func(): _open_menu("pause"))
+	_ui.reset = _hud_button(tr, "R Заново", _reset)
+	# the notes stay on N (the tests use them) but have no button: the story goes to the cutscenes instead
+	_hud_button(tr, "Esc Меню", func(): _open_menu("pause"))
 
 	# what the last try did, the hint, why a throw was refused: a dark strip above the tray, centred
 	_ui.status = PanelContainer.new()
@@ -899,7 +899,7 @@ func _build_ui() -> void:
 	_ui.rows.add_theme_constant_override("separation", 18)
 	_ui.rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	trow.add_child(_ui.rows)
-	_ui.launch = _button(trow, "Throw  E", _try_launch)
+	_ui.launch = _button(trow, "Бросок  E", _try_launch)
 	_ui.launch.theme_type_variation = "MainButton"
 	_ui.launch.custom_minimum_size = Vector2(150, 0)
 	_ui.launch.add_theme_font_size_override("font_size", 24)
@@ -909,7 +909,7 @@ func _build_ui() -> void:
 	_ui.keys.add_theme_constant_override("separation", 6)
 	_ui.keys.position = Vector2(16, 676)
 	root.add_child(_ui.keys)
-	for part in [["left"], ["right"], " walk    ", ["up"], ["Space"], " jump    ", ["up"], " at an edge: climb    ", ["E"]]:
+	for part in [["left"], ["right"], " идти    ", ["up"], ["Пробел"], " прыжок    ", ["up"], " у края: залезть    ", ["E"]]:
 		if part is Array:
 			_ui.keys.add_child(UI.keycap(part[0]))
 		else:
@@ -926,7 +926,7 @@ func _build_ui() -> void:
 	_ui.flight_keys.position = _ui.keys.position
 	_ui.flight_keys.add_theme_constant_override("separation", 6)
 	root.add_child(_ui.flight_keys)
-	for part in [["A"], ["D"], " steer    ", ["Space"], " cut engine"]:
+	for part in [["A"], ["D"], " руль    ", ["Пробел"], " выключить двигатель"]:
 		if part is Array:
 			_ui.flight_keys.add_child(UI.keycap(part[0]))
 		else:
@@ -937,15 +937,15 @@ func _build_ui() -> void:
 	var nbox: VBoxContainer = _ui.note_layer.get_meta("box")
 	_ui.note_title = _label(nbox, 24, UI.RED)
 	_ui.note_text = _label(nbox, 20, UI.INK, true)
-	_ui.note_next = _button(nbox, "Next", _on_note_next)
+	_ui.note_next = _button(nbox, "Дальше", _on_note_next)
 	_ui.note_next.size_flags_horizontal = Control.SIZE_SHRINK_END
 
 	# the journal: every note found so far, on a notebook page
 	_ui.journal = _overlay(root, "page")
 	var jbox: VBoxContainer = _ui.journal.get_meta("box")
-	_label(jbox, 32, UI.INK).text = "Notes"
+	_label(jbox, 32, UI.INK).text = "Заметки"
 	_ui.journal_text = _label(jbox, 16, UI.TEXT, true)
-	var close := _button(jbox, "Close  N", _toggle_journal)
+	var close := _button(jbox, "Закрыть  N", _toggle_journal)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_ui.root = root
 
@@ -1155,7 +1155,7 @@ func _toggle_journal() -> void:
 	var lines: Array = []
 	for i in progress.notes.size():
 		lines.append("%d. %s" % [i + 1, progress.notes[i]])
-	_ui.journal_text.text = UI.tx("\n\n".join(lines) if not lines.is_empty() else "Nothing yet.")
+	_ui.journal_text.text = UI.tx("\n\n".join(lines) if not lines.is_empty() else "Пока пусто.")
 	j.visible = true
 
 

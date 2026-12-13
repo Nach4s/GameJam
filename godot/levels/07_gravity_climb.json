@@ -1,10 +1,10 @@
 {
 	"id": "gravity_06",
 	"number": 6,
-	"section": "Act II · Orbital tether",
-	"title": "Weight of the Climb",
-	"intro": "Set gravity in the lift bay and the drop shaft at the console. Hold Jump and move right to land on the gantry.",
-	"goal": "Use E at the upper switch. Drop the counterweight to break the lock, then walk through the gate.",
+	"section": "Акт II · Орбитальный лифт",
+	"title": "Вес подъёма",
+	"intro": "На пульте задай гравитацию в подъёмном отсеке и в шахте сброса. Держи прыжок и двигайся вправо, чтобы запрыгнуть на вышку.",
+	"goal": "Нажми E у верхнего рычага. Сбрось противовес, чтобы сломать замок, и пройди в ворота.",
 	"sim": "gravity_climb",
 	"background": "tether",
 	"world": {
@@ -15,11 +15,11 @@
 		"wall": { "x": 10.8, "h": 9.25, "thick": 0.4, "open_h": 0 }
 	},
 	"params": [
-		{ "id": "g_jump", "name": "Lift bay g", "unit": "m/s²", "min": 1.5, "max": 22, "step": 0.5, "start": 10 },
-		{ "id": "g_drop", "name": "Drop shaft g", "unit": "m/s²", "min": 1.5, "max": 22, "step": 0.5, "start": 10 },
-		{ "id": "mass", "name": "Block mass", "unit": "kg", "min": 25, "max": 75, "step": 1, "start": 50, "locked": true },
-		{ "id": "drop_height", "name": "Drop height", "unit": "m", "min": 1, "max": 8, "step": 0.5, "start": 5.5, "locked": true },
-		{ "id": "lock_energy", "name": "Lock rating", "unit": "J", "min": 1000, "max": 6000, "step": 100, "start": 4500, "locked": true }
+		{ "id": "g_jump", "name": "g подъёмного отсека", "unit": "м/с²", "min": 1.5, "max": 22, "step": 0.5, "start": 10 },
+		{ "id": "g_drop", "name": "g шахты сброса", "unit": "м/с²", "min": 1.5, "max": 22, "step": 0.5, "start": 10 },
+		{ "id": "mass", "name": "Масса груза", "unit": "кг", "min": 25, "max": 75, "step": 1, "start": 50, "locked": true },
+		{ "id": "drop_height", "name": "Высота сброса", "unit": "м", "min": 1, "max": 8, "step": 0.5, "start": 5.5, "locked": true },
+		{ "id": "lock_energy", "name": "Прочность замка", "unit": "Дж", "min": 1000, "max": 6000, "step": 100, "start": 4500, "locked": true }
 	],
 	"solutions": [
 		{ "g_jump": 2.5, "g_drop": 18, "mass": 50, "drop_height": 5.5, "lock_energy": 4500 },
@@ -27,10 +27,10 @@
 		{ "g_jump": 1.5, "g_drop": 22, "mass": 50, "drop_height": 5.5, "lock_energy": 4500 }
 	],
 	"fail": {
-		"weak_impact": "Impact at {speed} m/s delivered {energy} J. The lock needs {required} J. Raise the drop shaft gravity."
+		"weak_impact": "Удар на {speed} м/с передал {energy} Дж. Замку нужно {required} Дж. Увеличь гравитацию в шахте сброса."
 	},
-	"hint": "A full jump reaches v₀² / (2g). The falling block delivers mgh to the lock.",
-	"win_text": "Impact at {speed} m/s delivered {energy} J. Lock broken. Walk right to the exit.",
-	"complete_text": "Level 6 complete. Press R to replay.",
+	"hint": "Полный прыжок поднимает на v₀² / (2g). Падающий груз передаёт замку mgh.",
+	"win_text": "Удар на {speed} м/с передал {energy} Дж. Замок сломан. Иди направо к выходу.",
+	"complete_text": "Уровень 6 пройден. R — сыграть ещё раз.",
 	"note": ""
 }

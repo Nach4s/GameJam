@@ -1,9 +1,9 @@
 {
 	"id": "kin_01",
-	"section": "§1. Kinematics · projectile motion",
-	"title": "The Wall and the Cup",
-	"intro": "Throw the paper ball over the ruler into the cup. Does its mass even matter?",
-	"goal": "the ball lands in the cup (9.0–9.8 m) without touching the ruler.",
+	"section": "§1. Кинематика · бросок под углом",
+	"title": "Стена и стакан",
+	"intro": "Брось бумажный шарик через линейку в стакан. А масса вообще важна?",
+	"goal": "шарик падает в стакан (9,0–9,8 м), не задев линейку.",
 	"sim": "projectile",
 	"world": {
 		"width": 12,
@@ -28,7 +28,7 @@
 	"params": [
 		{
 			"id": "angle",
-			"name": "Throw angle",
+			"name": "Угол броска",
 			"unit": "°",
 			"min": 15,
 			"max": 75,
@@ -37,8 +37,8 @@
 		},
 		{
 			"id": "speed",
-			"name": "Launch speed",
-			"unit": "m/s",
+			"name": "Скорость броска",
+			"unit": "м/с",
 			"min": 4,
 			"max": 16,
 			"step": 0.5,
@@ -46,8 +46,8 @@
 		},
 		{
 			"id": "height",
-			"name": "Stack height",
-			"unit": "m",
+			"name": "Высота стопки",
+			"unit": "м",
 			"min": 0,
 			"max": 3,
 			"step": 0.5,
@@ -55,8 +55,8 @@
 		},
 		{
 			"id": "mass",
-			"name": "Ball mass",
-			"unit": "kg",
+			"name": "Масса шарика",
+			"unit": "кг",
 			"min": 0.5,
 			"max": 5,
 			"step": 0.5,
@@ -64,8 +64,8 @@
 		},
 		{
 			"id": "drag",
-			"name": "Air drag",
-			"unit": "kg/m",
+			"name": "Сопротивление воздуха",
+			"unit": "кг/м",
 			"min": 0,
 			"max": 0.1,
 			"step": 0.01,
@@ -97,11 +97,11 @@
 		}
 	],
 	"fail": {
-		"wall": "The ball hit the ruler: the path is too low.",
-		"short": "Too short: the ball landed before the cup.",
-		"long": "Too far: the ball flew past the cup."
+		"wall": "Шарик задел линейку: траектория слишком низкая.",
+		"short": "Недолёт: шарик упал до стакана.",
+		"long": "Перелёт: шарик пролетел мимо стакана."
 	},
-	"hint": "Without air drag the mass changes nothing. The range depends on the angle and the speed; a higher stack gives you room over the ruler.",
-	"win_text": "Right in the cup!",
-	"note": "PLACEHOLDER. \"If you are reading this, you got through the first door again. Don't ask why yet. Just keep going.\""
+	"hint": "Без сопротивления воздуха масса ничего не меняет. Дальность зависит от угла и скорости; стопка повыше даёт запас над линейкой.",
+	"win_text": "Прямо в стакан!",
+	"note": "ЗАГЛУШКА. «Если ты это читаешь, ты снова прошёл первую дверь. Пока не спрашивай почему. Просто иди дальше.»"
 }

@@ -64,8 +64,8 @@ func _caption(layer: Node2D, view, at: Vector2, caption: String, color: Color) -
 	var baseline: Vector2 = view.m2p(at) * 2.0
 	var font: Font = UI.font()                # the game's pixel font, with the HUD's hard 2 px shadow
 	baseline = baseline.round()
-	layer.draw_string(font, baseline + Vector2(2, 2), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0, 0, 0, 0.85))
-	layer.draw_string(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
+	layer.draw_string(font, baseline + Vector2(2, 2), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0, 0, 0, 0.85))
+	layer.draw_string(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
 
 
 ## The world box the view must fit, in metres: Rect2(x, y, w, h) with y up. Override if needed.

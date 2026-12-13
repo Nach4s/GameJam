@@ -40,7 +40,7 @@ func _run() -> void:
 	await _wait_until(func() -> bool: return main.sim.altitude > 1.0, 240)
 	_key(KEY_SPACE)
 	await _failure(main.sim, "short")
-	_check(main.fails == 3 and main._ui.result.text.contains("Hint:"), "third failed launch reveals the hint")
+	_check(main.fails == 3 and main._ui.result.text.contains("Подсказка:"), "third failed launch reveals the hint")
 	_launch(settings)
 	await _fly(false)
 	await _failure(main.sim, "fast")

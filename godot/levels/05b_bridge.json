@@ -1,10 +1,10 @@
 {
 	"id": "bridge_03",
 	"number": 3,
-	"section": "Act I · Salvage yard",
-	"title": "Breaking Point",
-	"intro": "Slide the two anchors at the console. The right cable is worn. Leo adds 65 kg when he steps onto the deck.",
-	"goal": "Press E to lock the anchors, then cross the platform.",
+	"section": "Акт I · Свалка",
+	"title": "Точка разрыва",
+	"intro": "Двигай два анкера на пульте. Правый трос изношен. Когда Лео встаёт на настил, нагрузка растёт на 65 кг.",
+	"goal": "Нажми E, чтобы закрепить анкеры, и перейди по платформе.",
 	"sim": "bridge",
 	"background": "junkyard",
 	"world": {
@@ -15,11 +15,11 @@
 		"wall": { "x": 11.5, "h": 3.4, "thick": 0.4, "open_h": 0 }
 	},
 	"params": [
-		{ "id": "anchor_left", "name": "Left anchor", "unit": "m", "min": 0, "max": 5, "step": 0.25, "start": 2 },
-		{ "id": "anchor_right", "name": "Right anchor", "unit": "m", "min": 7, "max": 12, "step": 0.25, "start": 10 },
-		{ "id": "mass", "name": "Deck mass", "unit": "kg", "min": 20, "max": 100, "step": 1, "start": 60, "locked": true },
-		{ "id": "left_limit", "name": "Left limit", "unit": "N", "min": 500, "max": 1200, "step": 10, "start": 950, "locked": true },
-		{ "id": "right_limit", "name": "Worn limit", "unit": "N", "min": 500, "max": 1200, "step": 10, "start": 700, "locked": true }
+		{ "id": "anchor_left", "name": "Левый анкер", "unit": "м", "min": 0, "max": 5, "step": 0.25, "start": 2 },
+		{ "id": "anchor_right", "name": "Правый анкер", "unit": "м", "min": 7, "max": 12, "step": 0.25, "start": 10 },
+		{ "id": "mass", "name": "Масса настила", "unit": "кг", "min": 20, "max": 100, "step": 1, "start": 60, "locked": true },
+		{ "id": "left_limit", "name": "Предел левого", "unit": "Н", "min": 500, "max": 1200, "step": 10, "start": 950, "locked": true },
+		{ "id": "right_limit", "name": "Предел изношенного", "unit": "Н", "min": 500, "max": 1200, "step": 10, "start": 700, "locked": true }
 	],
 	"solutions": [
 		{ "anchor_left": 4, "anchor_right": 9, "mass": 60, "left_limit": 950, "right_limit": 700 },
@@ -27,11 +27,11 @@
 		{ "anchor_left": 3.5, "anchor_right": 10, "mass": 60, "left_limit": 950, "right_limit": 700 }
 	],
 	"fail": {
-		"left": "Left cable snapped at {force} N (limit {limit} N). Move the right anchor closer to the ring.",
-		"right": "Worn cable snapped at {force} N (limit {limit} N). Move the left anchor closer to the ring."
+		"left": "Левый трос лопнул при {force} Н (предел {limit} Н). Подвинь правый анкер ближе к кольцу.",
+		"right": "Изношенный трос лопнул при {force} Н (предел {limit} Н). Подвинь левый анкер ближе к кольцу."
 	},
-	"hint": "Steeper cables carry more vertical load. Make the left cable steeper than the worn one.",
-	"win_text": "Crossing clear. Both cables held. Walk through the gate.",
-	"complete_text": "Level 3 complete. Press R to replay.",
+	"hint": "Чем круче трос, тем больше вертикальной нагрузки он берёт на себя. Сделай левый трос круче изношенного.",
+	"win_text": "Переход свободен. Оба троса выдержали. Проходи в ворота.",
+	"complete_text": "Уровень 3 пройден. R — сыграть ещё раз.",
 	"note": ""
 }

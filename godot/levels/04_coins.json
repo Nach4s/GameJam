@@ -1,10 +1,10 @@
 {
 	"id": "mom_04",
 	"text_todo": "ТЕКСТ: тиммейт — intro, goal, fail, hint, win_text, note are working drafts",
-	"section": "§4. Momentum · elastic and inelastic collisions",
-	"title": "A Coin in the Square",
-	"intro": "Flick the first coin along the notebook. It hits the second one, which must stop in the square circled in red.",
-	"goal": "the second coin stops in the red square (5.0–5.5 m).",
+	"section": "§4. Импульс · упругий и неупругий удар",
+	"title": "Монета в квадрате",
+	"intro": "Щёлкни первую монету по тетради. Она ударит вторую, а та должна остановиться в квадрате, обведённом красным.",
+	"goal": "вторая монета останавливается в красном квадрате (5,0–5,5 м).",
 	"sim": "coins",
 	"world": {
 		"width": 12, "height": 7, "gravity": 9.8,
@@ -15,11 +15,11 @@
 		"wall": { "x": 11.0, "h": 3.0, "thick": 0.3 }
 	},
 	"params": [
-		{ "id": "m1",    "name": "First coin mass",  "unit": "g",   "min": 2,   "max": 10,  "step": 1,    "start": 5 },
-		{ "id": "m2",    "name": "Second coin mass", "unit": "g",   "min": 2,   "max": 10,  "step": 1,    "start": 5 },
-		{ "id": "speed", "name": "Flick speed",      "unit": "m/s", "min": 1,   "max": 6,   "step": 0.25, "start": 3 },
-		{ "id": "e",     "name": "Bounciness e",     "unit": "",    "min": 0,   "max": 1,   "step": 0.1,  "start": 0.5 },
-		{ "id": "mu",    "name": "Friction μ",       "unit": "",    "min": 0.1, "max": 0.5, "step": 0.05, "start": 0.3, "locked": true }
+		{ "id": "m1",    "name": "Масса 1-й монеты",  "unit": "г",   "min": 2,   "max": 10,  "step": 1,    "start": 5 },
+		{ "id": "m2",    "name": "Масса 2-й монеты", "unit": "г",   "min": 2,   "max": 10,  "step": 1,    "start": 5 },
+		{ "id": "speed", "name": "Скорость щелчка",      "unit": "м/с", "min": 1,   "max": 6,   "step": 0.25, "start": 3 },
+		{ "id": "e",     "name": "Упругость e",     "unit": "",    "min": 0,   "max": 1,   "step": 0.1,  "start": 0.5 },
+		{ "id": "mu",    "name": "Трение μ",       "unit": "",    "min": 0.1, "max": 0.5, "step": 0.05, "start": 0.3, "locked": true }
 	],
 	"solutions": [
 		{ "m1": 5, "m2": 5, "speed": 4.75, "e": 0.8, "mu": 0.3 },
@@ -27,11 +27,11 @@
 		{ "m1": 5, "m2": 2, "speed": 5.75, "e": 0,   "mu": 0.3 }
 	],
 	"fail": {
-		"short": "Too short: the second coin got too little momentum.",
-		"long": "Too far: the second coin slid past the square.",
-		"miss": "The first coin stopped before it reached the second: friction ate all its speed."
+		"short": "Недолёт: вторая монета получила слишком маленький импульс.",
+		"long": "Перелёт: вторая монета проскользнула мимо квадрата.",
+		"miss": "Первая монета остановилась, не доехав до второй: трение съело всю скорость."
 	},
-	"hint": "A hit keeps the momentum: m1v1 = m1u1 + m2u2. The second coin gets u2 = (1 + e)·m1·v1 / (m1 + m2): a heavy first coin and a bouncy hit push harder.",
-	"win_text": "Right in the square!",
-	"note": "PLACEHOLDER. \"Two coins from the pocket of an old jacket. One was mine. I never gave the other one back.\""
+	"hint": "При ударе импульс сохраняется: m1v1 = m1u1 + m2u2. Вторая монета получает u2 = (1 + e)·m1·v1 / (m1 + m2): тяжёлая первая монета и упругий удар толкают сильнее.",
+	"win_text": "Точно в квадрат!",
+	"note": "ЗАГЛУШКА. «Две монеты из кармана старой куртки. Одна была моя. Вторую я так и не вернул.»"
 }

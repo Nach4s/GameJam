@@ -60,7 +60,7 @@ static var _font: FontFile = null
 static func font() -> FontFile:
 	if _font == null:
 		_font = FontFile.new()
-		_font.load_dynamic_font("res://fonts/PixelifySans.ttf")
+		_font.load_dynamic_font("res://fonts/PressStart2P-Regular.ttf")
 		_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 		_font.hinting = TextServer.HINTING_NONE
 		_font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
@@ -70,7 +70,7 @@ static func font() -> FontFile:
 
 ## text as shown: the letters the font lacks, swapped for ones that look the same
 static func tx(s: String) -> String:
-	return s.replace("О", "O").replace("П", "Π")
+	return s
 
 
 ## a key cap: an arrow drawn in pixels ("left", "right", "up", "down") or a letter or word

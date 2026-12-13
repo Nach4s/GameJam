@@ -123,7 +123,7 @@ func step() -> void:
 	if speed <= 0.0:
 		altitude = maxf(0.0, altitude)
 		speed = 0.0
-		var advice := "Cut the engine later." if fuel > 0 else "Tank empty. Add fuel or lower nose drag."
+		var advice := "Выключай двигатель позже." if fuel > 0 else "Бак пуст. Добавь топлива или уменьши сопротивление носа."
 		_end("short", {"height": "%.1f" % altitude, "advice": advice})
 		return
 	_check_course()
@@ -167,7 +167,7 @@ func _check_course() -> void:
 		if dz > HALF_HEIGHT + GATE_HALF_HEIGHT:
 			gate_index += 1
 		elif dz >= -HALF_HEIGHT - GATE_HALF_HEIGHT and absf(x - float(gate.x)) + HALF_WIDTH > float(gate.half_gap):
-			_end("gate", {"gate": gate_index + 1, "side": "left" if x > float(gate.x) else "right"})
+			_end("gate", {"gate": gate_index + 1, "side": "влево" if x > float(gate.x) else "вправо"})
 			return
 	if altitude >= float(world.dock_height):
 		altitude = float(world.dock_height)

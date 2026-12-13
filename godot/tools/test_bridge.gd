@@ -50,7 +50,7 @@ func _run() -> void:
 	await _snap(defaults, "right", 700)
 	await _snap({"anchor_left": 5.0, "anchor_right": 12.0}, "left", 950)
 	await _snap(defaults, "right", 700)
-	_check(main.fails == 3 and main._ui.result.text.contains("Hint:"), "hint appears after three breaks")
+	_check(main.fails == 3 and main._ui.result.text.contains("Подсказка:"), "hint appears after three breaks")
 
 	for solution in level.solutions:
 		if main.state != state.RESULT:
@@ -103,7 +103,7 @@ func _snap(settings: Dictionary, side: String, limit: int) -> void:
 	var failed := await _walk(KEY_RIGHT, func() -> bool: return main.state == state.RESULT, 360)
 	_check(failed and main.sim.outcome.get("code") == side and is_nan(main.shown_wall),
 		"the %s cable breaks under Leo's weight and the gate stays shut" % side)
-	_check(main._ui.result.text.contains(str(limit)) and main._ui.result.text.contains("N"),
+	_check(main._ui.result.text.contains(str(limit)) and main._ui.result.text.contains("Н"),
 		"the failure reports the %d N cable limit" % limit)
 	_check(main._at_throw_spot(), "retry from the console after a break")
 

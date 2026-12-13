@@ -60,7 +60,7 @@ func _run() -> void:
 		_check(ended and main.sim.outcome.get("code") == code, "%s: the run reports the expected outcome" % code)
 		messages[main._ui.result.text] = true
 		if code == "slope_stop" or code == "floor_stop":
-			_check(main._ui.result.text.contains("Hint:") == (code == "floor_stop"), "hint first appears on the third failed attempt")
+			_check(main._ui.result.text.contains("Подсказка:") == (code == "floor_stop"), "hint first appears on the third failed attempt")
 	_check(messages.size() == scenarios.size() and not messages.has(""), "each failure explains a different cause")
 
 	var reached_gate := await _walk(KEY_RIGHT, func() -> bool: return main.hero.x_m >= gate_x - 0.25)

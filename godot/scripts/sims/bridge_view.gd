@@ -195,21 +195,21 @@ static func _gate(view, sim) -> void:
 
 
 static func draw_captions(layer: Node2D, view, sim) -> void:
-	_gauge(layer, view, sim, 0.0, "L", sim.left_angle, sim.left_force, sim.p.left_limit, CYAN)
-	_gauge(layer, view, sim, 10.55, "R  WORN", sim.right_angle, sim.right_force, sim.p.right_limit, AMBER)
-	sim._caption(layer, view, sim.feet() + Vector2(-0.64, 1.52), "E  RIG", CYAN)
+	_gauge(layer, view, sim, 0.0, "Л", sim.left_angle, sim.left_force, sim.p.left_limit, CYAN)
+	_gauge(layer, view, sim, 10.55, "П  ИЗНОШ.", sim.right_angle, sim.right_force, sim.p.right_limit, AMBER)
+	sim._caption(layer, view, sim.feet() + Vector2(-0.64, 1.52), "E  ПУЛЬТ", CYAN)
 	if sim.broken.is_empty():
 		var offset := -0.54 if sim.load_kg >= 100 else -0.44
-		sim._caption(layer, view, sim.eye + Vector2(offset, 2.58), "%.0f kg" % sim.load_kg, Color("e7ebf1"))
+		sim._caption(layer, view, sim.eye + Vector2(offset, 2.58), "%.0f кг" % sim.load_kg, Color("e7ebf1"))
 	var gate_color := GREEN if sim.outcome.get("win", false) else EDGE
-	sim._caption(layer, view, Vector2(sim.world.exit_x - 0.53, 0.48), "EXIT >", gate_color)
+	sim._caption(layer, view, Vector2(sim.world.exit_x - 0.53, 0.48), "ВЫХОД >", gate_color)
 
 
 static func _gauge(layer: Node2D, view, sim, x: float, name: String, angle: float, force: float, limit: float, color: Color) -> void:
 	var at := Vector2(x, 4.68)
 	var tint := RED if force > limit else color
 	sim._caption(layer, view, at, "%s   %.0f°" % [name, angle], tint)
-	sim._caption(layer, view, at - Vector2(0, 0.44), "%.1f / %.0f N" % [force, limit], Color("edf0f6"))
+	sim._caption(layer, view, at - Vector2(0, 0.44), "%.1f / %.0f Н" % [force, limit], Color("edf0f6"))
 	var corner: Vector2 = view.m2p(at - Vector2(0, 0.63)) * 2.0
 	layer.draw_rect(Rect2(corner, Vector2(148, 9)), INK)
 	layer.draw_rect(Rect2(corner + Vector2(2, 2), Vector2(144 * minf(1.0, force / limit), 5)), tint)

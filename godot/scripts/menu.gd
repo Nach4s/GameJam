@@ -16,7 +16,7 @@ const STEPS := 10                         # a volume is 0..10 steps
 
 var mode := "title"                       # title | pause
 var page := "main"                        # main | settings
-var play_text := "Play"                   # "Continue" once there is progress
+var play_text := "Играть"                   # "Continue" once there is progress
 var settings := {"music": 10, "ambience": 10, "sounds": 10, "fullscreen": true}   # 10 = the mix as tuned
 
 var _items: Array = []                    # [{ text, kind: action|volume|toggle, key, act }]
@@ -54,11 +54,11 @@ func _ready() -> void:
 	add_child(_list)
 	_footer = _text(self, 16, SOFT)
 	_footer.position = Vector2(100, 668)
-	_footer.text = UI.tx("Up / Down  choose      Enter  select      Esc  back")
+	_footer.text = UI.tx("Вверх / Вниз  выбор      Enter  выбрать      Esc  назад")
 
 
 ## open on the title screen or as the pause menu
-func open(m: String, play_label := "Play") -> void:
+func open(m: String, play_label := "Играть") -> void:
 	mode = m
 	play_text = play_label
 	visible = true
@@ -69,22 +69,22 @@ func _show_page(p: String) -> void:
 	page = p
 	_items.clear()
 	if page == "settings":
-		_heading.text = UI.tx("Settings")
+		_heading.text = UI.tx("Настройки")
 		_tag.text = ""
 		_items = [
-			{"text": "Music", "kind": "volume", "key": "music"},
-			{"text": "Ambience", "kind": "volume", "key": "ambience"},
-			{"text": "Sounds", "kind": "volume", "key": "sounds"},
-			{"text": "Full screen", "kind": "toggle", "key": "fullscreen"},
-			{"text": "Back", "kind": "action", "act": func(): _show_page("main")},
+			{"text": "Музыка", "kind": "volume", "key": "music"},
+			{"text": "Атмосфера", "kind": "volume", "key": "ambience"},
+			{"text": "Звуки", "kind": "volume", "key": "sounds"},
+			{"text": "Полный экран", "kind": "toggle", "key": "fullscreen"},
+			{"text": "Назад", "kind": "action", "act": func(): _show_page("main")},
 		]
 	else:
-		_heading.text = UI.tx("THE CONSTANT" if mode == "title" else "Paused")
-		_tag.text = UI.tx("Follow the vector." if mode == "title" else "")
+		_heading.text = UI.tx("THE CONSTANT" if mode == "title" else "Пауза")
+		_tag.text = UI.tx("Следуй за вектором." if mode == "title" else "")
 		_items = [
-			{"text": play_text if mode == "title" else "Resume", "kind": "action", "act": _close},
-			{"text": "Settings", "kind": "action", "act": func(): _show_page("settings")},
-			{"text": "Quit", "kind": "action", "act": func(): get_tree().quit()},
+			{"text": play_text if mode == "title" else "Продолжить", "kind": "action", "act": _close},
+			{"text": "Настройки", "kind": "action", "act": func(): _show_page("settings")},
+			{"text": "Выход", "kind": "action", "act": func(): get_tree().quit()},
 		]
 	_build_rows()
 	_select(0)
@@ -108,7 +108,7 @@ func _build_rows() -> void:
 		var name := _text(row, 24, TEXT)
 		name.text = UI.tx(String(it.text))
 		if it.kind != "action":
-			name.custom_minimum_size.x = 200
+			name.custom_minimum_size.x = 272   # 16 px a letter: "Полный экран" + a gap
 		var value: Control = null
 		if it.kind == "volume":
 			value = Bar.new()
@@ -133,7 +133,7 @@ func _refresh() -> void:
 			r.value.lit = on
 			r.value.queue_redraw()
 		elif it.kind == "toggle":
-			r.value.text = UI.tx("On" if settings[it.key] else "Off")
+			r.value.text = UI.tx("Вкл" if settings[it.key] else "Выкл")
 
 
 func _select(i: int) -> void:
@@ -245,8 +245,8 @@ func save_settings() -> void:
 
 
 func apply_settings() -> void:
-	Sfx.set_volume("Music", float(settings.music) / STEPS)
-	Sfx.set_volume("Ambience", float(settings.ambience) / STEPS)
+	Sfx.set_volume("Музыка", float(settings.music) / STEPS)
+	Sfx.set_volume("Атмосфера", float(settings.ambience) / STEPS)
 	Sfx.set_volume("SFX", float(settings.sounds) / STEPS)
 	Sfx.set_volume("UI", float(settings.sounds) / STEPS)
 	var full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]

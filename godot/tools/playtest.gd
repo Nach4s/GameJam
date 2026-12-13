@@ -138,7 +138,7 @@ func _run() -> void:
 			_check(main._ui.result.text == UI.tx(String(lv.fail.wall)), "first fail says the wall text")
 			_check(main.view.ghost.size() > 2, "ghost trail kept after a fail")
 			await _shot("02_fail_wall")
-	_check(main._ui.result.text.contains("Hint:"), "hint shows after 3 fails")
+	_check(main._ui.result.text.contains("Подсказка:"), "hint shows after 3 fails")
 	await _shot("03_hint")
 
 	# R resets the sliders to the start values
@@ -178,7 +178,7 @@ func _run() -> void:
 	await _shot("03c_stopped")
 	_key(KEY_E)
 	await _frames(1)
-	_check(main.state == S.EDIT and main._ui.result.text.contains("stack of books"), "E off the stack does not throw, it says why")
+	_check(main.state == S.EDIT and main._ui.result.text.contains("стопки книг"), "E off the stack does not throw, it says why")
 	var climbed := false
 	var shot_climb := false
 	for i in 1500:
