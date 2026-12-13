@@ -116,6 +116,9 @@ static func validate(lv: Dictionary) -> Array:
 			e.append("%s: %s step <= 0" % [where, id])
 		elif absf(snap(pr, float(pr["start"])) - float(pr["start"])) > 1e-6:
 			e.append("%s: %s start %s is off its range or step" % [where, id, pr["start"]])
+	var cut := String(lv.get("cutscene_before", ""))
+	if cut != "" and not FileAccess.file_exists("res://cutscenes/%s.json" % cut):
+		e.append("%s: cutscene_before \"%s\": no res://cutscenes/%s.json" % [where, cut, cut])
 	var sols: Array = lv.get("solutions", [])
 	if sols.is_empty():
 		e.append("%s: no solutions: every level needs at least one known answer" % where)

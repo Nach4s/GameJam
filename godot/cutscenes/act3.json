@@ -1,0 +1,9 @@
+{
+  "id": "act3",
+  "frames": [
+    { "image": "res://art/cutscenes/act3/00_calculated_loss.png", "speaker": "",
+      "text": "Табло на кране: „Сталь класса А превышает квартальную маржу. Замена курьера: 0.00 — зачтено как стажировка“." },
+    { "image": "res://art/cutscenes/act3/00_calculated_loss.png", "speaker": "ЛЕО",
+      "text": "Стажировка… Кто меня на это записал?" }
+  ]
+}

@@ -24,7 +24,8 @@
   "fail": { "wall": "…", "short": "…", "long": "…" },  // текст на каждый код провала
   "hint": "показывается после 3 неудач",
   "win_text": "Точно в корзину!",
-  "note": "заметка, которую герой получает за уровень"
+  "note": "заметка, которую герой получает за уровень",
+  "cutscene_before": "act2"             // необязательно: катсцена (cutscenes/<id>.json) перед уровнем
 }
 ```
 
@@ -160,4 +161,4 @@ godot --headless --path godot --fixed-fps 60 --script res://tools/test_wide.gd -
 ## Экспорт
 
 JSON-файлы не являются ресурсами Godot: в пресете экспорта в «Filters to export non-resource files» впиши
-`levels/*.json`, иначе в собранной игре уровней не будет.
+`levels/*.json, cutscenes/*.json, art/cutscenes/*/*.json`, иначе в собранной игре не будет уровней и катсцен.

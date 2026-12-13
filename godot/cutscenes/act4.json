@@ -1,0 +1,11 @@
+{
+  "id": "act4",
+  "frames": [
+    { "image": "res://art/cutscenes/act4/00_wrong_direction.png", "speaker": "",
+      "text": "Все ленты в зале идут вверх. В шахты с надписью „ЭКСПОРТ: АПОГЕЙ“." },
+    { "image": "res://art/cutscenes/act4/00_wrong_direction.png", "speaker": "ТЕРМИНАЛ",
+      "text": "Местное распределение: 0,0 %." },
+    { "image": "res://art/cutscenes/act4/00_wrong_direction.png", "speaker": "ЛЕО",
+      "text": "Ничего не шло в долину. Я кормил верхушку." }
+  ]
+}

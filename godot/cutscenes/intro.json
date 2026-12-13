@@ -1,0 +1,15 @@
+{
+  "id": "intro",
+  "frames": [
+    { "image": "res://art/cutscenes/intro/00_apogee.png", "speaker": "",
+      "text": "Наверху — Апогей. Кольцо, где всегда светло." },
+    { "image": "res://art/cutscenes/intro/00_apogee.png", "speaker": "",
+      "text": "Внизу — долина. Её свет уходит по тросу наверх." },
+    { "image": "res://art/cutscenes/intro/01_directive.png", "speaker": "ТЕРМИНАЛ",
+      "text": "Сигнал принят. Объект: ЛЕО-18. Директива: следуй за вектором." },
+    { "image": "res://art/cutscenes/intro/02_zero_point.png", "speaker": "ЛЕО",
+      "text": "Держитесь там. Ещё пара узлов — и свет вернётся." },
+    { "image": "res://art/cutscenes/intro/02_zero_point.png", "speaker": "",
+      "text": "Каждый узел — задача. Физику не уговоришь. Её можно только понять." }
+  ]
+}

@@ -30,6 +30,7 @@ const CAM_DEAD := 20.0                   # he walks this far either side of the 
 const CAM_AHEAD := 56.0                  # the view looks this far ahead of him, the way he faces
 const CAM_TURN := 80.0                   # px/s the look-ahead swings over when he turns
 const FALL_Y := -2.0                     # m: under the floor this far (in a pit of the route) he is brought back
+const Cutscene := preload("res://scripts/cutscene.gd")
 
 const WRIST := Vector2(15, -24)          # px from his feet to the terminal's screen at the press (throw cell 2, facing right)
 const DEFAULT_BG := "floodplain"       # a level without "background" in its JSON gets this one (art/bg/<name>)
@@ -98,6 +99,8 @@ var _cam_lead := 0.0                 # art px: the look-ahead, swinging with his
 var _cam_prev := 0.0                 # the camera at the tick before, for the captions between ticks
 var _safe := Vector2.ZERO            # m: where he last stood, to come back to after a fall into a pit
 var _demo_run := false               # --level= opened a test level from levels/demo: the player's save is left alone
+var _cutscene: Node = null           # the comic playing over everything (scripts/cutscene.gd): the game waits
+var _story := false                  # cutscenes play: the real game from its title (not tests, not --level=)
 
 
 func _ready() -> void:
@@ -178,6 +181,7 @@ func _ready() -> void:
 		else:
 			push_warning("Unknown level ID: " + requested_level)
 	_open_level(start)
+	_story = game and requested_level.is_empty() and DisplayServer.get_name() != "headless"   # after the first open: the title plays its cutscene
 	if game and not _standalone:
 		_open_menu("title")                  # the game opens on its title, over the live field
 
@@ -192,6 +196,8 @@ func _level_index(id: String) -> int:
 
 
 func _open_level(i: int) -> void:
+	if is_node_ready() and i != index:     # a level that names a cutscene opens behind it (not on R; at start the title plays it)
+		_play_cutscenes([String(levels[i].get("cutscene_before", ""))])
 	index = i
 	var lv: Dictionary = levels[index]
 	fails = 0
@@ -478,7 +484,7 @@ func _launch() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if hero.visible and not _menu.visible:
+	if hero.visible and not _menu.visible and _cutscene == null:
 		_hero_tick(delta)              # the hero runs on the fixed tick: his jump windows count ticks
 		_cam_tick(delta)
 
@@ -488,7 +494,7 @@ func _process(delta: float) -> void:
 	# the field's captions go with the camera, on the pixel the viewport puts the field (it interpolates between ticks)
 	var cam := lerpf(_cam_prev, view.cam, Engine.get_physics_interpolation_fraction()) if view.is_wide() else 0.0
 	_captions.position.x = floorf(0.5 - cam) * 2.0
-	if _menu.visible:
+	if _menu.visible or _cutscene != null:
 		return                               # paused: the HUD waits, a running try holds still
 	_tray_tick(delta)
 	if _retry_delay > 0.0:
@@ -686,9 +692,17 @@ func _hero_tick(delta: float) -> void:
 		if (_standalone or index + 1 == levels.size()) and not complete.is_empty():
 			_ui.result.text = UI.tx(complete)
 			if not _standalone and DisplayServer.get_name() != "headless":
-				get_tree().create_timer(3.0).timeout.connect(func(): _fade_to(func(): _open_menu("title"), "Конец"))
+				get_tree().create_timer(3.0).timeout.connect(_end_game)
 		else:
 			_fade_to(_next_level, "Уровень пройден")
+
+
+## the game is through: the final cutscene (cutscenes/final.json), then the title; without one, a fade to it
+func _end_game() -> void:
+	if _story and Cutscene.exists("final"):
+		_play_cutscenes(["final"], func(): _open_menu("title"))
+	else:
+		_fade_to(func(): _open_menu("title"), "Конец")
 
 
 func _bridge_fall(delta: float) -> void:
@@ -707,7 +721,7 @@ func _bridge_fall(delta: float) -> void:
 
 
 func _can_move() -> bool:
-	if level_finished or _menu.visible or _ui.journal.visible:
+	if level_finished or _menu.visible or _cutscene != null or _ui.journal.visible:
 		return false
 	if state == State.RUNNING:
 		return sim.has_method("at_release")
@@ -726,7 +740,34 @@ func _open_menu(m: String) -> void:
 func _on_menu_closed(from_title: bool) -> void:
 	_ui.root.visible = true
 	if from_title:
-		_show_brief()                        # the page's briefing once the player is in
+		# a new game opens on the intro film, then the first level's own cutscene; the briefing once the player is in
+		var ids := [String(levels[index].get("cutscene_before", ""))]
+		if int(progress.reached) == 0 and progress.notes.is_empty():
+			ids.push_front("intro")
+		_play_cutscenes(ids, _show_brief)
+
+
+## the cutscenes named (ids with no file in cutscenes/ are left out) over everything, then `then`; the HUD hides and
+## the game waits meanwhile. Off in tests and --level= runs: `then` straight away.
+func _play_cutscenes(ids: Array, then := Callable()) -> void:
+	var todo := ids.filter(func(id): return Cutscene.exists(String(id)))
+	if todo.is_empty() or not _story or _cutscene != null:
+		if then.is_valid():
+			then.call()
+		return
+	_held.clear()
+	_pressed.clear()
+	_ui.root.visible = false
+	_cutscene = Cutscene.new()
+	add_child(_cutscene)
+	_cutscene.finished.connect(func():
+		_cutscene = null
+		_held.clear()
+		_pressed.clear()
+		_ui.root.visible = true
+		if then.is_valid():
+			then.call())
+	_cutscene.play(todo)
 
 
 func _ctl() -> Dictionary:
@@ -788,7 +829,7 @@ func _input(event: InputEvent) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		get_viewport().set_input_as_handled()
 		return
-	if _menu.visible:
+	if _menu.visible or _cutscene != null:
 		return                               # the menu reads its own keys
 	var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode   # by place on the keyboard: E, R, N, WASD work in any layout (Russian, Kazakh)
 	if code in MOVE_KEYS:
