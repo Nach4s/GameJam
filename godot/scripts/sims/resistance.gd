@@ -122,6 +122,10 @@ func step() -> void:
 		finish(_end_code == "plate", _end_code)
 		if not _forces.is_empty():
 			outcome["details"] = _forces
+		else:
+			var edge := _plate_end if _end_code == "overshoot" else _plate_start
+			outcome.details = {"distance": "%.2f" % absf(edge - pos.x),
+				"force": "%.0f" % (p.mu_brake * p.mass * gravity())}
 		return
 	if _segments.is_empty():  # Held by static friction.
 		return

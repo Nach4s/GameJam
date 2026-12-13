@@ -28,6 +28,7 @@ const Orbit := preload("res://scripts/sims/orbit.gd")
 const Origin := preload("res://scripts/sims/origin.gd")
 const Rocket := preload("res://scripts/sims/rocket.gd")
 const Route := preload("res://scripts/route.gd")
+const Practice := preload("res://scripts/sims/practice.gd")
 ## the camera of a wide level (art px of the field; one-screen levels never move it)
 const CAM_DEAD := 20.0                   # he walks this far either side of the camera's focus before it follows
 const CAM_AHEAD := 56.0                  # the view looks this far ahead of him, the way he faces
@@ -211,6 +212,7 @@ func _open_level(i: int) -> void:
 	_console_level = lv.get("world", {}).has("console_x")
 	_ui.status.position.y = 88 if _console_level else 548
 	params = LevelData.start_params(lv)
+	view.practice = Practice.new(lv, params) if lv.world.has("practice") else null
 	view.ghost = PackedVector2Array()
 	shown_h = NAN
 	shown_wall = NAN
@@ -221,6 +223,8 @@ func _open_level(i: int) -> void:
 	_ui.goal.text = UI.tx("Цель: " + String(lv.get("goal", "")))
 	_ui.obj_title.text = UI.tx(String(lv.get("title", "")))
 	_ui.obj_goal.text = UI.tx(String(lv.get("goal", "")))
+	if view.practice != null:
+		_ui.obj_goal.text = UI.tx(String(view.practice.cfg.goal))
 	_ui.result.text = ""
 	_show_brief()
 	_ui.level.text = UI.tx("Уровень %d" % int(lv.number) if lv.has("number") else "Стр. %d/%d" % [index + 1, levels.size()])
@@ -281,7 +285,11 @@ func _cam_tick(delta: float, snap := false) -> void:
 	else:
 		_cam_focus = clampf(_cam_focus, hx - CAM_DEAD, hx + CAM_DEAD)
 		_cam_lead = move_toward(_cam_lead, hero.facing * CAM_AHEAD, CAM_TURN * delta)
-	view.set_cam(_cam_focus + _cam_lead - WorldView.SCREEN.size.x * 0.5, snap)
+	var desired := _cam_focus + _cam_lead - WorldView.SCREEN.size.x * 0.5
+	if view.practice != null:
+		# Frame the whole apparatus as Leo approaches, even if he turns back.
+		desired = lerpf(desired, view.area.end.x - WorldView.SCREEN.size.x, smoothstep(-7.0, -0.6, hero.x_m))
+	view.set_cam(desired, snap)
 	if snap:
 		_cam_prev = view.cam
 
@@ -366,7 +374,7 @@ func _on_landed(impact: float) -> void:
 			var message := "Держи прыжок и двигайся вправо, чтобы запрыгнуть на вышку."
 			if apex < float(gantry.h):
 				message = "Полный прыжок %.1f м. Вышка %.1f м. Уменьши гравитацию подъёма на пульте." % [apex, float(gantry.h)]
-			_fail_attempt(message)
+			_fail_attempt(message, "jump")
 	if impact <= Hero.HARD_LANDING or not _wet:
 		return
 	Fx.spawn(view, "soft-landing", view.m2p_exact(Vector2(hero.x_m, hero.y_m)))
@@ -382,10 +390,21 @@ func _update_solids() -> void:
 	var own: Array = sim.solids(shown_h, shown_wall, state == State.SOLVED) if sim.has_method("solids") else []
 	hero.solids = own + Route.solids(sim.world) if "world" in sim else own
 	hero.pits = Route.pits(sim.world) if "world" in sim else []
+	if view.practice != null:
+		hero.solids.append_array(view.practice.solids())
 
 
 ## E / Enter / the button: a throw, only from the throw spot (on the stack of books)
 func _try_launch() -> void:
+	if view.practice != null and view.practice.phase != Practice.Phase.OPEN:
+		if not view.practice.interact(hero):
+			if view.practice.kind == "gravity_climb":
+				_status("В голубом поле держи пробел и двигайся вправо.", HUD_TEXT)
+			else:
+				_status("Сначала пройди опыт у жёлтой метки.", HUD_TEXT)
+		else:
+			_ui.result.text = ""
+		return
 	if sim is Origin:
 		if state not in [State.EDIT, State.RESULT, State.TRAVERSE]:
 			return
@@ -510,6 +529,10 @@ func _launch() -> void:
 		hero.visible = false
 		_pressed.clear()
 		sim.launch()
+		if sim is Rocket and view.practice != null:
+			view.show_sim(sim, true)
+			view.set_cam(0, true)
+			_cam_prev = 0
 		_captions.queue_redraw()
 		return
 	if _console_level:
@@ -638,18 +661,20 @@ func _on_run_end(outcome: Dictionary) -> void:
 	var text := String(msgs.get(code, DEFAULT_FAIL.get(code, "Не в этот раз.")))
 	if outcome.has("details"):
 		text = text.format(outcome.details)
-	_fail_attempt(text)
+	_fail_attempt(text, code)
 	_set_state(State.FALLING if sim is Bridge else State.RESULT)
 	if sim is Rocket or sim is Freight or sim is Orbit:
 		# Briefly keep the contact point visible, then restore the same settings.
 		_retry_delay = 0.65
 
 
-func _fail_attempt(message: String) -> void:
+func _fail_attempt(message: String, code := "") -> void:
 	fails += 1
 	Sfx.play("fail")
-	if fails >= HINT_AFTER and levels[index].has("hint"):
-		message += "\nПодсказка: " + String(levels[index].hint)
+	var lv: Dictionary = levels[index]
+	var hint: String = lv.get("hints", {}).get(code, lv.get("hint", ""))
+	if fails >= int(lv.get("hint_after", HINT_AFTER)) and not hint.is_empty():
+		message += "\nПодсказка: " + hint
 	_status(message, HUD_RED)
 
 
@@ -747,10 +772,27 @@ func _hero_tick(delta: float) -> void:
 	hero.min_x = view.left_m() + 0.25
 	hero.max_x = INF if state == State.SOLVED else view.right_m() - 0.25
 	hero.gravity_mps2 = sim.gravity_at(hero.x_m) if state != State.EDIT and sim.has_method("gravity_at") else Hero.GRAVITY
+	if view.practice != null:
+		if view.practice.in_field(hero.x_m):
+			hero.gravity_mps2 = view.practice.cfg.gravity
+		elif hero.x_m < -2:
+			hero.gravity_mps2 = Hero.GRAVITY
 	if state == State.TRAVERSE and sim.has_method("at_release") and hero.mode == "ground":
 		_jumped_from_floor = hero.on == ""
 	var previous_surface: String = hero.on
 	hero.tick(delta, _ctl() if _can_move() else {})
+	if view.practice != null and view.practice.phase != Practice.Phase.OPEN and not _ui.journal.visible:
+		var lab: Practice = view.practice
+		var before := lab.phase
+		lab.tick(hero, delta)
+		if before != lab.phase:
+			_ui.result.text = ""
+			if lab.phase == Practice.Phase.OPEN:
+				_ui.obj_goal.text = UI.tx(String(levels[index].goal))
+			Sfx.play("win" if lab.phase == Practice.Phase.OPEN else "tick")
+		if absf(hero.x_m - lab.x) < 19:
+			view.queue_redraw()
+			_captions.queue_redraw()
 	_pressed.clear()
 	if hero.mode == "ground":
 		_safe = Vector2(hero.x_m, hero.y_m)
@@ -995,6 +1037,8 @@ func _input(event: InputEvent) -> void:
 func _draw_captions() -> void:
 	if sim != null and sim.has_method("draw_captions"):
 		sim.draw_captions(_captions, view)
+	if view.practice != null and view.is_wide():
+		view.practice.captions(_captions, view, sim)
 
 
 func _build_ui() -> void:

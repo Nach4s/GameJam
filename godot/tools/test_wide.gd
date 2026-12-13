@@ -108,7 +108,7 @@ func _run() -> void:
 		img.blit_rect(_shots[0], Rect2i(0, 0, w, h), Vector2i(0, 0))
 		img.blit_rect(_shots[1], Rect2i(0, 0, w, h), Vector2i(0, h + 8))
 		_check(img.save_png(strip) == OK, "the strip is saved to %s" % strip)
-	_finish("WIDE")
+	await _finish_route("WIDE")
 
 
 ## the console, the solution on the sliders, E, the gate down

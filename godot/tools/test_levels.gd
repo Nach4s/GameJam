@@ -33,9 +33,10 @@ func _init() -> void:
 		bad += errs.size()
 		if LevelData.make_sim(lv) == null:
 			continue
-		if MANUAL_SUITES.has(lv.get("sim")):
+		var check_route: bool = lv.get("id") == "resistance_04"
+		if MANUAL_SUITES.has(lv.get("sim")) or check_route:
 			# Replay each solution with the real player and controls.
-			var suite: String = MANUAL_SUITES[lv.sim]
+			var suite: String = MANUAL_SUITES.get(lv.sim, "RESISTANCE")
 			var log: Array = []
 			var status := OS.execute(OS.get_executable_path(), [
 				"--headless", "--path", ProjectSettings.globalize_path("res://"), "--fixed-fps", "60", "--quit-after", "30000",
@@ -46,7 +47,8 @@ func _init() -> void:
 				bad += 1
 			else:
 				print("ok    ", name, ": manual controls, solutions and exit")
-			continue
+			if not check_route:  # Also sample friction parameters below.
+				continue
 		var start := _run(lv, LevelData.start_params(lv))
 		if start.get("win", false):
 			print("FAIL  %s: the start values already win" % name)

@@ -35,6 +35,13 @@ func _run() -> void:
 	_check(editable == ["anchor_left", "anchor_right"], "only the two anchors are movable")
 	_key(KEY_E)
 	_check(main.state == state.EDIT, "the bridge must be armed at the console")
+	var fell := await _walk(KEY_RIGHT, func(): return main.hero.y_m < -0.8, 150)
+	var safe := await _wait_until(func(): return main.hero.mode == "ground", 120)
+	_check(fell and safe and main.hero.x_m < level.world.route.gaps[0][0] and main.fails == 0, "pit returns Leo to safe ground without a puzzle failure")
+	_key(KEY_R)
+	if not await _reach_puzzle():
+		_finish("BRIDGE")
+		return
 	var edge := float(level.world.deck.x0)
 	await _walk(KEY_RIGHT, func() -> bool: return main.hero.x_m >= edge - 0.6, 180)
 	_send(KEY_SPACE, true)
@@ -48,14 +55,16 @@ func _run() -> void:
 	_key(KEY_E)
 	_check(main.state == state.EDIT, "E reopens the console before crossing")
 	await _snap(defaults, "right", 700)
+	_check(not main._ui.result.text.contains("Подсказка:"), "no hint after one break")
 	await _snap({"anchor_left": 5.0, "anchor_right": 12.0}, "left", 950)
+	_check(main._ui.result.text.contains("Подсказка:"), "hint on the second break")
 	await _snap(defaults, "right", 700)
 	_check(main.fails == 3 and main._ui.result.text.contains("Подсказка:"), "hint appears after three breaks")
 
 	for solution in level.solutions:
 		if main.state != state.RESULT:
 			_key(KEY_R)
-			await _walk(KEY_RIGHT, func() -> bool: return main._at_throw_spot())
+			await _reach_puzzle()
 		_arm(solution)
 		var boarded := await _walk(KEY_RIGHT, func() -> bool: return main.hero.x_m > edge + 0.5, 240)
 		_check(boarded and main.state == state.TRAVERSE, "Leo boards the suspended platform")
@@ -86,7 +95,7 @@ func _run() -> void:
 	_key(KEY_R)
 	_check(main.state == state.EDIT and main.params == defaults and main.fails == 0 and is_nan(main.shown_wall)
 		and is_equal_approx(main.hero.x_m, float(level.world.spawn_x)), "reset restores entry, anchors and gate")
-	_finish("BRIDGE")
+	await _finish_route("BRIDGE")
 
 
 func _arm(settings: Dictionary) -> void:

@@ -33,6 +33,7 @@ var _copies: Array[Node2D] = []       # the backdrop's repeats right of the firs
 const Route := preload("res://scripts/route.gd")
 var sim = null                        # a sim (scripts/sims), untyped: its methods are its own
 var running := false
+var practice = null
 var ghost := PackedVector2Array()     # metres
 var wall_h := NAN                     # the wall height as drawn while it sinks (metres); NAN = the level's
 var ledge_h := NAN                    # the ledge height as drawn while it eases (metres); NAN = the param
@@ -151,6 +152,11 @@ func _draw_copy(c: Node2D) -> void:
 	c.draw_texture(backdrop, Vector2.ZERO)
 	if _amb != null and back_live:
 		_amb.draw_back(c, _amb_t)
+	if practice != null and back_repeat == "tile":
+		# Cover the join without reversing signs on the next backdrop.
+		c.draw_rect(Rect2(0, 0, 8, SCREEN.size.y), Color("172339"))
+		for y in range(8, int(SCREEN.size.y), 32):
+			c.draw_rect(Rect2(3, y, 2, 2), Color("516073"))
 
 
 ## a living backdrop from res://art/bg/<name>/ (its frames f_000.png, f_001.png, … at BACKDROP_FPS); "" or a name
@@ -267,7 +273,10 @@ func _draw() -> void:
 		draw_polyline(px, COL_GHOST, -1.0)
 	sim.draw(self, running)
 	if "world" in sim:
-		Route.draw(self, sim.world)
+		if practice == null or is_wide():
+			Route.draw(self, sim.world)
+		if practice != null and is_wide():
+			practice.draw(self)
 
 
 # ---------------------------------------------------------------- the frame every level shares (sims call these)

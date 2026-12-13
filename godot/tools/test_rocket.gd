@@ -28,6 +28,7 @@ func _run() -> void:
 	await _approach()
 	_key(KEY_E)
 	await _failure(main.sim, "heavy")
+	_check(not main._ui.result.text.contains("Подсказка:"), "no hint on first failure")
 
 	var settings: Dictionary = level.solutions[0]
 	for row in main._rows:
@@ -36,6 +37,7 @@ func _run() -> void:
 	_check(main._ui.result.text.is_empty(), "changing settings clears the previous thrust warning")
 	_launch(settings)
 	await _failure(main.sim, "gate")
+	_check(main._ui.result.text.contains("Подсказка:"), "hint on second failure")
 	_launch(settings)
 	await _wait_until(func() -> bool: return main.sim.altitude > 1.0, 240)
 	_key(KEY_SPACE)
@@ -93,7 +95,7 @@ func _run() -> void:
 		_key(KEY_E)
 		_check(main.levels[main.index].id == "gravity_06" and main.hero.visible and main.state == state.EDIT,
 			"E at the dock brings Leo to level 6 on foot")
-	_finish("ROCKET")
+	await _finish_route("ROCKET")
 
 
 func _check_physics(level: Dictionary) -> void:
@@ -130,7 +132,7 @@ func _leave_plant() -> void:
 
 
 func _approach() -> void:
-	var reached := await _walk(KEY_RIGHT, func() -> bool: return main._at_throw_spot(), 240)
+	var reached := await _reach_puzzle()
 	_check(reached, "Leo reaches the console")
 
 

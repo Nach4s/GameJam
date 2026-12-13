@@ -4,13 +4,25 @@
 	"cutscene_before": "act3",
 	"section": "Акт I · Свалка",
 	"title": "Точка разрыва",
-	"intro": "Правый трос изношен. Настрой анкеры на пульте.",
+	"intro": "Перепрыгни провал, поднимись по лестнице и испытай трос под грузом. Затем настрой анкеры моста.",
+	"hint_after": 2,
 	"goal": "Закрепи анкеры (E) и перейди по настилу.",
 	"sim": "bridge",
 	"background": "junkyard",
 	"world": {
-		"width": 12, "height": 7, "gravity": 9.8,
-		"spawn_x": -1.5, "console_x": 0.5, "exit_x": 12.8,
+		"x0": -30, "width": 42, "height": 7, "gravity": 9.8,
+		"back_repeat": "tile", "parallax": 0.666667,
+		"route": {
+			"gaps": [[-29,-27.6],[-5.7,-4.4]],
+			"blocks": [{"x0":-22,"x1":-20.7,"top":2.2}],
+			"platforms": [{"x0": -24.6, "x1": -22, "y": 2.2}],
+			"ladders": [{"x": -24, "top": 2.2}]
+		},
+		"practice": {
+			"goal": "Иди вправо. Встань на жёлтую плиту под тросом.",
+			"x": -15, "mass": 50, "span": 3.2, "sag": 0.8, "lift": 1.6, "limit": 420
+		},
+		"spawn_x": -32, "console_x": 0.5, "exit_x": 12.8,
 		"deck": { "x0": 3.0, "x1": 9.0, "eye_height": 2.3 },
 		"rail_height": 6.1, "leo_mass": 65,
 		"wall": { "x": 11.5, "h": 3.4, "thick": 0.4, "open_h": 0 }

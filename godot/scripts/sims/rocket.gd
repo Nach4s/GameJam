@@ -41,6 +41,10 @@ func setup(level_: Dictionary, params: Dictionary) -> void:
 	_cut_at = -1.0
 
 
+func bounds() -> Rect2:
+	return Rect2(0, 0, 12, 7) if launched else super.bounds()
+
+
 func feet() -> Vector2:
 	return Vector2(float(world.console_x), 0)
 
@@ -167,12 +171,13 @@ func _check_course() -> void:
 		if dz > HALF_HEIGHT + GATE_HALF_HEIGHT:
 			gate_index += 1
 		elif dz >= -HALF_HEIGHT - GATE_HALF_HEIGHT and absf(x - float(gate.x)) + HALF_WIDTH > float(gate.half_gap):
-			_end("gate", {"gate": gate_index + 1, "side": "влево" if x > float(gate.x) else "вправо"})
+			_end("gate", {"gate": gate_index + 1, "side": "влево" if x > float(gate.x) else "вправо",
+				"offset": "%.1f" % absf(x - gate.x), "allowed": "%.1f" % (gate.half_gap - HALF_WIDTH)})
 			return
 	if altitude >= float(world.dock_height):
 		altitude = float(world.dock_height)
 		if absf(x) + HALF_WIDTH > float(world.dock_half_width):
-			_end("miss")
+			_end("miss", {"offset": "%.1f" % absf(x), "allowed": "%.1f" % (world.dock_half_width - HALF_WIDTH)})
 		elif speed > float(world.dock_speed):
 			_end("fast", {"speed": "%.1f" % speed})
 		else:
@@ -186,9 +191,24 @@ func _end(code: String, details := {}) -> void:
 
 
 func draw(view, _running: bool) -> void:
+	if not launched and view.is_wide():
+		var ground: float = view.m2p(Vector2.ZERO).y
+		view.tile_x("yard-walkway", 0, view.area.end.x, ground)
+		view.draw_set_transform(Vector2(view.area.end.x - 640, 0))
+		RocketView._station(view, 144, roundi(ground))
+		view.draw_set_transform(view.m2p(Vector2(6, 0)) - Vector2(0, 20))
+		RocketView._shuttle(view, self)
+		view.draw_set_transform(Vector2.ZERO)
+		return
 	RocketView.draw(view, self)
 
 
 func draw_captions(layer: Node2D, view) -> void:
+	if not launched and view.is_wide():
+		_caption(layer, view, feet() + Vector2(-0.82, 1.27), "E  СТАРТ", RocketView.CYAN)
+		layer.draw_set_transform(Vector2((view.area.end.x - 640) * 2, 0))
+		Instruments.draw(layer, self)
+		layer.draw_set_transform(Vector2.ZERO)
+		return
 	RocketView.draw_captions(layer, view, self)
 	Instruments.draw(layer, self)

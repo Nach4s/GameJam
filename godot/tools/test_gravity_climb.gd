@@ -59,9 +59,15 @@ func _run() -> void:
 		var weak := await _wait_until(func() -> bool: return main.state == state.RESULT, 300)
 		_check(weak and main.sim.outcome.get("code") == "weak_impact" and is_nan(main.shown_wall),
 			"a 4400 J impact leaves the gate shut")
+		_check(not main._ui.result.text.contains("Подсказка:"), "only one weak impact")
 		_check(main._ui.result.text.contains("4400") and main._ui.result.text.contains("4500"),
 			"the result compares the impact energy and the lock requirement")
 
+	await _arm({"g_jump": 2.5, "g_drop": 16.0})
+	if await _reach_release():
+		_key(KEY_E)
+		await _wait_until(func(): return main.state == state.RESULT, 300)
+		_check(main._ui.result.text.contains("Подсказка:"), "second weak impact gives hint")
 	for solution in level.solutions:
 		if main.state != state.RESULT:
 			_key(KEY_R)
@@ -84,12 +90,16 @@ func _run() -> void:
 	_key(KEY_R)
 	_check(not main.level_finished and main.state == state.EDIT and is_nan(main.shown_wall)
 		and is_equal_approx(main.hero.x_m, float(level.world.spawn_x)), "reset restores the player and gate")
-	_finish("GRAVITY CLIMB")
+	await _finish_route("GRAVITY CLIMB")
 
 
 func _arm(settings: Dictionary) -> void:
 	var direction := KEY_LEFT if main.hero.x_m > float(level.world.console_x) else KEY_RIGHT
-	var reached := await _walk(direction, func() -> bool: return main._at_throw_spot())
+	var reached := false
+	if main.view.practice.phase != main.Practice.Phase.OPEN:
+		reached = await _reach_puzzle()
+	else:
+		reached = await _walk(direction, func() -> bool: return main._at_throw_spot())
 	_check(reached, "walk to the ground console")
 	for row in main._rows:
 		if row.slider.editable and settings.has(row.id):

@@ -26,7 +26,9 @@ static func draw(view, sim) -> void:
 	var anchor_r: Vector2 = view.m2p(sim.right_anchor)
 	_walkway(view, 0, left.x, left.y)
 	_walkway(view, right.x, view.area.end.x, right.y)
+	view.draw_set_transform(Vector2(view.m2p(Vector2.ZERO).x - 128, 0))
 	_rail(view, anchor_l.y, left.y)
+	view.draw_set_transform(Vector2.ZERO)
 	for end in [left, right]:
 		view.draw_rect(Rect2(end.x - 3, end.y - 45, 6, 96), INK)
 		view.draw_rect(Rect2(end.x - 2, end.y - 45, 2, 96), STEEL)
