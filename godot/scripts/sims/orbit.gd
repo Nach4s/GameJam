@@ -27,6 +27,8 @@ var launched := false
 var inside := false
 var remaining: int
 var ready_now := false
+var missed_window := false
+var early_until := -INF
 var last_burn := -INF
 var path := PackedVector2Array()
 var station_rate: float
@@ -47,6 +49,8 @@ func setup(lv: Dictionary, params: Dictionary) -> void:
 	capturing = false
 	launched = false
 	ready_now = false
+	missed_window = false
+	early_until = -INF
 	_predict()
 
 
@@ -92,12 +96,25 @@ func run_to_end() -> Dictionary:
 	return super.run_to_end()
 
 
+# The console ignores early taps. Keep unrestricted impulses available
+# to the physics solver and tests, independently of HUD timing.
+func press_space() -> bool:
+	if not launched or done or capturing or remaining == 0:
+		return false
+	if not ready_now:
+		early_until = t + 0.7
+		return false
+	return impulse()
+
+
 func impulse() -> bool:
 	if not launched or done or capturing or remaining == 0 or t - last_burn < 0.25:
 		return false
 	ship.v = ship.boosted(world.impulse)
 	remaining -= 1
 	last_burn = t
+	missed_window = false
+	early_until = -INF
 	_predict()
 	_update_cue()
 	return true
@@ -106,7 +123,7 @@ func impulse() -> bool:
 func time_scale() -> float:
 	# Give the player reaction time without changing the integration step.
 	if ready_now:
-		return 0.14 if remaining == world.budget else 0.45
+		return 0.055 if remaining == world.budget else 0.15
 	return 0.8
 
 
@@ -210,8 +227,11 @@ func step() -> void:
 		ready_now = false
 		finish(false, code)
 		outcome.details = {"relative": "%.2f" % relative}
-	elif steps % 6 == 0:
+	elif steps % 6 == 0 or remaining == 1:
+		var was_ready := ready_now
 		_update_cue()
+		if was_ready and not ready_now:
+			missed_window = true
 
 
 func draw(view, _running: bool) -> void:

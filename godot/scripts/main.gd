@@ -581,7 +581,10 @@ func _process(delta: float) -> void:
 	if (sim is Freight or sim is Orbit) and _ui.journal.visible:
 		return
 	var speed := PLAY_SPEED
+	var cue_was_visible: bool = sim is Orbit and sim.ready_now
 	if sim is Orbit:
+		if _brief_t > 0:
+			return
 		speed = sim.time_scale()
 		_captions.queue_redraw()
 	if sim is Rocket:
@@ -594,6 +597,10 @@ func _process(delta: float) -> void:
 	while _acc >= SimBase.DT and not sim.done:
 		sim.step()
 		_acc -= SimBase.DT
+		if sim is Orbit and sim.ready_now and not cue_was_visible:
+			Sfx.play("press")
+			_acc = 0.0
+			break
 	if sim is Freight:
 		_sync_freight()
 	if not sim.done and sim.t >= SimBase.MAX_TIME:
@@ -967,7 +974,7 @@ func _input(event: InputEvent) -> void:
 			if state == State.NOTE:
 				_on_note_next()
 			elif code == KEY_SPACE and state == State.RUNNING and sim is Orbit and not journal_open:
-				if sim.impulse():
+				if sim.press_space():
 					Sfx.play("launch")
 			elif code == KEY_SPACE and state == State.RUNNING and sim is Rocket and not journal_open:
 				sim.cut_engine()

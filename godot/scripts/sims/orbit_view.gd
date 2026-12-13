@@ -98,26 +98,66 @@ static func instruments(layer: Node2D, s) -> void:
 			advice = {"planet":"Падение", "debris":"Обломки!", "lost":"Потеря связи"}[s.forecast_hit]
 		layer.draw_rect(Rect2(right, 468, HUD.WIDTH, 48), INK)
 		HUD._text(layer, right + 16, 500, advice, AMBER)
+		_center(layer, 337, "E  СТАРТ", BLUE)
+		_center(layer, 363, "У ПУЛЬТА", HUD.LIGHT)
 		return
-	var prompt := "ЖДИ СИГНАЛА"
-	if s.capturing:
-		prompt = "АВТОСТЫКОВКА"
-	elif s.ready_now:
-		prompt = "ПРОБЕЛ  •  РАЗГОН" if s.remaining == 2 else "ПРОБЕЛ  •  СТЫКОВКА"
-	elif s.remaining == 0:
-		prompt = "ИМПУЛЬСЫ ИСЧЕРПАНЫ"
-	elif s.remaining == 1:
-		prompt = "СБЛИЖЕНИЕ"
-	elif absf(s.p.speed - s.circular(s.p.radius)) > 0.45:
-		prompt = "ПРОВЕРЬ СКОРОСТЬ"
 	if s.done:
-		prompt = "СТЫКОВКА" if s.outcome.win else "ПОЛЁТ ОКОНЧЕН"
-	var tone := GREEN if s.ready_now or s.outcome.get("win", false) else AMBER
-	layer.draw_rect(Rect2(422, 624, 436, 58), INK)
-	layer.draw_rect(Rect2(422, 624, 436, 3), tone)
-	HUD._text(layer, 640 - 8 * prompt.length(), 662, prompt, tone)
-	if s.capturing or s.done:
 		return
-	layer.draw_rect(Rect2(right, 468, HUD.WIDTH, 76), INK)
-	HUD._bar(layer, right, 258, 1.0 - s.t / s.world.duration, BLUE)
-	HUD._text(layer, right + 16, 528, "Окно %.1f кс" % (s.world.duration - s.t), BLUE)
+	_guidance(layer, s)
+	if not s.capturing:
+		layer.draw_rect(Rect2(right, 468, HUD.WIDTH, 76), INK)
+		HUD._bar(layer, right, 258, 1.0 - s.t / s.world.duration, BLUE)
+		HUD._text(layer, right + 16, 528, "Время %.1f кс" % (s.world.duration - s.t), BLUE)
+
+
+static func _center(layer: Node2D, y: int, text: String, color: Color, size := 16) -> void:
+	layer.draw_string(HUD.UI.font(), Vector2(320, y), text, HORIZONTAL_ALIGNMENT_CENTER, 640, size, color)
+
+
+static func _guidance(layer: Node2D, s) -> void:
+	# Keep the actionable key over the planet, inside the innermost orbit.
+	var first: bool = s.remaining == s.world.budget
+	var step := "1/2 РАЗГОН" if first else "2/2 СТЫКОВКА"
+	var action := "ЖДИ"
+	var detail := "Жди зелёной кнопки в центре"
+	var tone := AMBER
+	if s.capturing:
+		step = "СТЫКОВКА"
+		action = "АВТО"
+		detail = "Стыковка идёт автоматически"
+		tone = BLUE
+	elif s.ready_now:
+		action = "ПРОБЕЛ"
+		detail = "Нажми пробел сейчас — один раз!"
+		tone = GREEN
+	elif s.remaining == 0:
+		step = "ИМПУЛЬСЫ 0"
+		action = "R"
+		detail = "Импульсов нет. R — начать заново"
+		tone = RED
+	elif s.missed_window:
+		step = "ОПОЗДАЛ"
+		action = "R"
+		detail = "Сигнал пропущен. R — начать заново"
+		tone = RED
+	elif s.t < s.early_until:
+		action = "РАНО"
+		detail = "Импульс сохранён. Жди зелёного"
+	elif first and (s.t > 4.5 or absf(s.p.speed - s.circular(s.p.radius)) > 0.45):
+		detail = "Нет сигнала? R — вернуть 10 и 10"
+	elif not first:
+		detail = "Разгон выполнен. Жди второй сигнал"
+	var box := Rect2(534, 294, 212, 96)
+	layer.draw_rect(box, INK)
+	layer.draw_rect(box, tone, false, 3)
+	_center(layer, 323, step, tone)
+	if s.ready_now:
+		layer.draw_rect(Rect2(546, 332, 188, 48), GREEN)
+		_center(layer, 368, action, INK, 24)
+		var ship := point(s.ship.r) * 2
+		layer.draw_arc(ship, 30, 0, TAU, 32, GREEN, 3)
+	else:
+		_center(layer, 369, action, tone, 24)
+	var width := detail.length() * 16 + 40
+	layer.draw_rect(Rect2(640 - width * 0.5, 54, width, 46), INK)
+	_center(layer, 85, detail, tone)
