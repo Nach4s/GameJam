@@ -78,6 +78,8 @@ var _rows: Array = []               # [{ id, slider, value_label }]
 var save_path := SAVE_PATH
 var _layer: CanvasLayer             # the interface
 var _menu: Control                  # the title screen and the pause menu (scripts/menu.gd)
+var _fade: ColorRect                 # the black between levels, with its caption
+var _fading := false
 var _brief_t := 0.0                  # s left before the briefing fades by itself
 var _brief_tween: Tween
 var _loc_label: Label
@@ -530,6 +532,44 @@ func _on_note_next() -> void:
 	_next_level()
 
 
+## fade the field to black with a caption, run `then` (open the next level, the menu) and fade back in
+func _fade_to(then: Callable, caption: String) -> void:
+	if _fading:
+		return
+	if DisplayServer.get_name() == "headless":   # the scripted tests: no screen to fade, go straight on
+		then.call()
+		return
+	_fading = true
+	if _fade == null:
+		_fade = ColorRect.new()
+		_fade.color = Color(0.02, 0.03, 0.05)
+		_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var label := Label.new()
+		label.name = "caption"
+		label.set_anchors_preset(Control.PRESET_FULL_RECT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_override("font", UI.font())
+		label.add_theme_font_size_override("font_size", 32)
+		label.add_theme_color_override("font_color", HUD_GOAL)
+		_fade.add_child(label)
+		_layer.add_child(_fade)
+	_layer.move_child(_fade, -1)
+	(_fade.get_node("caption") as Label).text = UI.tx(caption)
+	_fade.visible = true
+	_fade.modulate.a = 0.0
+	Sfx.play("wall")
+	var tw := create_tween()
+	tw.tween_property(_fade, "modulate:a", 1.0, 0.5)
+	tw.tween_interval(0.9)
+	tw.tween_callback(then)
+	tw.tween_property(_fade, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(func():
+		_fade.visible = false
+		_fading = false)
+
+
 func _next_level() -> void:
 	if index + 1 < levels.size():
 		_open_level(index + 1)
@@ -576,11 +616,13 @@ func _hero_tick(delta: float) -> void:
 	var exit_x := float(sim.world.get("exit_x", view.right_m()))
 	if state == State.SOLVED and not level_finished and hero.x_m - hero.HALF_W > exit_x:
 		var complete := String(levels[index].get("complete_text", ""))
+		level_finished = true
 		if (_standalone or index + 1 == levels.size()) and not complete.is_empty():
-			level_finished = true
 			_ui.result.text = UI.tx(complete)
+			if not _standalone and DisplayServer.get_name() != "headless":
+				get_tree().create_timer(3.0).timeout.connect(func(): _fade_to(func(): _open_menu("title"), "The End"))
 		else:
-			_next_level()
+			_fade_to(_next_level, "Level complete")
 
 
 func _bridge_fall(delta: float) -> void:
@@ -1040,6 +1082,7 @@ func _fill_rows(lv: Dictionary) -> void:
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.size_flags_stretch_ratio = 1.0
 		col.custom_minimum_size.x = 180
+		col.visible = not locked   # a fixed value is not the player's to read off a tray: the row stays only for its value
 		_ui.rows.add_child(col)
 		var top := HBoxContainer.new()
 		col.add_child(top)
