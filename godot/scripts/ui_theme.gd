@@ -68,9 +68,17 @@ static func font() -> FontFile:
 	return _font
 
 
-## text as shown: the letters the font lacks, swapped for ones that look the same
+## text as shown
 static func tx(s: String) -> String:
-	return s
+	# keep a number with its unit and a unit like м/с on one line: a no-break space after the number, a word
+	# joiner after the slash between letters
+	if _num_unit == null:
+		_num_unit = RegEx.create_from_string("(\\d) (?=[\\p{L}°%])")
+		_slash = RegEx.create_from_string("(?<=\\p{L})/(?=\\p{L})")
+	return _slash.sub(_num_unit.sub(s, "$1\u00a0", true), "/\u2060", true)
+
+static var _num_unit: RegEx
+static var _slash: RegEx
 
 
 ## a key cap: an arrow drawn in pixels ("left", "right", "up", "down") or a letter or word

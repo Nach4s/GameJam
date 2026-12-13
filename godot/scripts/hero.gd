@@ -49,6 +49,7 @@ const COYOTE_TICKS := 6               # 0.1 s at 60 Hz: a jump still fires this 
 const BUFFER_TICKS := 7               # 0.12 s: a press this long before landing jumps on the landing tick
 const JUMP_CUT := 0.5                 # rising speed x this when the jump key is let go: a tap is a 0.25 m hop
 const NEVER := -1000000
+const LADDER_REACH := 0.35            # m: his feet this near a ladder's line and Up takes it
 
 var x_m := 0.0                        # where his feet are, metres
 var y_m := 0.0
@@ -66,6 +67,10 @@ signal landed(impact: float)          # he touched down, falling at impact m/s: 
 var mode := "ground"
 var target_m := 0.0                   # where the walk in ends, and the throw spot
 var solids: Array = []                # [{ id, x0, x1, top, climb }]: what stands on the desk, from main.gd
+                                      # optional keys (a wide level's route, scripts/route.gd): oneway = a thin deck
+                                      # (walk under it, jump up through it, S drops through), ladder = Up climbs it
+var pits: Array = []                  # [[x0, x1], …] m: no ground at y = 0 here; he falls in (main.gd brings him back)
+const PIT := -100.0                   # m: the "floor" of a pit
 var min_x := -INF                     # the page edges he cannot pass
 var max_x := INF
 var blocked := false                  # this tick a solid or an edge stopped him
@@ -156,7 +161,11 @@ func controlled() -> bool:
 ## a climbable face right in front of him, or {}
 func face_ahead() -> Dictionary:
 	for s in solids:
-		if not s.climb or y_m >= float(s.top) - 0.3:
+		if not s.climb or y_m >= float(s.top) - 0.3 or s.get("oneway", false):
+			continue
+		if s.get("ladder", false):
+			if absf(x_m - float(s.x0)) < LADDER_REACH and y_m >= float(s.get("bottom", 0.0)) - 0.05:
+				return { s = s, side = -1 if facing > 0 else 1 }
 			continue
 		if facing > 0 and absf(x_m + HALF_W - float(s.x0)) < TOUCH:
 			return { s = s, side = -1 }
@@ -213,6 +222,8 @@ func _ground(delta: float, ctl: Dictionary) -> void:
 	var g := face_ahead()
 	if bool(ctl.get("up", false)) and not g.is_empty():
 		_start_climb(g)
+		return
+	if bool(ctl.get("down", false)) and _drop_down():
 		return
 	_last_ground = _tick
 	if _try_jump():
@@ -294,6 +305,33 @@ func _try_jump() -> bool:
 	_hold("jump", 0)
 	jumped.emit()
 	return true
+
+
+## S on a route: at a ladder's top he swings onto it and climbs down; on a thin deck he drops through it
+func _drop_down() -> bool:
+	for s in solids:
+		if s.get("ladder", false) and absf(x_m - float(s.x0)) < LADDER_REACH and absf(y_m - float(s.top)) < 0.03:
+			_grip = { s = s, side = -1 if facing > 0 else 1 }
+			mode = "climb"
+			vx = 0.0
+			vy = 0.0
+			on = ""
+			x_m = float(s.x0) - CLIMB_FACE * facing
+			y_m = float(s.top) - CLIMB_REACH - 0.01
+			_climb_y0 = y_m
+			_last_ground = NEVER
+			_hold("climb", 0)
+			grabbed.emit()
+			return true
+	var deck := _find(on)
+	if not deck.is_empty() and deck.get("oneway", false):
+		mode = "air"
+		vy = 0.0
+		on = ""
+		y_m -= 0.05
+		_last_ground = NEVER
+		return true
+	return false
 
 
 func _start_climb(g: Dictionary) -> void:
@@ -409,18 +447,30 @@ func _mantle_pose() -> void:
 
 ## the highest top under his feet at x that is not above `below` (the desk is 0)
 func _support(x: float, below: float) -> float:
-	var f := 0.0
+	var f := PIT if _over_pit(x) else 0.0
 	for s in solids:
+		if s.get("ladder", false):
+			continue
 		var t := float(s.top)
 		if x + HALF_W > float(s.x0) and x - HALF_W < float(s.x1) and t <= below + 0.02 and t > f:
 			f = t
 	return f
 
 
+## his whole width is over a pit: no ground under him at y = 0
+func _over_pit(x: float) -> bool:
+	for p in pits:
+		if x - HALF_W >= float(p[0]) and x + HALF_W <= float(p[1]):
+			return true
+	return false
+
+
 func _support_id(x: float, f: float) -> String:
 	if f <= 0.0:
 		return ""
 	for s in solids:
+		if s.get("ladder", false):
+			continue
 		if x + HALF_W > float(s.x0) and x - HALF_W < float(s.x1) and absf(float(s.top) - f) < 0.03:
 			return String(s.id)
 	return ""
@@ -431,8 +481,12 @@ func _move_x(x: float, dx: float) -> float:
 	if dx == 0.0:
 		return x
 	var nx := clampf(x + dx, min_x, max_x)
+	if y_m < -0.02:
+		for p in pits:                          # down in a pit: its sides are walls
+			if x - HALF_W >= float(p[0]) - 0.001 and x + HALF_W <= float(p[1]) + 0.001:
+				nx = clampf(nx, float(p[0]) + HALF_W, float(p[1]) - HALF_W)
 	for s in solids:
-		if y_m >= float(s.top) - 0.02:
+		if y_m >= float(s.top) - 0.02 or s.get("oneway", false) or s.get("ladder", false):
 			continue
 		var a := float(s.x0)
 		var b := float(s.x1)

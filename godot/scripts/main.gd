@@ -24,6 +24,12 @@ const Hero := preload("res://scripts/hero.gd")
 const Menu := preload("res://scripts/menu.gd")
 const Bridge := preload("res://scripts/sims/bridge.gd")
 const Rocket := preload("res://scripts/sims/rocket.gd")
+const Route := preload("res://scripts/route.gd")
+## the camera of a wide level (art px of the field; one-screen levels never move it)
+const CAM_DEAD := 20.0                   # he walks this far either side of the camera's focus before it follows
+const CAM_AHEAD := 56.0                  # the view looks this far ahead of him, the way he faces
+const CAM_TURN := 80.0                   # px/s the look-ahead swings over when he turns
+const FALL_Y := -2.0                     # m: under the floor this far (in a pit of the route) he is brought back
 
 const WRIST := Vector2(15, -24)          # px from his feet to the terminal's screen at the press (throw cell 2, facing right)
 const DEFAULT_BG := "floodplain"       # a level without "background" in its JSON gets this one (art/bg/<name>)
@@ -87,6 +93,11 @@ var _loc_tween: Tween
 var bg_override := ""                # --bg=<location>: every level shows that location (to look at backdrops)
 var _fill_sky: ColorRect            # the window round the 16:9 frame (aspect "expand"): the sky above the walking line,
 var _fill_desk: ColorRect           # the desk below it, so a window of another shape shows no black bars
+var _cam_focus := 0.0                # art px: the point the camera keeps him near (a wide level)
+var _cam_lead := 0.0                 # art px: the look-ahead, swinging with his facing
+var _cam_prev := 0.0                 # the camera at the tick before, for the captions between ticks
+var _safe := Vector2.ZERO            # m: where he last stood, to come back to after a fall into a pit
+var _demo_run := false               # --level= opened a test level from levels/demo: the player's save is left alone
 
 
 func _ready() -> void:
@@ -106,6 +117,14 @@ func _ready() -> void:
 			bg_override = a.substr(5)          # try a location on every level:  -- --bg=freightyard
 		elif a.begins_with("--level="):
 			requested_level = a.substr(8)
+	if not requested_level.is_empty() and _level_index(requested_level) < 0 and not LevelData.include_demo:
+		LevelData.include_demo = true           # a test level from levels/demo, by its id:  -- --level=90_wide_test
+		var with_demo := LevelData.load_all()
+		LevelData.include_demo = false
+		for lv in with_demo:
+			if lv.get("id") == requested_level:
+				levels = with_demo
+				_demo_run = true
 	_load_progress()
 	# the field: a small art-px viewport shown x2 with nearest filtering, so the art stays on its grid
 	var box := SubViewportContainer.new()
@@ -221,6 +240,7 @@ func _open_level(i: int) -> void:
 			to = sim.ledge_end() - SimBase.STACK_W - hero.HALF_W - 0.05
 		hero.walk_to(to, view.left_m() - 0.6)
 		_place_hero(true)
+	_cam_tick(0.0, true)
 
 
 func _stand_on_floor(x: float) -> void:
@@ -229,6 +249,42 @@ func _stand_on_floor(x: float) -> void:
 	hero.y_m = 0.0
 	hero.arrive()
 	_place_hero(true)
+	_cam_tick(0.0, true)
+
+
+## the camera of a wide level, each physics tick after he moves: a dead zone round a focus, a look-ahead the way he
+## faces, held on the stage. snap: straight onto him (a level opens). One-screen levels keep it at 0.
+func _cam_tick(delta: float, snap := false) -> void:
+	_cam_prev = view.cam
+	if not view.is_wide():
+		if snap or view.cam != 0.0:
+			view.set_cam(0.0, true)
+		_cam_prev = 0.0
+		return
+	var hx: float = view.m2p_exact(Vector2(hero.x_m, hero.y_m)).x
+	if snap:
+		_cam_focus = hx
+		_cam_lead = hero.facing * CAM_AHEAD
+		_safe = Vector2(hero.x_m, hero.y_m)
+	else:
+		_cam_focus = clampf(_cam_focus, hx - CAM_DEAD, hx + CAM_DEAD)
+		_cam_lead = move_toward(_cam_lead, hero.facing * CAM_AHEAD, CAM_TURN * delta)
+	view.set_cam(_cam_focus + _cam_lead - WorldView.SCREEN.size.x * 0.5, snap)
+	if snap:
+		_cam_prev = view.cam
+
+
+## a fall into a pit of the route: back where he last stood, half a metre back from the edge
+func _respawn() -> void:
+	hero.on = ""
+	hero.target_m = _safe.x - signf(hero.x_m - _safe.x) * 0.5
+	hero.arrive()
+	hero.y_m = _safe.y
+	_held.clear()
+	_pressed.clear()
+	_place_hero(true)
+	Sfx.play("fail")
+	_status("Сорвался в провал. Прыгай с самого края.", HUD_TEXT)
 
 
 func _preview() -> void:
@@ -310,7 +366,9 @@ func _place_hero(teleport := false) -> void:
 
 
 func _update_solids() -> void:
-	hero.solids = sim.solids(shown_h, shown_wall, state == State.SOLVED) if sim.has_method("solids") else []
+	var own: Array = sim.solids(shown_h, shown_wall, state == State.SOLVED) if sim.has_method("solids") else []
+	hero.solids = own + Route.solids(sim.world) if "world" in sim else own
+	hero.pits = Route.pits(sim.world) if "world" in sim else []
 
 
 ## E / Enter / the button: a throw, only from the throw spot (on the stack of books)
@@ -422,10 +480,14 @@ func _launch() -> void:
 func _physics_process(delta: float) -> void:
 	if hero.visible and not _menu.visible:
 		_hero_tick(delta)              # the hero runs on the fixed tick: his jump windows count ticks
+		_cam_tick(delta)
 
 
 func _process(delta: float) -> void:
 	_fill_desk.color = WorldView.DESK_EDGE if view.desk_drawn else _ground_fill
+	# the field's captions go with the camera, on the pixel the viewport puts the field (it interpolates between ticks)
+	var cam := lerpf(_cam_prev, view.cam, Engine.get_physics_interpolation_fraction()) if view.is_wide() else 0.0
+	_captions.position.x = floorf(0.5 - cam) * 2.0
 	if _menu.visible:
 		return                               # paused: the HUD waits, a running try holds still
 	_tray_tick(delta)
@@ -604,6 +666,10 @@ func _hero_tick(delta: float) -> void:
 		_jumped_from_floor = hero.on == ""
 	hero.tick(delta, _ctl() if _can_move() else {})
 	_pressed.clear()
+	if hero.mode == "ground":
+		_safe = Vector2(hero.x_m, hero.y_m)
+	elif hero.y_m < FALL_Y and not hero.pits.is_empty():
+		_respawn()
 	_place_hero()
 	if sim is Bridge and sim.armed:
 		var previous_load: float = sim.load_kg
@@ -799,7 +865,7 @@ func _build_ui() -> void:
 	var band := TextureRect.new()
 	var grad := Gradient.new()
 	grad.offsets = PackedFloat32Array([0.0, 0.28, 0.72, 1.0])
-	grad.colors = PackedColorArray([Color(0.02, 0.02, 0.04, 0.0), Color(0.02, 0.02, 0.04, 0.72), Color(0.02, 0.02, 0.04, 0.72), Color(0.02, 0.02, 0.04, 0.0)])
+	grad.colors = PackedColorArray([Color(0.02, 0.02, 0.04, 0.0), Color(0.02, 0.02, 0.04, 0.9), Color(0.02, 0.02, 0.04, 0.9), Color(0.02, 0.02, 0.04, 0.0)])
 	var gt := GradientTexture2D.new()
 	gt.gradient = grad
 	gt.fill_from = Vector2(0, 0)
@@ -813,7 +879,7 @@ func _build_ui() -> void:
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.brief.add_child(band)
 	var bbox := VBoxContainer.new()
-	bbox.add_theme_constant_override("separation", 8)
+	bbox.add_theme_constant_override("separation", 12)
 	bbox.position = Vector2(240, 214)
 	bbox.size = Vector2(800, 240)
 	bbox.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -821,8 +887,8 @@ func _build_ui() -> void:
 	_ui.brief.add_child(bbox)
 	_ui.section = _hud_label(bbox, 16, HUD_SOFT, true)
 	_ui.title = _hud_label(bbox, 48, HUD_TEXT, true)
-	_ui.intro = _hud_label(bbox, 20, HUD_TEXT, true)
-	_ui.goal = _hud_label(bbox, 20, HUD_GOAL, true)
+	_ui.intro = _hud_label(bbox, 16, HUD_TEXT, true)
+	_ui.goal = _hud_label(bbox, 16, HUD_GOAL, true)
 	var more := _hud_label(bbox, 16, HUD_SOFT, true)
 	more.text = UI.tx("Tab  брифинг      R  заново      Esc  меню")
 	for l in [_ui.section, _ui.title, _ui.intro, _ui.goal, more]:
@@ -856,7 +922,20 @@ func _build_ui() -> void:
 	_ui.obj_goal = _hud_label(obj, 16, HUD_GOAL, true)
 	_ui.obj_goal.custom_minimum_size.x = 620
 
-	# top right: the page count and the keys that work anywhere, as quiet text buttons
+	# top right: the page count and the keys that work anywhere, as quiet text buttons, over a dark wash fading left
+	var trs := TextureRect.new()
+	var trg := Gradient.new()
+	trg.colors = PackedColorArray([Color(0.02, 0.02, 0.04, 0.0), Color(0.02, 0.02, 0.04, 0.7)])
+	var trt := GradientTexture2D.new()
+	trt.gradient = trg
+	trt.width = 64
+	trt.height = 4
+	trs.texture = trt
+	trs.stretch_mode = TextureRect.STRETCH_SCALE
+	trs.position = Vector2(700, 6)
+	trs.size = Vector2(580, 50)
+	trs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(trs)
 	var tr := HBoxContainer.new()
 	tr.add_theme_constant_override("separation", 20)
 	tr.position = Vector2(760, 14)
@@ -1000,9 +1079,11 @@ func _fade_brief(on: bool) -> void:
 		_ui.brief.visible = true
 		_brief_tween.tween_property(_ui.brief, "modulate:a", 1.0, 0.35).from(0.0)
 		_brief_tween.tween_property(_ui.obj, "modulate:a", 0.0, 0.2)
+		_brief_tween.tween_property(_captions, "modulate:a", 0.0, 0.2)
 	else:
 		_brief_tween.tween_property(_ui.brief, "modulate:a", 0.0, 0.5)
 		_brief_tween.tween_property(_ui.obj, "modulate:a", 1.0, 0.5)
+		_brief_tween.tween_property(_captions, "modulate:a", 1.0, 0.5)
 		_brief_tween.chain().tween_callback(func(): _ui.brief.visible = false)
 
 
@@ -1196,6 +1277,8 @@ func _load_progress() -> void:
 
 
 func _save_progress() -> void:
+	if _demo_run:
+		return
 	var tmp := save_path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:

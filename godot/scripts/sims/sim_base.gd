@@ -69,5 +69,6 @@ func _caption(layer: Node2D, view, at: Vector2, caption: String, color: Color) -
 
 
 ## The world box the view must fit, in metres: Rect2(x, y, w, h) with y up. Override if needed.
+## A wide level (width over 20 m) starts at world.x0 (default 0) and scrolls: scripts/world_view.gd.
 func bounds() -> Rect2:
-	return Rect2(0, 0, float(world.get("width", 12.0)), float(world.get("height", 7.0)))
+	return Rect2(float(world.get("x0", 0.0)), 0, float(world.get("width", 12.0)), float(world.get("height", 7.0)))

@@ -4,6 +4,12 @@ extends Node2D
 ##
 ## main.gd puts this node in a SubViewport of ART_SIZE art px that is shown x2 with nearest filtering,
 ## so every position here is a whole art pixel: one art px = 2 screen px. Sprites are drawn 1:1.
+##
+## A wide level (world wider than the screen) lays its field out on a stage wider than ART_SIZE, from WIDE_PAD left
+## of the world's x0 to WIDE_PAD past its end. The camera (set_cam) slides this node left; the backdrop slides at
+## parallax of that, its picture repeated mirror-wise so the copies meet without a seam (the level's world may say
+## "back_repeat": "tile" for a picture whose ends do meet). A picture wider than the screen is not repeated: it slides
+## from its left end to its right end over the stage (its parallax follows from the widths). One-screen levels: cam 0.
 
 const ART_SIZE := Vector2i(640, 360)  # the field in art px: the whole 1280x720 screen at x2
 const PPM := 32                       # art px per metre: a 12 x 7 m world is 384 x 224 art px
@@ -16,7 +22,15 @@ const COL_GRID := Color(1, 1, 1, 0.06)
 const COL_GRID_TEXT := Color(1, 1, 1, 0.3)
 const COL_GHOST := Color(1, 1, 1, 0.22)
 
-var area := Rect2(Vector2.ZERO, Vector2(ART_SIZE))
+var area := Rect2(Vector2.ZERO, Vector2(ART_SIZE))   # the stage, this node's own px: the screen, or a wide level whole
+const SCREEN := Rect2(Vector2.ZERO, Vector2(ART_SIZE))
+const WIDE_PAD := 4.0                 # m of stage either side of a wide world (a 12 m world on one screen has 4 m too)
+const PARALLAX := 0.4                 # the backdrop moves this much of the camera's way ("parallax" in the level's world)
+var parallax := PARALLAX
+var back_repeat := "mirror"           # "mirror" | "tile": how the picture repeats along a wide level
+var cam := 0.0                        # art px: the stage x at the screen's left edge
+var _copies: Array[Node2D] = []       # the backdrop's repeats right of the first, every other one mirrored
+const Route := preload("res://scripts/route.gd")
 var sim = null                        # a sim (scripts/sims), untyped: its methods are its own
 var running := false
 var ghost := PackedVector2Array()     # metres
@@ -76,11 +90,67 @@ func _fit() -> void:
 		return
 	var b: Rect2 = sim.bounds()
 	_scale = float(PPM)
-	if b.size.x * _scale > area.size.x or b.size.y * _scale > area.size.y - GROUND_PX:
-		_scale = float(PPM / 2)       # a world too big for the field: half scale, still whole px
+	if b.size.y * _scale > SCREEN.size.y - GROUND_PX:
+		_scale = float(PPM / 2)       # a world too tall for the field: half scale, still whole px
 		push_warning("world %s m does not fit at %d px/m" % [b.size, PPM])
-	var left := roundf((area.size.x - b.size.x * _scale) * 0.5)
-	_origin = Vector2(left - b.position.x * _scale, area.end.y - GROUND_PX + b.position.y * _scale)
+	var wide := b.size.x * _scale > SCREEN.size.x
+	var left := roundf(WIDE_PAD * _scale) if wide else roundf((SCREEN.size.x - b.size.x * _scale) * 0.5)
+	area = Rect2(Vector2.ZERO, Vector2(ceilf(b.size.x * _scale) + 2.0 * left, SCREEN.size.y) if wide else SCREEN.size)
+	_origin = Vector2(left - b.position.x * _scale, SCREEN.end.y - GROUND_PX + b.position.y * _scale)
+	_layout_back()
+
+
+func is_wide() -> bool:
+	return area.size.x > SCREEN.size.x
+
+
+## the camera: x = the stage px at the screen's left edge, kept on the stage. Not rounded: the viewport snaps the
+## field, the hero and the backdrop to whole pixels after it, together (rounded here, the camera and an
+## interpolated hero round apart and he wobbles a pixel). teleport: no in-between frames (a level opens)
+func set_cam(x: float, teleport := false) -> void:
+	cam = clampf(x, 0.0, area.size.x - SCREEN.size.x)
+	position.x = -cam
+	_back.position.x = cam * (1.0 - parallax)   # on screen: -cam * parallax
+	_front.position.x = cam                     # the near rain stays on the screen
+	if teleport:
+		reset_physics_interpolation()
+		for n in [_back, _front] + _copies:
+			n.reset_physics_interpolation()
+
+
+## the backdrop along the stage: its parallax, and the copies of the picture right of the first that the far end needs
+func _layout_back() -> void:
+	var w: Dictionary = sim.world if sim != null and "world" in sim else {}
+	parallax = float(w.get("parallax", PARALLAX))
+	back_repeat = String(w.get("back_repeat", "mirror"))
+	var need := 0
+	if is_wide() and backdrop != null and backdrop.get_width() > SCREEN.size.x:
+		parallax = minf(1.0, (backdrop.get_width() - SCREEN.size.x) / (area.size.x - SCREEN.size.x))
+	elif is_wide():
+		need = int(ceilf((area.size.x - SCREEN.size.x) * parallax / SCREEN.size.x))
+	while _copies.size() < need:
+		var c := Node2D.new()
+		c.name = "Backdrop%d" % (_copies.size() + 1)
+		c.draw.connect(_draw_copy.bind(c))
+		_back.add_child(c)
+		_copies.append(c)
+	for i in _copies.size():
+		var k := i + 1
+		var flip := back_repeat != "tile" and k % 2 == 1   # mirrored: its left edge is the one before's right edge
+		_copies[i].position.x = SCREEN.size.x * (k + 1 if flip else k)
+		_copies[i].scale.x = -1.0 if flip else 1.0
+		_copies[i].visible = i < need
+		_copies[i].queue_redraw()
+	set_cam(cam)
+
+
+func _draw_copy(c: Node2D) -> void:
+	if backdrop == null:
+		c.draw_rect(SCREEN, COL_BG)
+		return
+	c.draw_texture(backdrop, Vector2.ZERO)
+	if _amb != null and back_live:
+		_amb.draw_back(c, _amb_t)
 
 
 ## a living backdrop from res://art/bg/<name>/ (its frames f_000.png, f_001.png, … at BACKDROP_FPS); "" or a name
@@ -109,6 +179,8 @@ func set_background(bg_name: String) -> void:
 		_front.queue_redraw()
 	queue_redraw()
 	_back.queue_redraw()
+	if sim != null:
+		_layout_back()
 
 
 func _ready() -> void:
@@ -132,6 +204,9 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		_back.queue_redraw()
 		_front.queue_redraw()
+		for c in _copies:
+			if c.visible:
+				c.queue_redraw()
 	if _loop.size() < 2:
 		return
 	_loop_t = fmod(_loop_t + delta, _loop.size() / BACKDROP_FPS)
@@ -140,6 +215,8 @@ func _process(delta: float) -> void:
 		_loop_i = i
 		backdrop = _loop[i]
 		_back.queue_redraw()
+		for c in _copies:
+			c.queue_redraw()
 
 
 func show_sim(s, is_running: bool) -> void:
@@ -156,20 +233,20 @@ func _draw_back() -> void:
 	if backdrop != null and back_scroll != 0.0:
 		# a climb: the picture slides down, and above it its band of wall repeats up the shaft
 		var y := roundf(back_scroll)
-		_back.draw_texture(backdrop, area.position + Vector2(0, y))
+		_back.draw_texture(backdrop, SCREEN.position + Vector2(0, y))
 		var band := float(back_band.y - back_band.x)
 		var top := y + back_band.x
-		while top > area.position.y - band and top > -100000.0:
+		while top > SCREEN.position.y - band and top > -100000.0:
 			top -= band
-			_back.draw_texture_rect_region(backdrop, Rect2(area.position.x, top, area.size.x, band),
-				Rect2(0, back_band.x, area.size.x, band))
+			_back.draw_texture_rect_region(backdrop, Rect2(SCREEN.position.x, top, SCREEN.size.x, band),
+				Rect2(0, back_band.x, SCREEN.size.x, band))
 	elif backdrop != null:
-		_back.draw_texture(backdrop, area.position)
+		_back.draw_texture(backdrop, SCREEN.position)
 	if backdrop != null:
 		if _amb != null and back_live:
 			_amb.draw_back(_back, _amb_t)
 	else:
-		_back.draw_rect(area, COL_BG)
+		_back.draw_rect(SCREEN, COL_BG)
 
 
 func _draw() -> void:
@@ -189,6 +266,8 @@ func _draw() -> void:
 			px.append(m2p(q))
 		draw_polyline(px, COL_GHOST, -1.0)
 	sim.draw(self, running)
+	if "world" in sim:
+		Route.draw(self, sim.world)
 
 
 # ---------------------------------------------------------------- the frame every level shares (sims call these)
