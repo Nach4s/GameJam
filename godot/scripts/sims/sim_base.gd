@@ -1,4 +1,6 @@
 extends RefCounted
+
+const UI := preload("res://scripts/ui_theme.gd")
 ## Base of every level simulation.
 ##
 ## A level is data (levels/*.json); its "sim" field names one of these scripts (see level_data.gd SIMS).
@@ -60,9 +62,10 @@ func draw(_view, _running: bool) -> void:
 ## World labels share the 2× HUD layer so their glyphs render at screen resolution.
 func _caption(layer: Node2D, view, at: Vector2, caption: String, color: Color) -> void:
 	var baseline: Vector2 = view.m2p(at) * 2.0
-	var font := ThemeDB.fallback_font
-	layer.draw_string_outline(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, 5, Color("111622"))
-	layer.draw_string(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, color)
+	var font: Font = UI.font()                # the game's pixel font, with the HUD's hard 2 px shadow
+	baseline = baseline.round()
+	layer.draw_string(font, baseline + Vector2(2, 2), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0, 0, 0, 0.85))
+	layer.draw_string(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
 
 
 ## The world box the view must fit, in metres: Rect2(x, y, w, h) with y up. Override if needed.

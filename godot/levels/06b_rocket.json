@@ -6,7 +6,7 @@
 	"intro": "Set fuel, flow and nose drag at the console. Press E to launch. Steer through the gaps with A and D.",
 	"goal": "Cut the engine with Space and dock at 14 m/s or less.",
 	"sim": "rocket",
-	"background": "",
+	"background": "launchshaft",
 	"world": {
 		"width": 12, "height": 7, "gravity": 9.8,
 		"spawn_x": -1.5, "console_x": 0.5, "barrier_x": 3.25,

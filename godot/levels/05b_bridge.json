@@ -6,7 +6,7 @@
 	"intro": "Slide the two anchors at the console. The right cable is worn. Leo adds 65 kg when he steps onto the deck.",
 	"goal": "Press E to lock the anchors, then cross the platform.",
 	"sim": "bridge",
-	"background": "",
+	"background": "junkyard",
 	"world": {
 		"width": 12, "height": 7, "gravity": 9.8,
 		"spawn_x": -1.5, "console_x": 0.5, "exit_x": 12.8,

@@ -1,4 +1,6 @@
 extends RefCounted
+
+const UI := preload("res://scripts/ui_theme.gd")
 ## Draw at the full interface resolution, independently of the scrolling shaft.
 
 const Art := preload("res://scripts/sims/rocket_view.gd")
@@ -86,12 +88,13 @@ static func _panel(layer: Node2D, x: int, title: String, color: Color) -> void:
 
 static func _row(layer: Node2D, x: int, y: int, label: String, value: String) -> void:
 	_text(layer, x + 16, TOP + y, label, MUTED)
-	layer.draw_string(ThemeDB.fallback_font, Vector2(x + 16, TOP + y), value,
-		HORIZONTAL_ALIGNMENT_RIGHT, WIDTH - 32, 21, LIGHT)
+	layer.draw_string(UI.font(), Vector2(x + 16, TOP + y), value,
+		HORIZONTAL_ALIGNMENT_RIGHT, WIDTH - 32, 16, LIGHT)
 
 
-static func _text(layer: Node2D, x: int, y: int, label: String, color: Color, size := 21) -> void:
-	layer.draw_string(ThemeDB.fallback_font, Vector2(x, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+static func _text(layer: Node2D, x: int, y: int, label: String, color: Color, size := 16) -> void:
+	size = 16 if size < 22 else 24          # the pixel font reads at whole steps
+	layer.draw_string(UI.font(), Vector2(x, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
 static func _bar(layer: Node2D, x: int, y: int, ratio: float, color: Color) -> void:

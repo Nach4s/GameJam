@@ -14,7 +14,9 @@ const GREEN := Color("94f2b9")
 
 
 static func draw(view, sim) -> void:
-	_yard(view)
+	# the scrapyard behind it is the location's backdrop (art/bg/junkyard); _yard stays as the plain fallback
+	if view.backdrop == null:
+		_yard(view)
 	var deck: Dictionary = sim.world.deck
 	var left: Vector2 = view.m2p(Vector2(float(deck.x0), 0))
 	var right: Vector2 = view.m2p(Vector2(float(deck.x1), 0))

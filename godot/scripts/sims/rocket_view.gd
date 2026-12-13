@@ -20,14 +20,24 @@ const PX := 5.0
 static func draw(view, sim) -> void:
 	var origin := roundi(sim.screen_y(0))
 	var dock_y := roundi(sim.screen_y(sim.world.dock_height)) - 18
-	_gallery(view, origin - 288, sim.altitude / sim.world.dock_height)
+	if view.backdrop != null:
+		# the launch shaft's own picture, carried down as he climbs; its pad, arms and crew stay out (the
+		# player flies the rocket), and only the inner rails of the shaft are drawn over it
+		view.back_live = false
+		view.back_scroll = float(origin - 288)
+		view._back.queue_redraw()
+	else:
+		_gallery(view, origin - 288, sim.altitude / sim.world.dock_height)
 	for layer in sim.world.layers:
 		if layer.height > 0:
 			_condensation(view, roundi(sim.screen_y(layer.height)), sim.t)
 	for side in 2:
 		if side == 1:
 			view.draw_set_transform(Vector2(640, 0), 0, Vector2(-1, 1))
-		_wall(view, origin)
+		if view.backdrop != null:
+			_rails(view, origin)
+		else:
+			_wall(view, origin)
 		if origin < 362:
 			_launch_deck(view, origin + 20)
 	view.draw_set_transform(Vector2.ZERO)
@@ -150,6 +160,22 @@ static func _wall(view, origin: int) -> void:
 		_box(view, 173, y + 19, 2, 5, AMBER)
 		for j in 4:
 			_box(view, 166, y + 12 + j * 10, 3, 1, STEEL)
+
+
+## the inner edge of the flyable column, over the backdrop: the rail and its brackets (one side, mirrored)
+static func _rails(view, origin: int) -> void:
+	_box(view, 161, 0, 18, 360, Color(IRON, 0.85))
+	_box(view, 162, 0, 4, 360, FRAME)
+	_box(view, 172, 0, 5, 360, INK)
+	_box(view, 179, 0, 1, 360, EDGE)
+	for i in 8:
+		var y := (origin + i * 54) % 432 - 54
+		_box(view, 157, y, 22, 10, INK)
+		_box(view, 157, y + 1, 19, 6, STEEL)
+		_box(view, 160, y + 3, 2, 2, INK)
+		_box(view, 171, y + 3, 2, 2, INK)
+		_box(view, 173, y + 19, 2, 12, Color("a36b46"))
+		_box(view, 173, y + 19, 2, 5, AMBER)
 
 
 static func _launch_deck(view, y: int) -> void:

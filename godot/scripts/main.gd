@@ -745,7 +745,7 @@ func _build_ui() -> void:
 	root.clip_contents = true            # the tray slides off the frame's bottom edge: off-frame stays hidden in a taller window
 	layer.add_child(root)
 	root.add_child(_captions)
-	_captions.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_captions.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST   # the pixel font stays sharp
 	_captions.draw.connect(_draw_captions)
 
 	# the page's briefing, as games open a mission: centred on a dark band over the field, no card; it fades after

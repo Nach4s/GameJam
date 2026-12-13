@@ -38,6 +38,9 @@ var _amb_t := 0.0
 var _front: Node2D                    # over the level and the hero: the near rain
 var _back: Node2D                     # behind the level: the backdrop and its slow life. Not graded: it is lit already
 const Locations := preload("res://scripts/locations.gd")
+var back_scroll := 0.0                # art px the backdrop is pushed down (the rocket's climb); its wall band repeats above
+var back_band := Vector2i(40, 232)     # the rows of the picture that repeat above it (whole 48 px plate rows, two by two)
+var back_live := true                  # the location's own movers; off where a level moves the camera itself
 var location := ""                    # the row of scripts/locations.gd in use (set by set_background)
 
 var _scale := float(PPM)              # art px per metre
@@ -119,7 +122,7 @@ func _ready() -> void:
 	_front = Node2D.new()
 	_front.name = "FrontFx"
 	_front.z_index = 50
-	_front.draw.connect(func(): if _amb != null: _amb.draw_front(_front, _amb_t))
+	_front.draw.connect(func(): if _amb != null and back_live: _amb.draw_front(_front, _amb_t))
 	add_child(_front)
 
 
@@ -140,6 +143,9 @@ func _process(delta: float) -> void:
 
 
 func show_sim(s, is_running: bool) -> void:
+	if s != sim:
+		back_scroll = 0.0
+		back_live = true
 	sim = s
 	running = is_running
 	_fit()
@@ -147,9 +153,20 @@ func show_sim(s, is_running: bool) -> void:
 
 
 func _draw_back() -> void:
-	if backdrop != null:
+	if backdrop != null and back_scroll != 0.0:
+		# a climb: the picture slides down, and above it its band of wall repeats up the shaft
+		var y := roundf(back_scroll)
+		_back.draw_texture(backdrop, area.position + Vector2(0, y))
+		var band := float(back_band.y - back_band.x)
+		var top := y + back_band.x
+		while top > area.position.y - band and top > -100000.0:
+			top -= band
+			_back.draw_texture_rect_region(backdrop, Rect2(area.position.x, top, area.size.x, band),
+				Rect2(0, back_band.x, area.size.x, band))
+	elif backdrop != null:
 		_back.draw_texture(backdrop, area.position)
-		if _amb != null:
+	if backdrop != null:
+		if _amb != null and back_live:
 			_amb.draw_back(_back, _amb_t)
 	else:
 		_back.draw_rect(area, COL_BG)

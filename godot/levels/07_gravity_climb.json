@@ -6,7 +6,7 @@
 	"intro": "Set gravity in the lift bay and the drop shaft at the console. Hold Jump and move right to land on the gantry.",
 	"goal": "Use E at the upper switch. Drop the counterweight to break the lock, then walk through the gate.",
 	"sim": "gravity_climb",
-	"background": "",
+	"background": "tether",
 	"world": {
 		"width": 12, "height": 7,
 		"spawn_x": -1.5, "console_x": 0.5, "exit_x": 12.35,

@@ -84,7 +84,8 @@ func run_to_end() -> Dictionary:
 
 
 func draw(view, _running: bool) -> void:
-	_draw_observation_bay(view)
+	if view.backdrop == null:               # the tether's own backdrop (art/bg/tether) when there is one
+		_draw_observation_bay(view)
 	var gantry: Dictionary = world.gantry
 	var left := float(gantry.x0)
 	var right := float(gantry.x1)
