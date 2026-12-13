@@ -24,6 +24,7 @@ const Hero := preload("res://scripts/hero.gd")
 const Menu := preload("res://scripts/menu.gd")
 const Bridge := preload("res://scripts/sims/bridge.gd")
 const Rocket := preload("res://scripts/sims/rocket.gd")
+const Cutscene := preload("res://scripts/cutscene.gd")
 
 const WRIST := Vector2(15, -24)          # px from his feet to the terminal's screen at the press (throw cell 2, facing right)
 const DEFAULT_BG := "floodplain"       # a level without "background" in its JSON gets this one (art/bg/<name>)
@@ -87,6 +88,8 @@ var _loc_tween: Tween
 var bg_override := ""                # --bg=<location>: every level shows that location (to look at backdrops)
 var _fill_sky: ColorRect            # the window round the 16:9 frame (aspect "expand"): the sky above the walking line,
 var _fill_desk: ColorRect           # the desk below it, so a window of another shape shows no black bars
+var _cutscene: Node = null           # the comic playing over everything (scripts/cutscene.gd): the game waits
+var _story := false                  # cutscenes play: the real game from its title (not tests, not --level=)
 
 
 func _ready() -> void:
@@ -145,6 +148,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	var game := get_tree().current_scene == self or "--menu" in OS.get_cmdline_user_args()   # not a test script
+	_story = game and requested_level.is_empty() and DisplayServer.get_name() != "headless"
 	if get_tree().current_scene == self:
 		_menu.load_settings()                # the volumes and full screen (on unless the player turned it off)
 	if levels.is_empty():
@@ -173,6 +177,8 @@ func _level_index(id: String) -> int:
 
 
 func _open_level(i: int) -> void:
+	if is_node_ready() and i != index:     # a level that names a cutscene opens behind it (not on R; at start the title plays it)
+		_play_cutscenes([String(levels[i].get("cutscene_before", ""))])
 	index = i
 	var lv: Dictionary = levels[index]
 	fails = 0
@@ -420,13 +426,13 @@ func _launch() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if hero.visible and not _menu.visible:
+	if hero.visible and not _menu.visible and _cutscene == null:
 		_hero_tick(delta)              # the hero runs on the fixed tick: his jump windows count ticks
 
 
 func _process(delta: float) -> void:
 	_fill_desk.color = WorldView.DESK_EDGE if view.desk_drawn else _ground_fill
-	if _menu.visible:
+	if _menu.visible or _cutscene != null:
 		return                               # paused: the HUD waits, a running try holds still
 	_tray_tick(delta)
 	if _retry_delay > 0.0:
@@ -641,7 +647,7 @@ func _bridge_fall(delta: float) -> void:
 
 
 func _can_move() -> bool:
-	if level_finished or _menu.visible or _ui.journal.visible:
+	if level_finished or _menu.visible or _cutscene != null or _ui.journal.visible:
 		return false
 	if state == State.RUNNING:
 		return sim.has_method("at_release")
@@ -660,7 +666,34 @@ func _open_menu(m: String) -> void:
 func _on_menu_closed(from_title: bool) -> void:
 	_ui.root.visible = true
 	if from_title:
-		_show_brief()                        # the page's briefing once the player is in
+		# a new game opens on the intro film, then the first level's own cutscene; the briefing once the player is in
+		var ids := [String(levels[index].get("cutscene_before", ""))]
+		if int(progress.reached) == 0 and progress.notes.is_empty():
+			ids.push_front("intro")
+		_play_cutscenes(ids, _show_brief)
+
+
+## the cutscenes named (ids with no file in cutscenes/ are left out) over everything, then `then`; the HUD hides and
+## the game waits meanwhile. Off in tests and --level= runs: `then` straight away.
+func _play_cutscenes(ids: Array, then := Callable()) -> void:
+	var todo := ids.filter(func(id): return Cutscene.exists(String(id)))
+	if todo.is_empty() or not _story or _cutscene != null:
+		if then.is_valid():
+			then.call()
+		return
+	_held.clear()
+	_pressed.clear()
+	_ui.root.visible = false
+	_cutscene = Cutscene.new()
+	add_child(_cutscene)
+	_cutscene.finished.connect(func():
+		_cutscene = null
+		_held.clear()
+		_pressed.clear()
+		_ui.root.visible = true
+		if then.is_valid():
+			then.call())
+	_cutscene.play(todo)
 
 
 func _ctl() -> Dictionary:
@@ -722,7 +755,7 @@ func _input(event: InputEvent) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		get_viewport().set_input_as_handled()
 		return
-	if _menu.visible:
+	if _menu.visible or _cutscene != null:
 		return                               # the menu reads its own keys
 	var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode   # by place on the keyboard: E, R, N, WASD work in any layout (Russian, Kazakh)
 	if code in MOVE_KEYS:
