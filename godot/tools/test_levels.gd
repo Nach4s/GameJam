@@ -90,7 +90,7 @@ func _init() -> void:
 		bad += _exit(lv, name, heights)
 		print("ok    %s: start ends \"%s\", %d solution(s) win, %.1f %% of random settings win; fails %s" % [
 			name, start.get("code", "?"), sols.size(), pct, JSON.stringify(codes)])
-	# the cutscenes (cutscenes/*.json): each parses, has panels, known slots, a caption on every panel
+	# the cutscenes (cutscenes/*.json): each parses, has frames, each with text and a res:// image
 	var cdir := DirAccess.open(Cutscene.DIR)
 	for f in (cdir.get_files() if cdir != null else PackedStringArray()):
 		var fname := String(f).trim_suffix(".remap")
@@ -101,7 +101,7 @@ func _init() -> void:
 			print("FAIL  ", e)
 		bad += errs.size()
 		if errs.is_empty():
-			print("ok    cutscene %s: %d panel(s)" % [fname.get_basename(), Cutscene.load_data(fname.get_basename()).panels.size()])
+			print("ok    cutscene %s: %d frame(s)" % [fname.get_basename(), Cutscene.load_data(fname.get_basename()).get("frames", []).size()])
 	print("RESULT: %s (%d level(s), %d problem(s))" % ["OK" if bad == 0 else "FAIL", levels.size(), bad])
 	quit(0 if bad == 0 else 1)
 

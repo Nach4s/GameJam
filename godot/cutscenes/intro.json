@@ -1,26 +1,15 @@
 {
   "id": "intro",
-  "title": "Zero Point",
-  "panels": [
-    { "image": "01.png", "slot": "full", "enter": "fade", "hold": 4,
-      "caption": "Ночь. Дождь. Лео приходит в себя у заброшенного транспортного барьера." },
-    { "image": "02.png", "slot": "left", "hold": 4,
-      "sign": "SIGNAL ACQUIRED. SUBJECT: LEO-18",
-      "caption": "На запястье оживает треснувший терминал." },
-    { "image": "03.png", "slot": "right", "hold": 4,
-      "sign": "FOLLOW THE VECTOR.",
-      "caption": "Контракт он не помнит. Терминал знает только маршрут." },
-    { "image": "04.png", "slot": "top", "hold": 4,
-      "caption": "С гребня видна спящая долина. Света в ней нет уже давно." },
-    { "image": "05.png", "slot": "bl", "hold": 4,
-      "sign": "EFFICIENCY: 98.2%",
-      "caption": "Дрон корпорации ведёт лучом по крышам и ставит штамп." },
-    { "image": "06.png", "slot": "br", "hold": 4,
-      "caption": "Лео: «Держитесь там. Ещё пара узлов, и свет вернётся»." },
-    { "image": "07.png", "slot": "left", "page": true, "hold": 4,
-      "caption": "Каждый узел маршрута закрыт препятствием. Пройти его можно только по законам физики." },
-    { "image": "08.png", "slot": "right", "hold": 5,
-      "sign": "THE CONSTANT",
-      "caption": "Выставь величины у пульта и иди. Следуй за вектором." }
+  "frames": [
+    { "image": "res://art/cutscenes/intro/00_apogee.png", "speaker": "",
+      "text": "Наверху — Апогей. Кольцо, где всегда светло." },
+    { "image": "res://art/cutscenes/intro/00_apogee.png", "speaker": "",
+      "text": "Внизу — долина. Её свет уходит по тросу наверх." },
+    { "image": "res://art/cutscenes/intro/01_directive.png", "speaker": "ТЕРМИНАЛ",
+      "text": "Сигнал принят. Объект: ЛЕО-18. Директива: следуй за вектором." },
+    { "image": "res://art/cutscenes/intro/02_zero_point.png", "speaker": "ЛЕО",
+      "text": "Держитесь там. Ещё пара узлов — и свет вернётся." },
+    { "image": "res://art/cutscenes/intro/02_zero_point.png", "speaker": "",
+      "text": "Каждый узел — задача. Физику не уговоришь. Её можно только понять." }
   ]
 }

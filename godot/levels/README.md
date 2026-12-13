@@ -105,4 +105,4 @@ godot --headless --path <папка проекта> --script res://tools/solve_l
 ## Экспорт
 
 JSON-файлы не являются ресурсами Godot: в пресете экспорта в «Filters to export non-resource files» впиши
-`levels/*.json, cutscenes/*.json`, иначе в собранной игре не будет уровней и катсцен.
+`levels/*.json, cutscenes/*.json, art/cutscenes/*/*.json`, иначе в собранной игре не будет уровней и катсцен.

@@ -1,8 +1,8 @@
 extends SceneTree
 ## The intro from the title, as a player gets it: a new save, "Играть" on the title, the comic plays over the field
-## (the HUD hidden, the game waiting), Space goes through it panel by panel, and the first level's briefing comes up
+## (the HUD hidden, the game waiting), Space goes through it frame by frame, and the first level's briefing comes up
 ## after it. With --esc, Esc skips the whole cutscene and must not open the pause menu. Needs a window (cutscenes are
-## off in headless runs), and saves the page with panels 2 and 3 side by side to builds/cutscene.png.
+## off in headless runs), and saves frame 3 (a speaker on the bottom bar) to builds/cutscene.png.
 ##
 ##   godot --path godot --script res://tools/test_cutscene.gd -- --menu --save=<fresh file> [--esc] [--shots=<folder>]
 ## Prints CUTSCENE TEST: OK / FAIL; exit code 0 / 1.
@@ -82,22 +82,24 @@ func _run() -> void:
 		_check(main._ui.root.visible and main._ui.brief.visible, "the HUD and the first level's briefing are up")
 		_done()
 		return
-	# panel 1 (a page of its own), then 2 and 3 side by side: Space finishes a panel, the next Space turns to the next
+	# Space: the first press finishes the line, the next goes on; a frame on the same picture changes only the line
 	await _frames(40)
-	_check(cs.current == 0, "panel 1 is up")
+	_check(cs.current == 0, "frame 1 is up")
+	var first: Control = cs._pic
+	await _key(KEY_SPACE)
+	_check(cs.current == 0 and not cs._busy(), "Space finishes the line")
+	await _key(KEY_SPACE)
+	_check(cs.current == 1 and cs._pic == first, "Space: frame 2, the same picture, a new line")
 	await _key(KEY_SPACE)
 	await _key(KEY_SPACE)
-	await _frames(40)
-	_check(cs.current == 1, "Space: panel 2")
-	await _key(KEY_SPACE)
-	await _key(KEY_SPACE)
-	for i in 600:                         # the slide and the typing done
+	for i in 600:                         # the fade and the typing done
 		if not cs._busy():
 			break
 		await process_frame
 	await _frames(10)
-	_check(cs.current == 2, "panel 3, beside panel 2")
-	_check(cs._page.get_child_count() == 2, "two panels share the page")
+	_check(cs.current == 2 and cs._pic != first, "frame 3: a new picture")
+	_check(cs._speaker.visible and cs._speaker.text != "", "a speaker over the line")
+	_check(cs._bottom.position.y == 720.0 - cs.BAR_H and cs._top.position.y == 0.0, "the letterbox bars are in")
 	await _save(ProjectSettings.globalize_path("res://").path_join("../builds/cutscene.png").simplify_path())
 	_check(is_equal_approx(main.hero.x_m, hero_x), "the game waits behind the cutscene")
 	var presses := 0
@@ -108,7 +110,7 @@ func _run() -> void:
 		if shots != "" and main._cutscene != null and not cs._busy():
 			await _save(shots.path_join("cutscene_%d.png" % (cs.current + 1)))
 	await _frames(30)
-	_check(main._cutscene == null, "Space through the panels ends the intro")
+	_check(main._cutscene == null, "Space through the frames ends the intro")
 	_check(not main._menu.visible, "no menu after it")
 	_check(main.index == 0 and main._ui.root.visible and main._ui.brief.visible, "the first level, its briefing up")
 	# a level that names a cutscene_before plays it as it opens (here level 2 borrows the intro), not again on R
