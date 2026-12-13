@@ -98,8 +98,6 @@ static func instruments(layer: Node2D, s) -> void:
 			advice = {"planet":"Падение", "debris":"Обломки!", "lost":"Потеря связи"}[s.forecast_hit]
 		layer.draw_rect(Rect2(right, 468, HUD.WIDTH, 48), INK)
 		HUD._text(layer, right + 16, 500, advice, AMBER)
-		_center(layer, 337, "E  СТАРТ", BLUE)
-		_center(layer, 363, "У ПУЛЬТА", HUD.LIGHT)
 		return
 	if s.done:
 		return

@@ -69,13 +69,17 @@ static func draw(v, p) -> void:
 
 
 static func captions(layer, v, sim, p) -> void:
-	for gap in p.world.route.gaps:
-		sim._caption(layer, v, Vector2(gap[0] - 2.0, 1.7), "ПРОБЕЛ  >  ПРЫЖОК", GOLD, 12)
-	for l in p.world.route.ladders:
-		sim._caption(layer, v, Vector2(l.x - 1.55, 3.0), "W  ВВЕРХ", ICE, 12)
-	for b in p.world.route.blocks:
+	# each move is named once, at its first place on the route: after that the player knows it
+	var gaps: Array = p.world.route.get("gaps", [])
+	if not gaps.is_empty():
+		sim._caption(layer, v, Vector2(gaps[0][0] - 2.0, 1.7), "ПРОБЕЛ  >  ПРЫЖОК", GOLD, 12)
+	var ladders: Array = p.world.route.get("ladders", [])
+	if not ladders.is_empty():
+		sim._caption(layer, v, Vector2(ladders[0].x - 1.55, 3.0), "W  ВВЕРХ", ICE, 12)
+	for b in p.world.route.get("blocks", []):
 		if b.get("climb", false):
 			sim._caption(layer, v, Vector2(b.x0 - 0.55, b.top + 0.65), "W  ЗАЛЕЗТЬ", ICE, 12)
+			break
 	var ready: bool = p.phase == p.Phase.WAIT
 	var compare: bool = p.phase == p.Phase.COMPARE
 	var clear: bool = p.phase == p.Phase.OPEN

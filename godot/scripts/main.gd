@@ -1322,7 +1322,8 @@ func _tray_tick(delta: float) -> void:
 	if y != target:
 		_ui.tray.position.y = move_toward(y, target, 900.0 * delta)
 	_ui.keys.visible = not up and state != State.NOTE and not level_finished and not in_ship and not orbital \
-		and not _ui.brief.visible and (index == 0 or _console_level) and not (sim is Freight and view.running)
+		and not _ui.brief.visible and (index == 0 or _console_level) and not (sim is Freight and view.running) \
+		and (not view.is_wide() or absf(hero.x_m - float(sim.world.get("console_x", hero.x_m))) < 4.0)
 	_ui.status.visible = _ui.result.text != ""
 	if _brief_t > 0.0 and state != State.NOTE and not _ui.journal.visible:
 		_brief_t -= delta
