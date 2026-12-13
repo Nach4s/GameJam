@@ -1,0 +1,51 @@
+{
+	"id": "rocket_05",
+	"number": 5,
+	"section": "Act II · Launch shaft",
+	"title": "Escape Budget",
+	"intro": "Set fuel, flow and nose drag at the console. Press E to launch. Steer through the gaps with A and D.",
+	"goal": "Cut the engine with Space and dock at 14 m/s or less.",
+	"sim": "rocket",
+	"background": "",
+	"world": {
+		"width": 12, "height": 7, "gravity": 9.8,
+		"spawn_x": -1.5, "console_x": 0.5, "barrier_x": 3.25,
+		"area": 5.0, "shaft_half_width": 28,
+		"dock_height": 120, "dock_half_width": 8, "dock_speed": 14,
+		"layers": [
+			{ "height": 0, "density": 1.25 },
+			{ "height": 40, "density": 0.95 },
+			{ "height": 80, "density": 0.65 }
+		],
+		"gates": [
+			{ "height": 22, "x": -10, "half_gap": 9.7 },
+			{ "height": 56, "x": 10, "half_gap": 9.7 },
+			{ "height": 88, "x": -10, "half_gap": 9.7 }
+		]
+	},
+	"params": [
+		{ "id": "fuel", "name": "Fuel", "unit": "kg", "min": 16, "max": 56, "step": 2, "start": 48 },
+		{ "id": "flow", "name": "Flow", "unit": "kg/s", "min": 3, "max": 5.5, "step": 0.25, "start": 3.5 },
+		{ "id": "nose", "name": "Nose drag Cd", "min": 0.2, "max": 1.0, "step": 0.1, "start": 0.8 },
+		{ "id": "dry_mass", "name": "Dry mass", "unit": "kg", "min": 100, "max": 300, "step": 1, "start": 200, "locked": true },
+		{ "id": "exhaust", "name": "Exhaust", "unit": "m/s", "min": 400, "max": 800, "step": 10, "start": 650, "locked": true }
+	],
+	"solutions": [
+		{ "fuel": 52, "flow": 5, "nose": 0.6, "dry_mass": 200, "exhaust": 650 },
+		{ "fuel": 46, "flow": 4.5, "nose": 0.4, "dry_mass": 200, "exhaust": 650 },
+		{ "fuel": 48, "flow": 5, "nose": 0.8, "dry_mass": 200, "exhaust": 650 }
+	],
+	"fail": {
+		"heavy": "Thrust {thrust} N cannot lift {weight} N. Raise flow or carry less fuel.",
+		"gate": "Hit gate {gate}. Steer {side} and keep the fins inside the gap until they clear.",
+		"wall": "Hit the shaft wall at {height} m. Release the steering key sooner.",
+		"short": "Reached {height} m of 120 m. {advice}",
+		"fast": "Docking speed {speed} m/s exceeds 14 m/s. Press Space earlier, while the cut signal is green.",
+		"miss": "Missed the docking collar. Steer back to the center after gate 3.",
+		"timeout": "Climb too slow. Increase fuel flow."
+	},
+	"hint": "Thrust = flow × 650. Try 5 kg/s and about 48 kg of fuel.",
+	"win_text": "Docked at {speed} m/s. Press E to enter the orbital tether.",
+	"complete_text": "Docked at {speed} m/s. Level 5 complete. Press R to replay.",
+	"note": ""
+}

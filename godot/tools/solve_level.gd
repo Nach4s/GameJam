@@ -15,6 +15,10 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var lv: Dictionary = LevelData.load_file("res://levels/" + a[0])
+	if lv.get("sim") in ["gravity_climb", "rocket"]:
+		print("Use --fixed-fps 60 --script res://tools/test_%s.gd -- --level=%s to replay the listed solutions with keyboard controls." % [lv.sim, lv.id])
+		quit(0)
+		return
 	var top := int(a[1]) if a.size() > 1 else 12
 	var free: Array = []
 	var fixed := LevelData.start_params(lv)

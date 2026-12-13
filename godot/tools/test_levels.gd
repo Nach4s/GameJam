@@ -13,6 +13,7 @@ const WIN_MIN := 2.0                   # % of random settings that may win
 const WIN_MAX := 15.0
 const DEFAULT_FAIL := ["wall", "short", "long", "timeout"]   # codes main.gd has its own text for
 const OPEN_WALL_H := 2.0               # main.gd OPEN_WALL_H: the ruler sinks to this once the level is solved
+const MANUAL_SUITES := {"bridge": "BRIDGE", "rocket": "ROCKET", "gravity_climb": "GRAVITY CLIMB"}
 
 
 func _init() -> void:
@@ -29,6 +30,20 @@ func _init() -> void:
 			print("FAIL  ", e)
 		bad += errs.size()
 		if LevelData.make_sim(lv) == null:
+			continue
+		if MANUAL_SUITES.has(lv.get("sim")):
+			# Replay each solution with the real player and controls.
+			var suite: String = MANUAL_SUITES[lv.sim]
+			var log: Array = []
+			var status := OS.execute(OS.get_executable_path(), [
+				"--headless", "--path", ProjectSettings.globalize_path("res://"), "--fixed-fps", "60", "--quit-after", "30000",
+				"--script", "res://tools/test_%s.gd" % lv.sim, "--", "--level=" + String(lv.id)
+			], log, true)
+			if status != 0 or not str(log).contains(suite + " TEST: OK") or str(log).contains("SCRIPT ERROR:"):
+				print("FAIL  ", name, ": ", log)
+				bad += 1
+			else:
+				print("ok    ", name, ": manual controls, solutions and exit")
 			continue
 		var start := _run(lv, LevelData.start_params(lv))
 		if start.get("win", false):
@@ -157,7 +172,7 @@ func _exit(lv: Dictionary, name: String, heights: Array) -> int:
 	var w: Dictionary = lv.get("world", {}).get("wall", {})
 	if w.is_empty():
 		return 0
-	var open_h := minf(OPEN_WALL_H, float(w.h))
+	var open_h := minf(float(w.get("open_h", OPEN_WALL_H)), float(w.h))
 	var goal := float(w.x) + float(w.thick) + 0.3
 	for h in [heights.min(), heights.max()]:
 		var hero = _hero_on_stack(lv, h, open_h, true)[0]

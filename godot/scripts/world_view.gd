@@ -95,6 +95,8 @@ func set_background(bg_name: String) -> void:
 		backdrop = _loop[0]
 		_loop_i = 0
 	_amb = Ambience.new(bg_name) if _loop.size() > 0 else null
+	if _front != null:
+		_front.queue_redraw()
 	queue_redraw()
 
 
